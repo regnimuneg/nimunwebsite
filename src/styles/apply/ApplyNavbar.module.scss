@@ -142,6 +142,14 @@
 }
 
 .menuBtn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 8px;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  cursor: pointer;
   color: $jnimun-off-white !important;
 }
 
@@ -197,6 +205,14 @@
 }
 
 .closeBtn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 8px;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  cursor: pointer;
   color: $jnimun-off-white !important;
 }
 

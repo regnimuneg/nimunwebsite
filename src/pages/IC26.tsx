@@ -1,5 +1,5 @@
 import type { NextPage } from 'next'
-import styles from '@/styles/IC7.module.scss'
+import styles from '@/styles/IC26.module.scss'
 import Image from 'next/image'
 import Link from 'next/link'
 import { useState, useRef, useEffect } from 'react'

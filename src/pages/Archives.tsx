@@ -1,379 +1,290 @@
-import React, { useState } from 'react'
-import { Tabs, Tab, Typography, Box, Container } from '@mui/material'
+import React, { useRef, useState } from 'react'
 import styles from '@/styles/Archives.module.scss'
 import Image from 'next/image'
 
-interface TabPanelProps {
-  children?: React.ReactNode
-  index: number
-  value: number
+interface Council {
+  name: string
+  fullName: string
+  image: string
+  topics?: string[]
+  description?: string
+  guide?: string
 }
 
-const TabPanel = (props: TabPanelProps) => {
-  const { children, value, index, ...other } = props
+interface Conference {
+  label: string
+  councils: Council[]
+}
 
-  return (
-    <div
-      role="tabpanel"
-      hidden={value !== index}
-      id={`conference-tabpanel-${index}`}
-      aria-labelledby={`conference-tab-${index}`}
-      {...other}
-    >
-      {value === index && <Box sx={{ p: 3 }}>{children}</Box>}
+const conferences: Conference[] = [
+  {
+    label: 'IC4',
+    councils: [
+      {
+        name: 'ICJ',
+        fullName: 'International Court of Justice',
+        image: '/image/png/photo1.jpg',
+        topics: [
+          'Application of the International Convention on the Elimination of All Forms of Racial Discrimination (Armenia v. Azerbaijan)',
+        ],
+      },
+      {
+        name: 'UNSC',
+        fullName: 'United Nations Security Council',
+        image: '/image/png/Photo2.png',
+        topics: [
+          'The Russian Threats to the Administrative-Territorial Units of the Left Bank of the Dniester',
+          'Advancing Towards Complete Nuclear Disarmament',
+        ],
+      },
+      {
+        name: 'CCPCJ',
+        fullName: 'Commission on Crime Prevention and Criminal Justice',
+        image: '/image/png/photo3.jpg',
+        topics: [
+          'Prevention of Cybercrimes and Illicit Uses of the Internet',
+          'Criminal Justice System Reform',
+        ],
+      },
+      {
+        name: 'SOCHUM',
+        fullName: 'Social, Humanitarian and Cultural Committee',
+        image: '/image/png/photo4.png',
+        topics: [
+          'State Repression and Political Order',
+          'The Departure of Human Capital from Developing Countries',
+        ],
+      },
+      {
+        name: 'WHO',
+        fullName: 'World Health Organization',
+        image: '/image/png/photo5.jpg',
+        topics: ['Bettering Medical Services in Combat Areas', 'Boosting Global Mental Health Care'],
+      },
+    ],
+  },
+  {
+    label: 'IC5',
+    councils: [
+      {
+        name: 'UNSC',
+        fullName: 'United Nations Security Council',
+        image: '/image/png/photo6.jpg',
+        topics: [
+          'Preventing Further Atrocities through International Intervention in the Congolese Genocide',
+          'Addressing Israeli Operations in the Occupied Palestinian Territories Amidst Escalating Tensions in the Gaza Strip and the West Bank',
+        ],
+        guide: 'https://drive.google.com/file/d/1xBCSoMHRBiMizJZThmbAzqkzylsN0Ci0/view',
+      },
+      {
+        name: 'UNPFII',
+        fullName: 'United Nations Permanent Forum on Indigenous Issues',
+        image: '/image/png/photo7.jpg',
+        topics: [
+          'The Role of States in the Enrichment, Preservation, and Social Inclusivity of Indigenous People and Their Culture',
+          "Examining the Effects of State Policies on Indigenous People's Rights to Self-Determination in Cameroon",
+        ],
+        guide: 'https://drive.google.com/file/d/1nKbKLcx-6dvZCSQns-Fbmc5S30HVRHFJ/view',
+      },
+      {
+        name: 'UNHCR',
+        fullName: 'United Nations High Commissioner for Refugees',
+        image: '/image/png/photo8.png',
+        topics: [
+          'Addressing the Multifaceted Challenges of the Global Refugee Crisis and Safeguarding Refugee Rights',
+          'Protection of Internally Displaced Persons Within the African Region',
+        ],
+        guide: 'https://drive.google.com/file/d/1GVOOdo-b5pHwrc2GVNjk9IHI1WSdQIro/view',
+      },
+    ],
+  },
+  {
+    label: 'IC6',
+    councils: [
+      {
+        name: 'UNSC',
+        fullName: 'United Nations Security Council',
+        image: '/image/png/photo9.jpg',
+        topics: [
+          "The Threat of Terrorism and Secessionism to Somalia's Sovereignty and Stability",
+          'Reviewing the Role of UN Peacekeeping Operations (PKOs)',
+        ],
+        guide: 'https://drive.google.com/file/d/1yJKfyQge-1Nl2HTYhMDmwdAeqZ8rZpV7/view',
+      },
+      {
+        name: 'ITU',
+        fullName: 'International Telecommunication Union',
+        image: '/image/png/photo10.jpg',
+        topics: [
+          'Addressing the Rising Threats of the Cyber Arms Industry',
+          'Advancing Global Internet Neutrality During Times of Political Turmoil',
+        ],
+        guide: 'https://drive.google.com/file/d/1vAikM9jl1NwE3IPxSs3ZnXz3tlzq5GE3/view',
+      },
+      {
+        name: 'OHCHR',
+        fullName: 'Office of the High Commissioner for Human Rights',
+        image: '/image/png/photo11.jpg',
+        topics: [
+          'Addressing Humanitarian Emergencies in Times of Conflict and the Well-Being of Affected Populations',
+          'The Evolving Landscape of State Surveillance and Privacy Rights',
+        ],
+        guide: 'https://drive.google.com/file/d/1My7Sw_HYNKNp0By_edMA7rZpnqvjZQLC/view',
+      },
+    ],
+  },
+  {
+    label: 'IC7',
+    councils: [
+      {
+        name: 'ICJ',
+        fullName: 'International Court of Justice',
+        image: "/image/png/IC'27/images/IMG_5145.JPG",
+        topics: [
+          'Sudan v. UAE: Application of the Convention on the Prevention and Punishment of the Crime of Genocide in Sudan',
+        ],
+        guide: '/docs/IC7_ICJ_BGP.pdf',
+      },
+      {
+        name: 'HRC',
+        fullName: 'United Nations Human Rights Council',
+        image: "/image/png/IC'27/images/IMG_5366.JPG",
+        topics: [
+          'Addressing the Surge in Humanitarian Crises Caused by Migrants',
+          'Exploring the Humanitarian Implications Caused by Militias',
+        ],
+        guide: '/docs/IC7_HRC_BGP.pdf',
+      },
+      {
+        name: 'DISEC',
+        fullName: 'Disarmament and International Security Committee',
+        image: "/image/png/IC'27/images/IMG_5374.JPG",
+        topics: ['Unconventional Warfare', 'The Demilitarization of the Arctic'],
+        guide: '/docs/IC7_DISEC_BGP.pdf',
+      },
+    ],
+  },
+]
+
+const topicLetter = (index: number) => String.fromCharCode(65 + index)
+
+const CouncilCard = ({ council }: { council: Council }) => (
+  <article className={styles.imageCard}>
+    <div className={styles.imageWrapper}>
+      <Image
+        src={council.image}
+        alt={`${council.name} session`}
+        fill
+        sizes="(max-width: 640px) 100vw, (max-width: 1200px) 50vw, 560px"
+        quality={75}
+        className={styles.conferenceImage}
+      />
     </div>
-  )
-}
+    <div className={styles.cardContent}>
+      <h3>{council.name}</h3>
+      <p className={styles.fullName}>{council.fullName}</p>
+      {council.topics && (
+        <ol>
+          {council.topics.map((topic, i) => (
+            <li key={topic}>
+              <b>Topic {topicLetter(i)}:</b> {topic}
+            </li>
+          ))}
+        </ol>
+      )}
+      {council.description && <p className={styles.description}>{council.description}</p>}
+      {council.guide && (
+        <div className={styles.links}>
+          <a href={council.guide} target="_blank" rel="noopener noreferrer">
+            View Background Guide
+          </a>
+        </div>
+      )}
+    </div>
+  </article>
+)
 
 const ConferenceArchives = () => {
-  const [selectedTab, setSelectedTab] = useState(0)
+  const [selectedTab, setSelectedTab] = useState(conferences.length - 1)
+  const tabRefs = useRef<(HTMLButtonElement | null)[]>([])
 
-  const handleChange = (event: React.SyntheticEvent, newValue: number) => {
-    setSelectedTab(newValue)
+  // Arrow keys move between tabs (WAI-ARIA tabs pattern)
+  const handleTabKeyDown = (e: React.KeyboardEvent<HTMLButtonElement>, index: number) => {
+    const last = conferences.length - 1
+    let next = -1
+    if (e.key === 'ArrowRight') next = index === last ? 0 : index + 1
+    else if (e.key === 'ArrowLeft') next = index === 0 ? last : index - 1
+    else if (e.key === 'Home') next = 0
+    else if (e.key === 'End') next = last
+    if (next === -1) return
+    e.preventDefault()
+    setSelectedTab(next)
+    tabRefs.current[next]?.focus()
   }
 
   return (
-    <Container maxWidth="lg" className={styles.container} id="Archives">
+    <div className={styles.container} id="Archives">
       {/* Header */}
-      <Box className={styles.header}>
-        <Typography variant="h3" component="h1" className={styles.title}>
-          Conference Archives
-        </Typography>
+      <div className={styles.header}>
+        <h1 className={styles.title}>Conference Archives</h1>
         <div className={styles.mainPicContainer}>
           <Image
             src="/image/png/mainPic.png"
-            alt="mainPic"
-            width={1100}
-            height={500}
+            alt="Delegates in session at a NIMUN conference"
+            fill
+            priority
+            sizes="(max-width: 1200px) 100vw, 1100px"
             className={styles.mainPic}
           />
         </div>
-      </Box>
+      </div>
 
       {/* Tabs */}
-      <Box className={styles.tabsContainer}>
-        <Tabs
-          value={selectedTab}
-          onChange={handleChange}
-          variant="fullWidth"
-          aria-label="conference archives tabs"
-          className={styles.tabs}
-        >
-          <Tab label="IC4" />
-          <Tab label="IC5" />
-          <Tab label="IC6" />
-        </Tabs>
-      </Box>
+      <div className={styles.tabsContainer}>
+        <div role="tablist" aria-label="conference archives tabs" className={styles.tabs}>
+          {conferences.map((conf, i) => (
+            <button
+              key={conf.label}
+              ref={(el) => {
+                tabRefs.current[i] = el
+              }}
+              type="button"
+              role="tab"
+              id={`conference-tab-${i}`}
+              aria-controls={`conference-tabpanel-${i}`}
+              aria-selected={selectedTab === i}
+              tabIndex={selectedTab === i ? 0 : -1}
+              className={`${styles.tab} ${selectedTab === i ? styles.tabSelected : ''}`}
+              onClick={() => setSelectedTab(i)}
+              onKeyDown={(e) => handleTabKeyDown(e, i)}
+            >
+              {conf.label}
+            </button>
+          ))}
+        </div>
+      </div>
 
       {/* Tab Panels */}
-      <TabPanel value={selectedTab} index={0}>
-        <div className={styles.conferenceContent}>
-          <div className={styles.gridContainer}>
-            <div className={styles.imageCard}>
-              <Image
-                src="/image/png/photo1.jpg"
-                alt="ICJ"
-                width={500}
-                height={300}
-                className={styles.conferenceImage}
-              />
-              <div className={styles.cardContent}>
-                <h3>ICJ</h3>
-                <ol>
-                  <li>
-                    <b>Topic A:</b> Application of the International Convention on the Elimination
-                    of All Forms of Racial Discrimination (Armenia v. Azerbaijan)
-                  </li>
-                </ol>
+      {conferences.map((conf, i) => (
+        <div
+          key={conf.label}
+          role="tabpanel"
+          hidden={selectedTab !== i}
+          id={`conference-tabpanel-${i}`}
+          aria-labelledby={`conference-tab-${i}`}
+        >
+          {selectedTab === i && (
+            <div className={styles.conferenceContent}>
+              <div className={styles.gridContainer}>
+                {conf.councils.map((council) => (
+                  <CouncilCard key={council.name} council={council} />
+                ))}
               </div>
             </div>
-
-            <div className={styles.imageCard}>
-              <Image
-                src="/image/png/photo11.jpg"
-                alt="UNSC"
-                width={500}
-                height={300}
-                className={styles.conferenceImage}
-              />
-              <div className={styles.cardContent}>
-                <h3>UNSC</h3>
-                <ol>
-                  <li>
-                    <b>Topic A:</b> The Russian threats to the administrative-Territorial Units of
-                    the Left Bank of the Dniester
-                  </li>
-                  <li>
-                    <b>Topic B:</b> Advancing towards complete nucleardisarmament
-                  </li>
-                </ol>
-              </div>
-            </div>
-
-            <div className={styles.imageCard}>
-              <Image
-                src="/image/png/photo3.jpg"
-                alt="The Commission on Crime Prevention and Criminal Justice"
-                width={500}
-                height={300}
-                className={styles.conferenceImage}
-              />
-              <div className={styles.cardContent}>
-                <h3>CCPCJ</h3>
-                <ol>
-                  <li>
-                    <b>Topic A:</b> Prevention of Cybercrimes and Illicit Uses of The Internet
-                  </li>
-                  <li>
-                    <b>Topic B:</b> Criminal Justice System Reform
-                  </li>
-                </ol>
-              </div>
-            </div>
-
-            <div className={styles.imageCard}>
-              <Image
-                src="/image/png/photo4.png"
-                alt="SOCHUM"
-                width={500}
-                height={300}
-                className={styles.conferenceImage}
-              />
-              <div className={styles.cardContent}>
-                <h3>SOCHUM</h3>
-                <ol>
-                  <li>
-                    <b>Topic A:</b> state repression and political order
-                  </li>
-                  <li>
-                    <b>Topic B:</b> the departure of human capital from developing countries
-                  </li>
-                </ol>
-              </div>
-            </div>
-            <div className={styles.imageCard}>
-              <Image
-                src="/image/png/photo5.jpg"
-                alt="The Commission on Crime Prevention and Criminal Justice"
-                width={500}
-                height={300}
-                className={styles.conferenceImage}
-              />
-              <div className={styles.cardContent}>
-                <h3>WHO</h3>
-                <ol>
-                  <li>
-                    <b>Topic A:</b> Bettering Medical Services in Combat Areas
-                  </li>
-                  <li>
-                    <b>Topic B:</b> Boosting Global Mental Health Care
-                  </li>
-                </ol>
-              </div>
-            </div>
-          </div>
+          )}
         </div>
-      </TabPanel>
-      <TabPanel value={selectedTab} index={1}>
-        <div className={styles.conferenceContent}>
-          <div className={styles.gridContainer}>
-            <div className={styles.imageCard}>
-              <Image
-                src="/image/png/photo6.jpg"
-                alt="UNSC"
-                width={500}
-                height={300}
-                className={styles.conferenceImage}
-              />
-              <div className={styles.cardContent}>
-                <h3>UNSC</h3>
-                <ol>
-                  <li>
-                    <b>Topic A:</b> Preventing Further Atrocities through International Intervention
-                    in the Congolese Genocide.
-                  </li>
-                  <li>
-                    <b>Topic B:</b> Addressing Israeli Operations in the Occupied Palestenian
-                    Territories Amidst Escalating Tensions in the Gaza Strip and the West Bank.
-                  </li>
-                </ol>
-                <div className={styles.links}>
-                  <a
-                    href="https://drive.google.com/file/d/1xBCSoMHRBiMizJZThmbAzqkzylsN0Ci0/view"
-                    target="_blank"
-                    rel="noopener noreferrer"
-                  >
-                    View Background Guide{' '}
-                  </a>
-                </div>
-              </div>
-            </div>
-
-            <div className={styles.imageCard}>
-              <Image
-                src="/image/png/photo7.jpg"
-                alt="UNPFII"
-                width={500}
-                height={300}
-                className={styles.conferenceImage}
-              />
-              <div className={styles.cardContent}>
-                <h3>UNPFII</h3>
-                <ol>
-                  <li>
-                    <b>Topic A:</b> The Role of States in the Enrichment, Preservation, and Social
-                    Inclusivity of Indigenous People and Their Culture
-                  </li>
-                  <li>
-                    <b>Topic B:</b> Examining the Effects of State Policies on Indigenous People's
-                    Rights to Self-Determination in Cameroon
-                  </li>
-                </ol>
-                <div className={styles.links}>
-                  <a
-                    href="https://drive.google.com/file/d/1nKbKLcx-6dvZCSQns-Fbmc5S30HVRHFJ/view"
-                    target="_blank"
-                    rel="noopener noreferrer"
-                  >
-                    View Background Guide{' '}
-                  </a>
-                </div>
-              </div>
-            </div>
-
-            <div className={styles.imageCard}>
-              <Image
-                src="/image/png/photo8.png"
-                alt="UNHCR"
-                width={500}
-                height={300}
-                className={styles.conferenceImage}
-              />
-              <div className={styles.cardContent}>
-                <h3>UNHCR</h3>
-                <ol>
-                  <li>
-                    <b>Topic A:</b> Addressing the Multifaceted Challenges of the Global Refugee
-                    Crisis and Safeguarding Refugee Rights
-                  </li>
-                  <li>
-                    <b>Topic B:</b> Protection of Internally Displaced Persons Within the African
-                    region
-                  </li>
-                </ol>
-                <div className={styles.links}>
-                  <a
-                    href="http://drive.google.com/file/d/1GVOOdo-b5pHwrc2GVNjk9IHI1WSdQIro/view"
-                    target="_blank"
-                    rel="noopener noreferrer"
-                  >
-                    View Background Guide{' '}
-                  </a>
-                </div>
-              </div>
-            </div>
-          </div>
-        </div>
-      </TabPanel>
-      <TabPanel value={selectedTab} index={2}>
-        <div className={styles.conferenceContent}>
-          <div className={styles.gridContainer}>
-            <div className={styles.imageCard}>
-              <Image
-                src="/image/png/photo9.jpg"
-                alt="UNSC"
-                width={500}
-                height={300}
-                className={styles.conferenceImage}
-              />
-              <div className={styles.cardContent}>
-                <h3>UNSC</h3>
-                <ol>
-                  <li>
-                    <b>Topic A:</b> The Threat of Terrorism and Secessionism to Somalia's
-                    Sovereignty and Stability
-                  </li>
-                  <li>
-                    <b>Topic B:</b> Reviewing the Role of UN Peacekeeping Operations (PKOs)
-                  </li>
-                </ol>
-                <div className={styles.links}>
-                  <a
-                    href="https://drive.google.com/file/d/1yJKfyQge-1Nl2HTYhMDmwdAeqZ8rZpV7/view"
-                    target="_blank"
-                    rel="noopener noreferrer"
-                  >
-                    View Background Guide{' '}
-                  </a>
-                </div>
-              </div>
-            </div>
-
-            <div className={styles.imageCard}>
-              <Image
-                src="/image/png/photo10.jpg"
-                alt="ITU"
-                width={500}
-                height={300}
-                className={styles.conferenceImage}
-              />
-              <div className={styles.cardContent}>
-                <h3>ITU</h3>
-                <ol>
-                  <li>
-                    <b>Topic A:</b> Addressing the rising Threats of the Cyber arms Industry
-                  </li>
-                  <li>
-                    <b>Topic B:</b> Advancing Global Internet Neutrality During times of Political
-                    Turmoil
-                  </li>
-                </ol>
-                <div className={styles.links}>
-                  <a
-                    href="https://drive.google.com/file/d/1vAikM9jl1NwE3IPxSs3ZnXz3tlzq5GE3/view"
-                    target="_blank"
-                    rel="noopener noreferrer"
-                  >
-                    View Background Guide{' '}
-                  </a>
-                </div>
-              </div>
-            </div>
-
-            <div className={styles.imageCard}>
-              <Image
-                src="/image/png/photo11.jpg"
-                alt="OHCHR"
-                width={500}
-                height={300}
-                className={styles.conferenceImage}
-              />
-              <div className={styles.cardContent}>
-                <h3>OHCHR</h3>
-                <ol>
-                  <li>
-                    <b>Topic A:</b> Addressing Humanitarian Emergencies in times of Conflict and the
-                    Well-Being of Affected Populations
-                  </li>
-                  <li>
-                    <b>Topic B:</b> The Evolving Landscape of State Surveillance and Privacy Rights
-                  </li>
-                </ol>
-                <div className={styles.links}>
-                  <a
-                    href="https://drive.google.com/file/d/1My7Sw_HYNKNp0By_edMA7rZpnqvjZQLC/view"
-                    target="_blank"
-                    rel="noopener noreferrer"
-                  >
-                    View Background Guide{' '}
-                  </a>
-                </div>
-              </div>
-            </div>
-          </div>
-        </div>
-      </TabPanel>
-    </Container>
+      ))}
+    </div>
   )
 }
 

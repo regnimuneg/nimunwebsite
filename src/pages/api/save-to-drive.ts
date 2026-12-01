@@ -2,7 +2,8 @@ import type { NextApiRequest, NextApiResponse } from 'next'
 
 // This API route sends the file URL to Apps Script which handles the Drive upload
 // The actual Drive upload is handled in Apps Script for simplicity and security
-const DRIVE_WEBHOOK_URL = process.env.NEXT_PUBLIC_DRIVE_WEBHOOK_URL
+// Server-only secret. NEXT_PUBLIC_DRIVE_WEBHOOK_URL is the old name, still read as a fallback.
+const DRIVE_WEBHOOK_URL = process.env.DRIVE_WEBHOOK_URL || process.env.NEXT_PUBLIC_DRIVE_WEBHOOK_URL
 
 export const maxDuration = 60
 

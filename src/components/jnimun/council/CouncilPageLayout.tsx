@@ -86,10 +86,6 @@ export default function CouncilPageLayout({ council }: CouncilPageLayoutProps) {
       <Head>
         <title>{`${council.title} | JNIMUN'26`}</title>
         <meta name="description" content={council.desc} />
-        <link
-          href="https://fonts.googleapis.com/css2?family=Pacifico&display=swap"
-          rel="stylesheet"
-        />
       </Head>
 
       <div

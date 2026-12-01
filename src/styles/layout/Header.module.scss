@@ -3,7 +3,6 @@
 @import '../mixins.scss';
 @import '../globals.scss';
 
-@import url('https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700&display=swap');
 
 $height: 55px;
 $header-border-radius: 0;
@@ -185,32 +184,71 @@ $header-border-radius: 0;
 
 // Hamburger button for mobile
 .hamburgerButton {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 8px;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
   color: #ffffff;
+  cursor: pointer;
   // Ensure it's properly positioned on the right when menu is hidden
   margin-left: auto;
-}
+  transition: background-color 150ms ease;
 
-// Mobile Drawer Styles - ENHANCED
-.drawerPaper {
-  width: 320px !important; // Partial width instead of full screen
-  max-width: 85vw !important; // Max 85% of viewport width
-  background-color: rgba(255, 255, 255, 0.98); // Semi-transparent background
-  backdrop-filter: blur(10px); // Blur effect like desktop header
-  box-shadow: -5px 0 20px rgba(0, 0, 0, 0.15); // Add shadow for depth
-  border-radius: 0 0 0 15px; // Rounded bottom-left corner
-  transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1) !important; // Smooth slide animation
-  will-change: transform; // Optimize animation performance
-}
-
-// Global MUI Drawer styles for smooth animation
-:global(.MuiDrawer-root) {
-  .MuiBackdrop-root {
-    background-color: rgba(0, 0, 0, 0.3) !important;
-    transition: opacity 0.3s cubic-bezier(0.4, 0, 0.2, 1) !important;
+  &:hover,
+  &:focus-visible {
+    background-color: rgba(255, 255, 255, 0.12);
   }
+}
 
-  .MuiPaper-root {
-    transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1) !important;
+// Mobile drawer (plain CSS, replaces the old MUI Drawer)
+.drawerRoot {
+  position: fixed;
+  inset: 0;
+  z-index: 1200;
+  pointer-events: none;
+  visibility: hidden;
+  transition: visibility 0s linear 0.3s;
+}
+
+.drawerOpen {
+  pointer-events: auto;
+  visibility: visible;
+  transition-delay: 0s;
+}
+
+.drawerBackdrop {
+  position: absolute;
+  inset: 0;
+  background-color: rgba(0, 0, 0, 0.3);
+  opacity: 0;
+  transition: opacity 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+
+  .drawerOpen & {
+    opacity: 1;
+  }
+}
+
+.drawerPaper {
+  position: absolute;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  overflow-y: auto;
+  width: 320px; // Partial width instead of full screen
+  max-width: 85vw;
+  background-color: rgba(255, 255, 255, 0.98);
+  backdrop-filter: blur(10px);
+  box-shadow: -5px 0 20px rgba(0, 0, 0, 0.15);
+  border-radius: 0 0 0 15px;
+  transform: translateX(100%);
+  transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+  will-change: transform;
+
+  .drawerOpen & {
+    transform: translateX(0);
   }
 }
 

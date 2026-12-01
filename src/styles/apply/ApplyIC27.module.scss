@@ -1,0 +1,1146 @@
+// IC'27 styling for the delegate application / waitlist form (src/pages/apply.tsx).
+// Matches the IC'27 landing page: cream background, thin ink borders, blue accents,
+// Monument Extended headings and monospace body text.
+
+$cream: #f3ece4;
+$paper: #faf6f1;
+$blue: #183591;
+$blue-hover: #10266b;
+$ink: #1e1e1e;
+$red: #c62828;
+$green: #1f7a4d;
+
+$display: 'Monument Extended', 'Arial Black', sans-serif;
+$mono: Consolas, 'Courier New', monospace;
+
+// PAGE SHELL
+
+.pageShell {
+  position: relative;
+  min-height: 100vh;
+  overflow-x: hidden;
+  background: $cream;
+  color: $ink;
+  font-family: $mono;
+}
+
+// HEADER (same look as the IC'27 landing page header)
+
+.header {
+  position: sticky;
+  top: 0;
+  z-index: 100;
+  width: 100%;
+  max-width: 1440px;
+  height: 88px;
+  margin-inline: auto;
+  display: grid;
+  grid-template-columns: auto 1fr auto auto;
+  align-items: center;
+  padding: 18px 32px 12px;
+  background: $cream;
+  box-sizing: border-box;
+}
+
+.brand {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  padding: 8px 6px 0 12px;
+  font-family: $display;
+  font-weight: 900;
+  font-size: 27px;
+  letter-spacing: 0.04em;
+  line-height: 1;
+  color: $ink;
+  text-decoration: none;
+
+  b {
+    color: $blue;
+    margin-left: 1px;
+  }
+}
+
+.brandCorner {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 38px;
+  height: 38px;
+  border-top: 5px solid $ink;
+  border-left: 5px solid $ink;
+  pointer-events: none;
+}
+
+.brandLine {
+  height: 1.5px;
+  background: $ink;
+  margin-inline: 18px 28px;
+  max-width: 245px;
+}
+
+.nav {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 24px;
+  font-size: 17px;
+  letter-spacing: 0.025em;
+  white-space: nowrap;
+
+  a {
+    color: $ink;
+    text-decoration: none;
+    transition: color 0.2s ease;
+
+    &:hover {
+      color: $blue;
+    }
+  }
+}
+
+.menuButton {
+  display: none;
+  flex-direction: column;
+  justify-content: center;
+  gap: 5px;
+  width: 44px;
+  height: 44px;
+  margin-left: 12px;
+  padding: 0 10px;
+  border: 1.5px solid $ink;
+  background: transparent;
+  cursor: pointer;
+
+  span {
+    display: block;
+    height: 2px;
+    background: $ink;
+    transition: transform 0.2s ease, opacity 0.2s ease;
+  }
+
+  &[aria-expanded='true'] {
+    span:nth-child(1) { transform: translateY(7px) rotate(45deg); }
+    span:nth-child(2) { opacity: 0; }
+    span:nth-child(3) { transform: translateY(-7px) rotate(-45deg); }
+  }
+}
+
+.applyTop {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: 48px;
+  padding-inline: 22px;
+  margin-left: 24px;
+  background: $blue;
+  color: #ffffff;
+  font-family: $display;
+  font-weight: 900;
+  font-size: 14px;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  text-decoration: none;
+  transition: background-color 0.2s ease;
+
+  &:hover {
+    background: $blue-hover;
+  }
+}
+
+// LAYOUT
+
+.container {
+  position: relative;
+  z-index: 1;
+  width: 100%;
+  max-width: 1440px;
+  margin-inline: auto;
+  padding: 32px clamp(16px, 2.6vw, 36px) clamp(48px, 7vw, 80px);
+  box-sizing: border-box;
+}
+
+.successContainer {
+  min-height: calc(100vh - 88px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.card {
+  position: relative;
+  width: 100%;
+  background: transparent;
+  border: 1.5px solid $ink;
+  padding: clamp(18px, 2.2vw, 28px) clamp(18px, 2vw, 24px) clamp(24px, 3vw, 36px);
+  box-sizing: border-box;
+}
+
+.successContainer .card {
+  max-width: 760px;
+  text-align: center;
+}
+
+// Big sparkle sitting on the card's top-right corner
+.cardStar {
+  position: absolute;
+  top: -60px;
+  right: -58px;
+  width: 116px;
+  height: 116px;
+  background: url("/image/png/IC'27/elements/star.png") center / contain no-repeat;
+  pointer-events: none;
+  z-index: 3;
+}
+
+// Blue double arc in the top-right of the card
+.cardArc {
+  position: absolute;
+  top: 64px;
+  right: clamp(24px, 11vw, 150px);
+  width: clamp(160px, 22vw, 300px);
+  aspect-ratio: 267 / 171;
+  background: url("/image/png/IC'27/elements/Layer%2025%20copy.png") center / contain no-repeat;
+  pointer-events: none;
+  z-index: 0;
+}
+
+// FORM HEADER
+
+.formHeader {
+  position: relative;
+  z-index: 1;
+  margin-bottom: 28px;
+}
+
+.kicker {
+  display: flex;
+  align-items: center;
+  margin: 0 0 18px;
+  font-family: $mono;
+  font-size: clamp(1.05rem, 1.7vw, 1.45rem);
+  font-weight: 400;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: $ink;
+
+  b {
+    font-weight: 400;
+    color: $blue;
+    margin-left: 0.6em;
+  }
+}
+
+.kickerLine {
+  flex: 0 1 230px;
+  height: 1.5px;
+  margin-left: 14px;
+  background: $ink;
+}
+
+.kickerStar {
+  flex: 0 0 auto;
+  width: 64px;
+  height: 64px;
+  margin: -24px 0 -24px -18px;
+  background: url("/image/png/IC'27/elements/star.png") center / contain no-repeat;
+}
+
+.title {
+  margin: 0 0 18px;
+  font-family: $display;
+  font-weight: 900;
+  font-size: clamp(1.9rem, 4.4vw, 3.6rem);
+  line-height: 1.12;
+  letter-spacing: 0.01em;
+  text-transform: uppercase;
+  color: $ink;
+
+  span {
+    display: block;
+  }
+}
+
+.accent {
+  color: $blue;
+}
+
+.subtitle {
+  margin: 0 auto 8px;
+  max-width: 560px;
+  font-family: $mono;
+  font-size: 1.05rem;
+  line-height: 1.6;
+  color: $ink;
+}
+
+.description {
+  max-width: 1120px;
+  margin: 0;
+  font-family: $mono;
+  font-size: clamp(0.95rem, 1.3vw, 1.15rem);
+  font-weight: 700;
+  line-height: 1.6;
+  letter-spacing: 0.03em;
+  white-space: pre-line;
+  color: $ink;
+}
+
+// WAITLIST NOTICE
+
+.waitlistBanner {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 24px;
+  padding: 12px 16px;
+  border: 1.5px solid $blue;
+  border-left-width: 6px;
+  background: rgba(24, 53, 145, 0.06);
+  font-family: $mono;
+  font-size: 0.95rem;
+  line-height: 1.5;
+  color: $ink;
+
+  strong {
+    color: $blue;
+  }
+}
+
+.waitlistIcon {
+  flex-shrink: 0;
+  color: $blue;
+}
+
+.councilNote {
+  margin-bottom: 20px;
+  padding: 12px 16px;
+  border: 1.5px solid $blue;
+  border-left-width: 6px;
+  background: rgba(24, 53, 145, 0.06);
+  font-family: $mono;
+  font-size: 0.95rem;
+  font-weight: 700;
+  line-height: 1.5;
+  white-space: normal;
+
+  strong {
+    color: $blue;
+  }
+}
+
+// PROGRESS
+
+.progressWrap {
+  position: relative;
+  z-index: 1;
+  margin-bottom: 24px;
+}
+
+.progressMeta {
+  display: flex;
+  justify-content: space-between;
+  margin-bottom: 8px;
+  font-family: $mono;
+  font-size: 0.9rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+
+  span:last-child {
+    color: $blue;
+  }
+}
+
+.progressTrack {
+  width: 100%;
+  height: 8px;
+  border: 1.5px solid $ink;
+  background: $paper;
+  box-sizing: content-box;
+}
+
+.progressBar {
+  height: 100%;
+  background: $blue;
+  transition: width 0.25s ease;
+}
+
+// FORM BODY
+
+.form {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.section {
+  border: 1.5px solid $ink;
+  padding: clamp(16px, 2vw, 24px);
+  background: $paper;
+}
+
+.sectionTitle {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin: 0 0 18px;
+  font-family: $display;
+  font-weight: 900;
+  font-size: clamp(1rem, 1.8vw, 1.35rem);
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+  color: $blue;
+
+  &::after {
+    content: '';
+    flex: 1;
+    max-width: 200px;
+    height: 1.5px;
+    background: $ink;
+  }
+
+  small {
+    font-family: $mono;
+    font-weight: 700;
+    font-size: 0.8em;
+    color: $ink;
+    opacity: 0.55;
+  }
+}
+
+.errorSummary {
+  margin: 0;
+  padding: 12px 16px;
+  border: 1.5px solid $red;
+  border-left-width: 6px;
+  background: rgba(198, 40, 40, 0.06);
+  font-family: $mono;
+  font-size: 0.95rem;
+  font-weight: 700;
+  color: $red;
+}
+
+.sectionDescription {
+  margin: 0 0 20px;
+  font-family: $mono;
+  font-size: 0.98rem;
+  line-height: 1.75;
+  white-space: pre-line;
+
+  a {
+    color: $blue !important;
+  }
+}
+
+.note {
+  margin: 4px 0 0;
+  font-family: $mono;
+  font-size: 0.95rem;
+  color: rgba(30, 30, 30, 0.7);
+}
+
+// FIELDS
+
+%control {
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+  padding: 11px 12px;
+  border: 1.5px solid $ink;
+  border-radius: 0;
+  background: #ffffff;
+  font-family: $mono;
+  font-size: 1rem;
+  color: $ink;
+  box-sizing: border-box;
+  transition: border-color 0.2s, box-shadow 0.2s;
+
+  &:focus {
+    outline: none;
+    border-color: $blue;
+    box-shadow: 0 0 0 3px rgba(24, 53, 145, 0.18);
+  }
+}
+
+.fields {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  column-gap: 20px;
+  row-gap: 20px;
+
+  > * {
+    grid-column: 1 / -1;
+    margin-bottom: 0 !important;
+  }
+
+  > .fieldHalf {
+    grid-column: auto;
+  }
+}
+
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-bottom: 18px;
+
+  > span {
+    font-family: $mono;
+    font-size: 0.98rem;
+    font-weight: 700;
+    letter-spacing: 0.02em;
+    white-space: pre-line;
+  }
+
+  input,
+  select,
+  textarea {
+    @extend %control;
+  }
+
+  textarea {
+    resize: vertical;
+  }
+}
+
+.fieldError {
+  input,
+  select,
+  textarea {
+    border-color: $red !important;
+    background-color: rgba(198, 40, 40, 0.05) !important;
+
+    &:focus {
+      box-shadow: 0 0 0 3px rgba(198, 40, 40, 0.18) !important;
+    }
+  }
+}
+
+.errorText {
+  display: block;
+  font-family: $mono;
+  font-size: 0.85rem;
+  font-weight: 700;
+  color: $red;
+}
+
+.choiceGroup {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+  gap: 10px;
+}
+
+.choice {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 46px;
+  padding: 10px 12px;
+  border: 1.5px solid $ink;
+  background: #ffffff;
+  cursor: pointer;
+  transition: border-color 0.2s, background 0.2s, color 0.2s;
+
+  &:hover {
+    border-color: $blue;
+    background: rgba(24, 53, 145, 0.05);
+  }
+
+  &:has(input:checked) {
+    border-color: $blue;
+    background: rgba(24, 53, 145, 0.08);
+    color: $blue;
+  }
+
+  input {
+    width: 18px;
+    height: 18px;
+    margin: 0;
+    accent-color: $blue;
+  }
+
+  span {
+    font-family: $mono;
+    font-size: 0.95rem;
+    font-weight: 700;
+  }
+}
+
+.otherField {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin-top: 12px;
+
+  span {
+    font-family: $mono;
+    font-size: 0.95rem;
+    font-weight: 700;
+  }
+
+  input {
+    @extend %control;
+  }
+}
+
+.preferenceGrid {
+  display: grid;
+  gap: 12px;
+}
+
+.preferenceRow {
+  display: grid;
+  grid-template-columns: minmax(130px, 0.35fr) minmax(220px, 1fr);
+  gap: 12px;
+  align-items: center;
+
+  span {
+    font-family: $mono;
+    font-size: 0.95rem;
+    font-weight: 700;
+  }
+}
+
+.imageQuestion {
+  margin-bottom: 18px;
+
+  h3 {
+    margin: 0 0 8px;
+    font-family: $mono;
+    font-size: 1rem;
+    font-weight: 700;
+  }
+
+  img {
+    display: block;
+    width: 100%;
+    border: 1.5px solid $ink;
+  }
+}
+
+.imagePlaceholder {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 180px;
+  border: 1.5px dashed $ink;
+  background: #ffffff;
+  font-family: $mono;
+  font-weight: 700;
+  color: rgba(30, 30, 30, 0.5);
+}
+
+// FILE UPLOAD
+
+.fileInput {
+  display: none;
+}
+
+.fileUploadArea {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 150px;
+  padding: 28px 20px;
+  border: 1.5px dashed $ink;
+  background: #ffffff;
+  text-align: center;
+  cursor: pointer;
+  transition: border-color 0.2s, background 0.2s;
+
+  &:hover:not(.uploading):not(.uploaded) {
+    border-color: $blue;
+    background: rgba(24, 53, 145, 0.04);
+  }
+
+  &.uploading {
+    border-color: $blue;
+    cursor: wait;
+  }
+
+  &.uploaded {
+    border-style: solid;
+    border-color: $green;
+    background: rgba(31, 122, 77, 0.06);
+    cursor: default;
+    pointer-events: none;
+
+    * {
+      pointer-events: auto;
+    }
+  }
+
+  &.fieldError {
+    border-color: $red;
+    background: rgba(198, 40, 40, 0.05);
+  }
+
+  &.dragOver {
+    border-style: solid;
+    border-color: $blue;
+    background: rgba(24, 53, 145, 0.08);
+  }
+}
+
+.uploadPrompt {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  font-family: $mono;
+  color: rgba(30, 30, 30, 0.7);
+  cursor: pointer;
+
+  p {
+    margin: 0;
+    font-size: 0.95rem;
+    font-weight: 700;
+  }
+
+  .fileTypes {
+    font-size: 0.85rem;
+    font-weight: 400;
+    opacity: 0.75;
+  }
+}
+
+.uploadIcon {
+  width: 44px;
+  height: 44px;
+  margin-bottom: 6px;
+  color: $blue;
+}
+
+.uploadStatus {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  font-family: $mono;
+  font-weight: 700;
+  color: $green;
+}
+
+.spinner {
+  width: 32px;
+  height: 32px;
+  border: 3px solid rgba(24, 53, 145, 0.18);
+  border-top-color: $blue;
+  border-radius: 50%;
+  animation: spin 0.8s linear infinite;
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.checkmark {
+  width: 32px;
+  height: 32px;
+  color: $green;
+}
+
+.fileName {
+  max-width: 300px;
+  margin: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 0.85rem;
+  font-weight: 400;
+  color: rgba(30, 30, 30, 0.6);
+}
+
+.removeFileBtn {
+  margin-top: 6px;
+  padding: 6px 16px;
+  border: 1.5px solid $red;
+  background: transparent;
+  color: $red;
+  font-family: $mono;
+  font-size: 0.85rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background 0.2s, color 0.2s;
+
+  &:hover {
+    background: $red;
+    color: #ffffff;
+  }
+}
+
+// ACTIONS
+
+.actions {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: 4px;
+}
+
+.submitBtn,
+.secondaryBtn,
+.modalBtn {
+  min-height: 52px;
+  padding: 0 28px;
+  font-family: $display;
+  font-weight: 900;
+  font-size: 0.95rem;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  cursor: pointer;
+  transition: background-color 0.2s, color 0.2s, border-color 0.2s;
+
+  &:disabled {
+    opacity: 0.55;
+    cursor: not-allowed;
+  }
+}
+
+.submitBtn,
+.modalBtn {
+  min-width: 220px;
+  border: 1.5px solid $blue;
+  background: $blue;
+  color: #ffffff;
+
+  &:hover:not(:disabled) {
+    background: $blue-hover;
+    border-color: $blue-hover;
+  }
+}
+
+.secondaryBtn {
+  min-width: 140px;
+  border: 1.5px solid $ink;
+  background: transparent;
+  color: $ink;
+
+  &:hover:not(:disabled) {
+    border-color: $blue;
+    color: $blue;
+  }
+}
+
+// STATUS SCREENS
+
+.successIcon {
+  display: block;
+  width: 60px;
+  height: 60px;
+  margin: 0 auto 16px;
+  color: $blue;
+}
+
+.successContainer .title {
+  font-size: clamp(1.6rem, 3.4vw, 2.6rem);
+
+  span {
+    display: inline;
+  }
+}
+
+// TOAST + MODAL
+
+.toastPopup {
+  position: fixed;
+  bottom: 40px;
+  left: 50%;
+  z-index: 1000;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: max-content;
+  max-width: 90vw;
+  padding: 14px 22px;
+  border: 1.5px solid $ink;
+  background: $red;
+  color: #ffffff;
+  font-family: $mono;
+  font-size: 1rem;
+  font-weight: 700;
+  transform: translateX(-50%);
+  animation: slideUpFade 0.4s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+@keyframes slideUpFade {
+  0% {
+    opacity: 0;
+    transform: translate(-50%, 40px);
+  }
+  100% {
+    opacity: 1;
+    transform: translate(-50%, 0);
+  }
+}
+
+.modalOverlay {
+  position: fixed;
+  inset: 0;
+  z-index: 2000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  background: rgba(30, 30, 30, 0.55);
+  backdrop-filter: blur(4px);
+}
+
+.modalContent {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 16px;
+  width: 100%;
+  max-width: 500px;
+  padding: 32px;
+  border: 1.5px solid $ink;
+  background: $cream;
+  text-align: center;
+  animation: modalScaleUp 0.3s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+
+  h2 {
+    margin: 0;
+    font-family: $display;
+    font-weight: 900;
+    font-size: 1.4rem;
+    letter-spacing: 0.03em;
+    text-transform: uppercase;
+    color: $blue;
+  }
+
+  p {
+    margin: 0;
+    font-family: $mono;
+    font-size: 1rem;
+    line-height: 1.6;
+  }
+}
+
+@keyframes modalScaleUp {
+  0% {
+    opacity: 0;
+    transform: scale(0.92);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+.modalIcon {
+  width: 56px;
+  height: 56px;
+  color: $blue;
+}
+
+// FEES: current wave summary
+
+.waveSummary {
+  margin-bottom: 18px;
+  padding: 16px 18px;
+  border: 1.5px solid $ink;
+  background: #ffffff;
+  white-space: normal;
+
+  p {
+    margin: 10px 0 0;
+    line-height: 1.6;
+  }
+
+  dl {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+    gap: 10px;
+    margin: 12px 0 0;
+  }
+
+  dt {
+    font-size: 0.8rem;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    opacity: 0.7;
+  }
+
+  dd {
+    margin: 2px 0 0;
+    font-weight: 700;
+    color: $blue;
+  }
+}
+
+.waveName {
+  margin: 0 !important;
+  font-family: $display;
+  font-weight: 900;
+  font-size: 1.05rem;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+  color: $blue;
+}
+
+// RESPONSIVE
+
+@media (max-width: 1120px) {
+  .nav {
+    gap: 16px;
+    font-size: 14px;
+  }
+
+  .brandLine {
+    margin-inline: 14px 18px;
+  }
+}
+
+@media (max-width: 900px) {
+  .header {
+    grid-template-columns: auto 1fr auto;
+    padding-inline: 20px;
+  }
+
+  .brandLine {
+    display: none;
+  }
+
+  .nav {
+    gap: 12px;
+    font-size: 11px;
+  }
+
+  .applyTop {
+    margin-left: 14px;
+    padding-inline: 14px;
+    height: 40px;
+    font-size: 12px;
+  }
+
+  .cardStar {
+    top: -40px;
+    right: -30px;
+    width: 80px;
+    height: 80px;
+  }
+
+  .cardArc {
+    opacity: 0.45;
+  }
+}
+
+@media (max-width: 600px) {
+  .header {
+    display: flex;
+    justify-content: space-between;
+    height: 72px;
+    padding: 14px 16px 10px;
+  }
+
+  .brand {
+    font-size: 21px;
+  }
+
+  .brandCorner {
+    width: 30px;
+    height: 30px;
+    border-width: 4px;
+  }
+
+  .nav {
+    display: none;
+  }
+
+  .navOpen {
+    position: absolute;
+    top: 100%;
+    left: 0;
+    right: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 0;
+    padding: 4px 16px 12px;
+    background: $cream;
+    border-bottom: 1.5px solid $ink;
+    font-size: 15px;
+
+    a {
+      padding: 14px 0;
+      border-top: 1px solid rgba(30, 30, 30, 0.15);
+    }
+  }
+
+  .menuButton {
+    display: inline-flex;
+  }
+
+  .applyTop {
+    margin-left: auto;
+  }
+
+  .fields {
+    grid-template-columns: 1fr;
+
+    > .fieldHalf {
+      grid-column: 1 / -1;
+    }
+  }
+
+  .container {
+    padding-top: 28px;
+  }
+
+  .successContainer {
+    min-height: calc(100vh - 72px);
+  }
+
+  .cardStar {
+    top: -30px;
+    right: -14px;
+    width: 60px;
+    height: 60px;
+  }
+
+  .cardArc {
+    top: 40px;
+    right: 12px;
+    width: 130px;
+    opacity: 0.35;
+  }
+
+  .kickerLine {
+    flex-basis: 70px;
+  }
+
+  .kickerStar {
+    width: 48px;
+    height: 48px;
+    margin: -18px 0 -18px -14px;
+  }
+
+  .actions {
+    flex-direction: column-reverse;
+  }
+
+  .submitBtn,
+  .secondaryBtn {
+    width: 100%;
+    min-width: 0;
+  }
+
+  .preferenceRow,
+  .choiceGroup {
+    grid-template-columns: 1fr;
+  }
+
+  .fileUploadArea {
+    min-height: 120px;
+    padding: 22px 16px;
+  }
+}

@@ -1,13 +1,12 @@
 import Image from 'next/image'
-import MenuIcon from '@mui/icons-material/Menu'
-import IconButton from '@mui/material/IconButton'
-import Drawer from '@mui/material/Drawer'
-import Menu from '@/components/layout/Menu' // Updated Menu component
+import { MdMenu } from 'react-icons/md'
+import Menu from '@/components/layout/Menu'
 import { useRouter } from 'next/router'
 import useWindowSize from '@/lib/useWindowSize'
 import styles from '@/styles/layout/Header.module.scss'
 import React, { useState } from 'react'
-import Link from 'next/link' // Import Link for Apply button if it's a link
+import { createPortal } from 'react-dom'
+import Link from 'next/link'
 
 function RightSideElements() {
   return (
@@ -25,6 +24,10 @@ export default function Header(): JSX.Element {
   // Keep track of scroll state for potential minor adjustments (e.g., shadow), even if background stays transparent
   const [isScrolling, setIsScrolling] = React.useState(false)
   const [drawerOpen, setDrawerOpen] = useState(false)
+  // The drawer is portalled to <body> (like the old MUI Drawer) so the header's
+  // backdrop-filter/transform can't trap its position: fixed.
+  const [portalReady, setPortalReady] = useState(false)
+  React.useEffect(() => setPortalReady(true), [])
   const router = useRouter()
   const [isHomePage, setIsHomePage] = useState(false)
 
@@ -47,12 +50,19 @@ export default function Header(): JSX.Element {
     }
   }
 
-  const toggleDrawer = (open: boolean) => (e: React.KeyboardEvent | React.MouseEvent) => {
-    if (e.type === 'keydown' && ((e as React.KeyboardEvent).key === 'Tab' || (e as React.KeyboardEvent).key === 'Shift')) {
-      return
+  // Lock page scroll and allow Escape to close while the mobile drawer is open
+  React.useEffect(() => {
+    if (!drawerOpen) return
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setDrawerOpen(false)
     }
-    setDrawerOpen(open)
-  }
+    document.body.style.overflow = 'hidden'
+    window.addEventListener('keydown', onKey)
+    return () => {
+      document.body.style.overflow = ''
+      window.removeEventListener('keydown', onKey)
+    }
+  }, [drawerOpen])
 
   return (
     <>
@@ -77,7 +87,9 @@ export default function Header(): JSX.Element {
               />
               <div className={styles.logoTextWrapper}>
                 <span className={styles.brandTitle}>NIMUN</span>
-                <span className={styles.brandSubtitle}>Nile International Model United Nations</span>
+                <span className={styles.brandSubtitle}>
+                  Nile International Model United Nations
+                </span>
               </div>
             </a>
             {/* Render Menu component only on desktop, directly after logo */}
@@ -87,29 +99,43 @@ export default function Header(): JSX.Element {
           {/* Right side elements / Mobile hamburger */}
           {isMobile ? (
             <>
-              <IconButton
-                onClick={toggleDrawer(true)}
+              <button
+                type="button"
+                onClick={() => setDrawerOpen(true)}
                 className={styles.hamburgerButton}
                 aria-label="Open menu"
+                aria-expanded={drawerOpen}
               >
-                <MenuIcon />
-              </IconButton>
-              <Drawer
-                anchor="right"
-                open={drawerOpen}
-                onClose={toggleDrawer(false)}
-                classes={{ paper: styles.drawerPaper }}
-                ModalProps={{ keepMounted: true }}
-              >
-                {/* Drawer content: includes Menu and RightSideElements */}
-                <div className={styles.drawerContent}>
-                  <button className={styles.backButton} onClick={toggleDrawer(false)}>
-                    ← Back
-                  </button>
-                  <Menu onNavigate={() => setDrawerOpen(false)} />
-                  <RightSideElements />
-                </div>
-              </Drawer>
+                <MdMenu size={24} aria-hidden />
+              </button>
+              {portalReady &&
+                createPortal(
+                  <div
+                    className={`${styles.drawerRoot} ${drawerOpen ? styles.drawerOpen : ''}`}
+                    aria-hidden={!drawerOpen}
+                  >
+                    <div className={styles.drawerBackdrop} onClick={() => setDrawerOpen(false)} />
+                    <div
+                      className={styles.drawerPaper}
+                      role="dialog"
+                      aria-modal="true"
+                      aria-label="Navigation menu"
+                    >
+                      <div className={styles.drawerContent}>
+                        <button
+                          type="button"
+                          className={styles.backButton}
+                          onClick={() => setDrawerOpen(false)}
+                        >
+                          ← Back
+                        </button>
+                        <Menu onNavigate={() => setDrawerOpen(false)} />
+                        <RightSideElements />
+                      </div>
+                    </div>
+                  </div>,
+                  document.body
+                )}
             </>
           ) : (
             // Render RightSideElements directly on desktop

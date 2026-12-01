@@ -6,22 +6,6 @@
   z-index: -99;
 }
 
-@font-face {
-  font-family: 'JNIMUNAnton';
-  src: url('/fonts/Anton-Regular.ttf') format('truetype');
-  font-weight: 400;
-  font-style: normal;
-  font-display: swap;
-}
-
-@font-face {
-  font-family: 'Berlin Sans FB';
-  src: url('/fonts/BRLNSB.TTF') format('truetype');
-  font-weight: 700;
-  font-style: normal;
-  font-display: swap;
-}
-
 .container {
   max-width: 1200px;
   margin: 0 auto;

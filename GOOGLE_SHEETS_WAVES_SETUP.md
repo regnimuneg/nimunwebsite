@@ -1,6 +1,6 @@
 # Google Sheets Wave Setup Guide
 
-To support automatic form closing and wave-specific pricing, you need to update the Google Apps Script running at your `NEXT_PUBLIC_APPLY_WEBHOOK`.
+To support automatic form closing and wave-specific pricing, you need to update the Google Apps Script running at your `APPLY_WEBHOOK_URL`.
 
 ---
 

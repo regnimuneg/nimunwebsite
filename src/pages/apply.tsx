@@ -1,352 +1,24 @@
-import ApplyDecorations from '@/components/apply/ApplyDecorations'
-import ApplyNavbar from '@/components/apply/ApplyNavbar'
-import JNIMUNFooter from '@/components/jnimun/JNIMUNFooter'
 import Head from 'next/head'
-import { useMemo, useState, useEffect } from 'react'
-import styles from '@/styles/Apply.module.scss'
+import { useMemo, useState, useEffect, useRef } from 'react'
+import styles from '@/styles/apply/ApplyIC27.module.scss'
+import ApplyFormHeader from '@/components/apply/ApplyFormHeader'
+import {
+  FORM_DESCRIPTION,
+  FORM_TITLE,
+  SECTIONS,
+  allImagesToPreload,
+  countRemainingSteps,
+  fieldKey,
+  getNextSectionIndex,
+  getPlainKey,
+  isShortField,
+  stepLabel,
+  type FileUploadState,
+  type Question,
+  type Section,
+} from '@/components/apply/ic27ApplyForm'
+import { FIRST_WAVE, formatWaveDate, getWaveByName } from '@/lib/ic27Waves'
 
-type QuestionType =
-  | 'TEXT'
-  | 'PARAGRAPH_TEXT'
-  | 'DATE'
-  | 'MULTIPLE_CHOICE'
-  | 'FILE_UPLOAD'
-  | 'GRID'
-  | 'IMAGE'
-
-type Option = {
-  text: string
-  branchesTo?: string
-}
-
-type Question = {
-  title: string
-  type: QuestionType
-  isRequired: boolean
-  options?: Option[]
-  rows?: string[]
-  columns?: string[]
-  imageSrc?: string
-  imageAlt?: string
-  driveFolderKey?: string
-  allowOther?: boolean
-}
-
-type Section = {
-  sectionTitle: string
-  sectionDescription: React.ReactNode
-  nextAction: 'CONTINUE' | 'SUBMIT'
-  branchesTo?: string
-  questions: Question[]
-}
-
-type FileUploadState = {
-  file: File | null
-  url: string
-  uploading: boolean
-  progress?: number
-}
-
-const FORM_TITLE = "JNIMUN'26 Delegate Application"
-
-const FORM_DESCRIPTION = `Hello Everybody!
-
-JNIMUN'26 is almost Here!
-
-Apply now as a delegate! In this form, you'll find all the information needed for the Conference Councils. Please select your preferences (1st and 2nd) according to the council you feel will suit you best.
-
-NIMUN Delegate Package Includes:
-    - 4 days of intensive training sessions
-    - Opening Ceremony and Performance Day
-    - 3 full days of conference sessions
-    - Entry to the Closing Ceremony
-    - Dinners throughout the event
-    - Breakfast provided on all conference days
-    - Giveaways!`
-
-const SECTIONS: Section[] = [
-  {
-    sectionTitle: 'Start / Section 1',
-    sectionDescription: '',
-    nextAction: 'CONTINUE',
-    questions: [
-      { title: 'First Name', type: 'TEXT', isRequired: true },
-      { title: 'Last Name', type: 'TEXT', isRequired: true },
-      {
-        title: 'Gender',
-        type: 'MULTIPLE_CHOICE',
-        isRequired: true,
-        options: [
-          { text: 'Male', branchesTo: 'Next Section' },
-          { text: 'Female', branchesTo: 'Next Section' },
-        ],
-      },
-      { title: 'Date of Birth', type: 'DATE', isRequired: false },
-      { title: 'Phone Number', type: 'TEXT', isRequired: true },
-      { title: 'Email Address', type: 'TEXT', isRequired: true },
-      {
-        title: "Please Upload your National ID\n(If you don't have one, please upload your Birth Certificate)",
-        type: 'FILE_UPLOAD',
-        isRequired: true,
-        driveFolderKey: 'delegate_national_id',
-      },
-      { title: 'Guardian personal Name ', type: 'TEXT', isRequired: true },
-      {
-        title: "Guardian's Relation ",
-        type: 'MULTIPLE_CHOICE',
-        isRequired: true,
-        options: [
-          { text: 'Mother', branchesTo: 'Next Section' },
-          { text: 'Father', branchesTo: 'Next Section' },
-        ],
-        allowOther: true,
-      },
-      { title: 'Guardian Phone Number', type: 'TEXT', isRequired: true },
-      { title: "Guardian's National ID", type: 'FILE_UPLOAD', isRequired: true, driveFolderKey: 'guardian_national_id' },
-      { title: 'School Name', type: 'TEXT', isRequired: true },
-      {
-        title: 'Education Type',
-        type: 'MULTIPLE_CHOICE',
-        isRequired: true,
-        options: [
-          { text: 'IGCSE', branchesTo: 'Next Section' },
-          { text: 'American', branchesTo: 'Next Section' },
-          { text: 'IB', branchesTo: 'Next Section' },
-          { text: 'National', branchesTo: 'Next Section' },
-        ],
-        allowOther: true,
-      },
-      {
-        title: 'Grade Year',
-        type: 'MULTIPLE_CHOICE',
-        isRequired: true,
-        options: [
-          { text: '8', branchesTo: 'Next Section' },
-          { text: '9', branchesTo: 'Next Section' },
-          { text: '10', branchesTo: 'Next Section' },
-          { text: '11', branchesTo: 'Next Section' },
-          { text: '12', branchesTo: 'Next Section' },
-        ],
-      },
-      {
-        title: 'Your Age',
-        type: 'MULTIPLE_CHOICE',
-        isRequired: true,
-        options: [
-          { text: '13', branchesTo: 'Next Section' },
-          { text: '14', branchesTo: 'Next Section' },
-          { text: '15', branchesTo: 'Next Section' },
-          { text: '+16', branchesTo: 'Next Section' },
-        ],
-      },
-    ],
-  },
-  {
-    sectionTitle: 'MUN Experience',
-    sectionDescription: '',
-    nextAction: 'CONTINUE',
-    questions: [
-      {
-        title: 'Do you have past MUN experience?',
-        type: 'MULTIPLE_CHOICE',
-        isRequired: true,
-        options: [
-          { text: 'Yes', branchesTo: 'GO_TO_PAGE: Has MUN Experience' },
-          { text: 'No', branchesTo: 'GO_TO_PAGE: Conference Timeline' },
-        ],
-      },
-    ],
-  },
-  {
-    sectionTitle: 'Has MUN Experience',
-    sectionDescription: '',
-    nextAction: 'CONTINUE',
-    questions: [{ title: 'Briefly State your experience', type: 'PARAGRAPH_TEXT', isRequired: true }],
-  },
-  {
-    sectionTitle: 'Conference Timeline',
-    sectionDescription: '',
-    nextAction: 'CONTINUE',
-    questions: [
-      { title: '', type: 'IMAGE', isRequired: false, imageSrc: "/image/png/JNIMUN%2726/Form%20Docs/JNIMUN%2726%20Timeline_page-0001.jpg", imageAlt: 'Timeline Page 1' },
-      { title: '', type: 'IMAGE', isRequired: false, imageSrc: "/image/png/JNIMUN%2726/Form%20Docs/JNIMUN%2726%20Timeline_page-0002.jpg", imageAlt: 'Timeline Page 2' },
-      { title: '', type: 'IMAGE', isRequired: false, imageSrc: "/image/png/JNIMUN%2726/Form%20Docs/JNIMUN%2726%20Timeline_page-0003.jpg", imageAlt: 'Timeline Page 3' },
-    ],
-  },
-  {
-    sectionTitle: 'Councils',
-    sectionDescription:
-      'Councils description:\n\nAdvanced:\n\n- United Nations Security Council (UNSC): The UNSC focuses on maintaining international peace and security, addressing urgent global conflicts and threats through decisive measures like economic sanctions and peacekeeping operations.\n\n- Crisis Committee: This specialized, fast-paced committee simulates a rapidly evolving emergency in real time, where delegates must respond to live updates, shifting alliances, and unexpected intelligence by issuing directives that take immediate effect.\n\nIntermediate:\n\n- United Nations Office on Drugs and Crime (UNODC): UNODC tackles global challenges related to illicit drug trafficking, transnational organized crime, corruption, and terrorism through international legal cooperation and policy framework development.\n\n- International Maritime Organization (IMO): The IMO regulates global shipping by establishing international standards for ship safety, security, and environmental protection to prevent marine pollution and ensure sustainable maritime transport.\n\nBeginner:\n\n- United Nations High Commissioner for Refugees (UNHCR): UNHCR focuses on protecting and supporting people forced to flee conflict, persecution, or disaster, working to provide life-saving aid and secure long-term solutions like resettlement and integration.\n\n- International Press Committee: Serving as the voice and lens of the conference, delegates act as journalists who document debates, conduct interviews, and utilize creative storytelling across media platforms to capture the diplomatic atmosphere.',
-    nextAction: 'CONTINUE',
-    questions: [
-      {
-        title: 'Council Preferences',
-        type: 'GRID',
-        isRequired: true,
-        rows: ['1st Preference', '2nd Preference'],
-        columns: [
-          'Crisis Committee (Advanced)',
-          'International Maritime Organization (IMO) (Intermediate)',
-          'United Nations High Commissioner for Refugees (UNHCR) (Beginner)',
-          'International Press Committee (Beginner)',
-        ],
-      },
-    ],
-  },
-  {
-    sectionTitle: 'Health conditions or allergies',
-    sectionDescription: '',
-    nextAction: 'CONTINUE',
-    questions: [
-      {
-        title: 'Do you have any Allergies/Health Conditions we should be aware of?',
-        type: 'MULTIPLE_CHOICE',
-        isRequired: true,
-        options: [
-          { text: 'Yes', branchesTo: 'GO_TO_PAGE: Health & Allergies' },
-          { text: 'No', branchesTo: 'GO_TO_PAGE: Transportation' },
-        ],
-      },
-    ],
-  },
-  {
-    sectionTitle: 'Health & Allergies',
-    sectionDescription: '',
-    nextAction: 'CONTINUE',
-    questions: [{ title: 'Please state them', type: 'TEXT', isRequired: true }],
-  },
-  {
-    sectionTitle: 'Transportation',
-    sectionDescription: '',
-    nextAction: 'CONTINUE',
-    questions: [
-      {
-        title: 'Do you need transportation?',
-        type: 'MULTIPLE_CHOICE',
-        isRequired: true,
-        options: [
-          { text: 'Yes', branchesTo: 'GO_TO_PAGE: Transportation Routes' },
-          { text: 'No', branchesTo: 'GO_TO_PAGE: Fees policy' },
-        ],
-      },
-    ],
-  },
-  {
-    sectionTitle: 'Transportation Routes',
-    sectionDescription: '',
-    nextAction: 'CONTINUE',
-    questions: [
-      {
-        title: "What's your nearest Pickup location?",
-        type: 'MULTIPLE_CHOICE',
-        isRequired: true,
-        options: [
-          { text: '6th of October', branchesTo: 'Next Section' },
-          { text: 'Sheikh Zayed', branchesTo: 'Next Section' },
-          { text: 'Feisal', branchesTo: 'Next Section' },
-          { text: 'Maadi', branchesTo: 'Next Section' },
-          { text: '5th Settlement', branchesTo: 'Next Section' },
-        ],
-      },
-    ],
-  },
-  {
-    sectionTitle: 'Fees policy',
-    sectionDescription: 'Kindly follow our payment policy and choose the payment method that suits you best. ',
-    nextAction: 'CONTINUE',
-    questions: [
-      { title: '', type: 'IMAGE', isRequired: false, imageSrc: "/image/png/JNIMUN%2726/Form%20Docs/Wave%205.png", imageAlt: 'Fees policy' },
-      { title: 'Terms and Conditions', type: 'IMAGE', isRequired: false, imageSrc: "/image/png/JNIMUN%2726/Form%20Docs/Back.png", imageAlt: 'Terms and Conditions' },
-      {
-        title: 'Amount Paid',
-        type: 'MULTIPLE_CHOICE',
-        isRequired: true,
-        options: [
-          { text: '850', branchesTo: 'Next Section' },
-          { text: '1700', branchesTo: 'Next Section' },
-        ],
-      },
-      {
-        title: 'Choose your Payment Method',
-        type: 'MULTIPLE_CHOICE',
-        isRequired: true,
-        options: [
-          { text: 'Telda', branchesTo: 'GO_TO_PAGE: Telda' },
-          { text: 'Instapay', branchesTo: 'GO_TO_PAGE: Instapay' },
-        ],
-      },
-    ],
-  },
-  {
-    sectionTitle: 'Telda',
-    sectionDescription: 'Please send the payment to the account: @nimuneg',
-    nextAction: 'SUBMIT',
-    questions: [
-      { title: 'Please upload proof of Payment', type: 'FILE_UPLOAD', isRequired: true, driveFolderKey: 'telda_payment_proofs' },
-    ],
-  },
-  {
-    sectionTitle: 'Instapay',
-    sectionDescription: (
-      <>
-        Please scan the QR code to complete your payment, or use the link below.
-        <br /><br />
-        <a href="https://ipn.eg/S/belal3amer/instapay/4CFWsE" target="_blank" rel="noopener noreferrer" style={{ color: '#2e90cf', textDecoration: 'underline', fontWeight: 'bold' }}>
-          InstaPay Payment Link
-        </a>
-      </>
-    ),
-    nextAction: 'SUBMIT',
-    questions: [
-      { title: 'Scan this QR code for payment', type: 'IMAGE', isRequired: false, imageSrc: "/image/png/JNIMUN%2726/Form%20Docs/InstaPay%20QR%20Code.jpg", imageAlt: 'Instapay QR code' },
-      { title: 'Please upload proof of Payment ', type: 'FILE_UPLOAD', isRequired: true, driveFolderKey: 'instapay_payment_proofs' },
-    ],
-  },
-]
-
-const allImagesToPreload: string[] = []
-SECTIONS.forEach((section) => {
-  section.questions.forEach((question) => {
-    if (question.type === 'IMAGE' && question.imageSrc) {
-      allImagesToPreload.push(question.imageSrc)
-    }
-  })
-})
-
-const sectionIndexByTitle = SECTIONS.reduce<Record<string, number>>((acc, section, index) => {
-  acc[section.sectionTitle] = index
-  return acc
-}, {})
-
-const fieldKey = (sectionTitle: string, questionTitle: string, row?: string) =>
-  [sectionTitle, questionTitle || 'Image', row].filter(Boolean).join('::')
-
-const getPlainKey = (questionTitle: string, row?: string) =>
-  row ? `${questionTitle.trim()} [${row}]` : questionTitle.trim() || 'Image'
-
-const getNextSectionIndex = (currentIndex: number, answers: Record<string, string | Record<string, string>>) => {
-  const section = SECTIONS[currentIndex]
-  if (!section) return currentIndex + 1
-
-  for (const question of section.questions) {
-    if (question.type === 'MULTIPLE_CHOICE') {
-      const selectedAnswer = answers[fieldKey(section.sectionTitle, question.title)]
-      const selectedOption = question.options?.find((option) => option.text === selectedAnswer)
-
-      if (selectedOption?.branchesTo?.startsWith('GO_TO_PAGE:')) {
-        const targetTitle = selectedOption.branchesTo.replace('GO_TO_PAGE:', '').trim()
-        return sectionIndexByTitle[targetTitle] ?? currentIndex + 1
-      }
-    }
-  }
-
-  if (section.branchesTo?.startsWith('GO_TO_PAGE:')) {
-    const targetTitle = section.branchesTo.replace('GO_TO_PAGE:', '').trim()
-    return sectionIndexByTitle[targetTitle] ?? currentIndex + 1
-  }
-
-  return currentIndex + 1
-}
 
 export default function Apply() {
   const [currentSectionIndex, setCurrentSectionIndex] = useState(0)
@@ -358,12 +30,15 @@ export default function Apply() {
   const [submitted, setSubmitted] = useState(false)
 
   const [isFormOpen, setIsFormOpen] = useState<boolean | null>(null)
-  const [dynamicAmounts, setDynamicAmounts] = useState<string[]>(['850', '1700'])
-  const [dynamicPolicyImage, setDynamicPolicyImage] = useState<string>("/image/png/JNIMUN%2726/Form%20Docs/Wave%205.png")
-  const [activeWaveName, setActiveWaveName] = useState<string>('Wave 5')
+  const [dynamicAmounts, setDynamicAmounts] = useState<string[]>([String(FIRST_WAVE.deposit), String(FIRST_WAVE.fullPayment)])
+  const [dynamicPolicyImage, setDynamicPolicyImage] = useState<string>(FIRST_WAVE.policyImage)
+  const [activeWaveName, setActiveWaveName] = useState<string>(FIRST_WAVE.name)
   const [formCloseReason, setFormCloseReason] = useState<string>('')
   const [showClosedModal, setShowClosedModal] = useState(false)
   const [closedModalReason, setClosedModalReason] = useState('')
+  const [dragOverKey, setDragOverKey] = useState<string | null>(null)
+  // Set before the page reloads itself so the "leave page?" warning stays quiet
+  const allowLeaveRef = useRef(false)
 
   useEffect(() => {
     async function checkFormStatus() {
@@ -402,10 +77,27 @@ export default function Apply() {
     checkFormStatus()
   }, [])
 
+  const reloadPage = () => {
+    allowLeaveRef.current = true
+    window.location.reload()
+  }
+
+  // Warn before leaving the page with a half-filled form
+  useEffect(() => {
+    if (submitted || Object.keys(answers).length === 0) return
+    const onBeforeUnload = (event: BeforeUnloadEvent) => {
+      if (allowLeaveRef.current) return
+      event.preventDefault()
+      event.returnValue = ''
+    }
+    window.addEventListener('beforeunload', onBeforeUnload)
+    return () => window.removeEventListener('beforeunload', onBeforeUnload)
+  }, [answers, submitted])
+
   useEffect(() => {
     if (errors.submit) {
       const reloadTimer = setTimeout(() => {
-        window.location.reload()
+        reloadPage()
       }, 10000)
       return () => clearTimeout(reloadTimer)
     }
@@ -413,27 +105,53 @@ export default function Apply() {
 
   const currentSection = useMemo(() => {
     const section = { ...(SECTIONS[currentSectionIndex] || SECTIONS[0]) } as Section
+    if (section.sectionTitle === 'Fees policy') {
+      const wave = getWaveByName(activeWaveName)
+      if (wave) {
+        return {
+          ...section,
+          sectionDescription: (
+            <>
+              <div className={styles.waveSummary}>
+                <p className={styles.waveName}>{wave.name === 'Waitlist' ? 'Waitlist fees' : `${wave.name} fees`}</p>
+                <dl>
+                  <div>
+                    <dt>Full payment</dt>
+                    <dd>{wave.fullPayment} EGP</dd>
+                  </div>
+                  <div>
+                    <dt>Deposit</dt>
+                    <dd>{wave.deposit} EGP</dd>
+                  </div>
+                  {wave.name !== 'Waitlist' && (
+                    <div>
+                      <dt>Deadline</dt>
+                      <dd>{formatWaveDate(wave.deadline)} or until the wave&apos;s seats are taken</dd>
+                    </div>
+                  )}
+                </dl>
+                <p>
+                  If you pay the deposit, the rest ({wave.fullPayment - wave.deposit} EGP) is paid on the first day of sessions.
+                </p>
+                <p>
+                  <strong>Refunds:</strong>{' '}
+                  {wave.refunds.map((step) => `${step.percent}% until ${formatWaveDate(step.until)}`).join(', ')}.
+                  {' '}No refunds from {formatWaveDate(wave.noRefundsFrom)}.
+                </p>
+              </div>
+              {section.sectionDescription}
+            </>
+          ),
+        }
+      }
+    }
     if (activeWaveName === 'Waitlist' && section.sectionTitle === 'Councils') {
       return {
         ...section,
         sectionDescription: (
           <>
-            <div style={{
-              backgroundColor: '#ffdf51',
-              border: '2px solid #000000',
-              borderRadius: '10px',
-              padding: '12px 16px',
-              marginBottom: '20px',
-              color: '#000000',
-              fontWeight: 'bold',
-              fontFamily: 'Berlin Sans FB, sans-serif',
-              fontSize: '0.95rem',
-              boxShadow: '3px 3px 0 #000000',
-              display: 'flex',
-              alignItems: 'center',
-              gap: '10px'
-            }}>
-              <span>⚠️ <strong>Note:</strong> Since you are registering for the Waitlist, you may be assigned to another council based on council seat limits.</span>
+            <div className={styles.councilNote}>
+              <strong>Note:</strong> Since you are registering for the Waitlist, you may be assigned to another council based on council seat limits.
             </div>
             {section.sectionDescription}
           </>
@@ -447,8 +165,7 @@ export default function Apply() {
                 'Crisis Committee (Advanced)',
                 'United Nations Office on Drugs and Crime (UNODC) (Intermediate)',
                 'International Maritime Organization (IMO) (Intermediate)',
-                'United Nations High Commissioner for Refugees (UNHCR) (Beginner)',
-                'International Press Committee (Beginner)'
+                'United Nations High Commissioner for Refugees (UNHCR) (Beginner)'
               ]
             }
           }
@@ -458,10 +175,12 @@ export default function Apply() {
     }
     return section
   }, [currentSectionIndex, activeWaveName])
-  const progress = useMemo(() => {
-    if (SECTIONS.length <= 1) return 0
-    return Math.round((currentSectionIndex / (SECTIONS.length - 1)) * 100)
-  }, [currentSectionIndex])
+  const stepNumber = sectionHistory.length + 1
+  const totalSteps = useMemo(
+    () => sectionHistory.length + countRemainingSteps(currentSectionIndex, answers),
+    [sectionHistory.length, currentSectionIndex, answers]
+  )
+  const progress = Math.round(((stepNumber - 1) / Math.max(totalSteps, 1)) * 100)
 
   const setAnswer = (key: string, value: string | Record<string, string>) => {
     setAnswers((previous) => ({ ...previous, [key]: value }))
@@ -765,7 +484,7 @@ export default function Apply() {
           alert(
             `Pricing has been updated! The form will now reload with the latest ${result.data?.expectedWave || 'wave'} details. You will need to fill out the form again with the updated information.`
           )
-          window.location.reload()
+          reloadPage()
           return
         }
         setErrors({ submit: result.error || 'Submission failed' })
@@ -782,6 +501,18 @@ export default function Apply() {
     }
   }
 
+  // Pair up neighbouring short answers so they sit side by side (never leave one alone on a row)
+  const halfWidthIndexes = new Set<number>()
+  for (let index = 0; index < currentSection.questions.length - 1; index += 1) {
+    const question = currentSection.questions[index]
+    const next = currentSection.questions[index + 1]
+    if (question && next && isShortField(question) && isShortField(next)) {
+      halfWidthIndexes.add(index)
+      halfWidthIndexes.add(index + 1)
+      index += 1
+    }
+  }
+
   const renderQuestion = (question: Question, index: number) => {
     const baseKey = fieldKey(currentSection.sectionTitle, question.title)
     const key = `${baseKey}::${index}`
@@ -792,7 +523,7 @@ export default function Apply() {
       const imageSrc = isFeesPolicy ? dynamicPolicyImage : question.imageSrc
 
       return (
-        <div className={styles.imageQuestion} key={key} id={`${key}-container`}>
+        <div className={styles.imageQuestion} key={key} id={`${baseKey}-container`}>
           {question.title && <h3>{question.title}</h3>}
           {imageSrc ? (
             <img src={imageSrc} alt={question.imageAlt || question.title} />
@@ -807,7 +538,7 @@ export default function Apply() {
       const gridAnswer = (answer as Record<string, string>) || {}
 
       return (
-        <div className={`${styles.field} ${errors[baseKey] ? styles.fieldError : ''}`} key={key} id={`${key}-container`}>
+        <div className={`${styles.field} ${errors[baseKey] ? styles.fieldError : ''}`} key={key} id={`${baseKey}-container`}>
           <span>
             {question.title}
             {question.isRequired && ' *'}
@@ -863,7 +594,7 @@ export default function Apply() {
       }
 
       return (
-        <div className={`${styles.field} ${errors[baseKey] ? styles.fieldError : ''}`} key={key} id={`${key}-container`}>
+        <div className={`${styles.field} ${errors[baseKey] ? styles.fieldError : ''}`} key={key} id={`${baseKey}-container`}>
           <span>
             {question.title}
             {question.isRequired && ' *'}
@@ -907,14 +638,27 @@ export default function Apply() {
       const upload = uploads[baseKey]
 
       return (
-        <div className={`${styles.field} ${errors[baseKey] ? styles.fieldError : ''}`} key={key} id={`${key}-container`}>
+        <div className={`${styles.field} ${errors[baseKey] ? styles.fieldError : ''}`} key={key} id={`${baseKey}-container`}>
           <span>
             {question.title}
             {question.isRequired && ' *'}
           </span>
           <div
             className={`${styles.fileUploadArea} ${upload?.uploading ? styles.uploading : ''} ${upload?.url ? styles.uploaded : ''
-              } ${errors[baseKey] ? styles.fieldError : ''}`}
+              } ${errors[baseKey] ? styles.fieldError : ''} ${dragOverKey === baseKey ? styles.dragOver : ''}`}
+            onDragOver={(event) => {
+              if (upload?.uploading || upload?.url) return
+              event.preventDefault()
+              setDragOverKey(baseKey)
+            }}
+            onDragLeave={() => setDragOverKey((current) => (current === baseKey ? null : current))}
+            onDrop={(event) => {
+              event.preventDefault()
+              setDragOverKey(null)
+              if (upload?.uploading || upload?.url) return
+              const file = event.dataTransfer.files?.[0]
+              if (file) uploadFile(baseKey, file, question)
+            }}
           >
             {!upload?.file && !upload?.uploading && (
               <label htmlFor={baseKey} className={styles.uploadPrompt}>
@@ -926,7 +670,7 @@ export default function Apply() {
                     d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12"
                   />
                 </svg>
-                <p>Click to upload</p>
+                <p>Click or drop a file here</p>
                 <p className={styles.fileTypes}>Images or PDF, max 10MB</p>
               </label>
             )}
@@ -968,10 +712,24 @@ export default function Apply() {
       )
     }
 
-    const inputType = question.type === 'DATE' ? 'date' : question.title.toLowerCase().includes('email') ? 'email' : 'text'
+    const lowerTitle = question.title.toLowerCase()
+    const isEmail = lowerTitle.includes('email')
+    const isPhone = lowerTitle.includes('phone')
+    const inputType = question.type === 'DATE' ? 'date' : isEmail ? 'email' : isPhone ? 'tel' : 'text'
+    const autoComplete =
+      question.title === 'First Name' ? 'given-name'
+        : question.title === 'Last Name' ? 'family-name'
+          : isEmail ? 'email'
+            : question.title === 'Phone Number' ? 'tel'
+              : question.type === 'DATE' ? 'bday'
+                : 'off'
 
     return (
-      <label className={`${styles.field} ${errors[baseKey] ? styles.fieldError : ''}`} key={key} id={`${key}-container`}>
+      <label
+        className={`${styles.field} ${halfWidthIndexes.has(index) ? styles.fieldHalf : ''} ${errors[baseKey] ? styles.fieldError : ''}`}
+        key={key}
+        id={`${baseKey}-container`}
+      >
         <span>
           {question.title}
           {question.isRequired && ' *'}
@@ -989,6 +747,10 @@ export default function Apply() {
             value={String(answer || '')}
             onChange={(event) => setAnswer(baseKey, event.target.value)}
             required={question.isRequired}
+            autoComplete={autoComplete}
+            inputMode={isPhone ? 'tel' : isEmail ? 'email' : undefined}
+            placeholder={isPhone ? '01X XXXX XXXX' : isEmail ? 'name@example.com' : undefined}
+            aria-invalid={!!errors[baseKey]}
           />
         )}
         {errors[baseKey] && <small className={styles.errorText}>{errors[baseKey]}</small>}
@@ -997,44 +759,42 @@ export default function Apply() {
   }
 
   const isWaitlist = activeWaveName === 'Waitlist'
+  const fieldErrorCount = Object.keys(errors).filter((key) => key !== 'submit').length
 
-  const pageTitle = isWaitlist ? (
+  const pageTitle = (
     <>
-      JNIMUN<span className={styles.accent}>&apos;26</span> Delegate Waitlist
-    </>
-  ) : (
-    <>
-      JNIMUN<span className={styles.accent}>&apos;26</span> Delegate Application
+      <span className={styles.accent}>IC&apos;27</span>
+      <span>{isWaitlist ? 'Delegate Waitlist' : 'Delegate Application'}</span>
     </>
   )
 
   const formDescription = isWaitlist ? (
     `Hello Everybody!
+IC'27 is almost Here!
 
-JNIMUN'26 is almost Here!
-
-We have reached our initial capacity, but you can still join our waitlist! In this form, you'll find all the information needed for the Conference Councils. Please select your preferences (1st and 2nd) according to the council you feel will suit you best.
+We have reached our initial capacity, but you can still join our waitlist!
+In this form, you'll find all the information needed for the Conference Councils.
+Please select your preferences (1st and 2nd) according to the council you feel will suit you best.
 
 NIMUN Delegate Package Includes:
-    - 4 days of intensive training sessions
-    - Opening Ceremony and Performance Day
-    - 3 full days of conference sessions
-    - Entry to the Closing Ceremony
-    - Dinners throughout the event
-    - Breakfast provided on all conference days
-    - Giveaways!`
+- 4 days of intensive training sessions
+- Opening Ceremony and Performance Day
+- 3 full days of conference sessions
+- Entry to the Closing Ceremony
+- Dinners throughout the event
+- Breakfast provided on all conference days
+- Giveaways!`
   ) : FORM_DESCRIPTION
 
   if (isFormOpen === null) {
     return (
       <div className={styles.pageShell}>
-        <ApplyNavbar />
+        <ApplyFormHeader />
         <Head>
-          <title>Loading... | JNIMUN&apos;26</title>
+          <title>Loading... | NIMUN&apos;27</title>
         </Head>
         <div className={`${styles.container} ${styles.successContainer}`}>
           <div className={styles.card} style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', minHeight: '300px' }}>
-            <ApplyDecorations />
             <div className={styles.spinner} style={{ width: '48px', height: '48px', borderWidth: '4px', marginBottom: '16px' }}></div>
             <p className={styles.subtitle} style={{ fontWeight: 'bold', letterSpacing: '0.05em' }}>
               CHECKING SEAT AVAILABILITY...
@@ -1049,13 +809,12 @@ NIMUN Delegate Package Includes:
     const isClosed = formCloseReason.toLowerCase().includes('closed')
     return (
       <div className={styles.pageShell}>
-        <ApplyNavbar />
+        <ApplyFormHeader />
         <Head>
-          <title>{isClosed ? 'Applications Closed' : 'Applications Paused'} | JNIMUN&apos;26</title>
+          <title>{isClosed ? 'Applications Closed' : 'Applications Paused'} | NIMUN&apos;27</title>
         </Head>
         <div className={`${styles.container} ${styles.successContainer}`}>
           <div className={styles.card}>
-            <ApplyDecorations />
             <svg className={styles.successIcon} fill="none" stroke="currentColor" viewBox="0 0 24 24">
               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
             </svg>
@@ -1067,7 +826,6 @@ NIMUN Delegate Package Includes:
             </p>
           </div>
         </div>
-        <JNIMUNFooter />
       </div>
     )
   }
@@ -1075,13 +833,12 @@ NIMUN Delegate Package Includes:
   if (submitted) {
     return (
       <div className={styles.pageShell}>
-        <ApplyNavbar />
+        <ApplyFormHeader />
         <Head>
-          <title>{isWaitlist ? 'Waitlist Joined' : 'Application Submitted'} | JNIMUN&apos;26</title>
+          <title>{isWaitlist ? 'Waitlist Joined' : 'Application Submitted'} | NIMUN&apos;27</title>
         </Head>
         <div className={`${styles.container} ${styles.successContainer}`}>
           <div className={styles.card}>
-            <ApplyDecorations />
             <svg className={styles.successIcon} fill="none" stroke="currentColor" viewBox="0 0 24 24">
               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 13l4 4L19 7" />
             </svg>
@@ -1098,36 +855,36 @@ NIMUN Delegate Package Includes:
             </h1>
             <p className={styles.subtitle}>
               {isWaitlist
-                ? "Thank you for joining the JNIMUN'26 Waitlist. We've received your request and will notify you if a spot becomes available."
-                : "Thank you for applying to JNIMUN'26. We've received your application and will review it soon."
+                ? "Thank you for joining the IC'27 Waitlist. We've received your request and will notify you if a spot becomes available."
+                : "Thank you for applying to IC'27. We've received your application and will review it soon."
               }
             </p>
           </div>
         </div>
-        <JNIMUNFooter />
       </div>
     )
   }
 
   return (
     <div className={styles.pageShell}>
-      <ApplyNavbar />
+      <ApplyFormHeader />
       <Head>
-        <title>{isWaitlist ? "JNIMUN'26 Delegate Waitlist" : FORM_TITLE} | JNIMUN&apos;26</title>
+        <title>{isWaitlist ? "IC'27 Delegate Waitlist" : FORM_TITLE} | NIMUN&apos;27</title>
         {allImagesToPreload.map((src) => (
           <link key={src} rel="preload" href={src} as="image" />
         ))}
       </Head>
       <div className={styles.container}>
         <div className={styles.card}>
-          <ApplyDecorations />
-          {isWaitlist && (
-            <div className={styles.screamingBanner}>
-              <span>⚠️Waitlist form⚠️</span>
-            </div>
-          )}
+          <span className={styles.cardStar} aria-hidden="true" />
+          <span className={styles.cardArc} aria-hidden="true" />
           <div className={styles.formHeader}>
-            <p className={styles.kicker}>{isWaitlist ? 'Delegate Waitlist' : 'Delegate Registration'}</p>
+            <p className={styles.kicker}>
+              {isWaitlist ? 'Waitlist' : 'Application'}
+              <b>Form</b>
+              <span className={styles.kickerLine} aria-hidden="true" />
+              <span className={styles.kickerStar} aria-hidden="true" />
+            </p>
             <h1 className={styles.title}>{pageTitle}</h1>
             {currentSectionIndex === 0 && <p className={styles.description}>{formDescription}</p>}
           </div>
@@ -1143,8 +900,18 @@ NIMUN Delegate Package Includes:
             </div>
           )}
 
-          <div className={styles.progressWrap} aria-label={`Form progress: ${progress}%`}>
+          <div
+            className={styles.progressWrap}
+            role="progressbar"
+            aria-valuemin={0}
+            aria-valuemax={100}
+            aria-valuenow={progress}
+            aria-label={`Step ${stepNumber} of ${totalSteps}`}
+          >
             <div className={styles.progressMeta}>
+              <span>
+                Step {stepNumber} of {totalSteps}
+              </span>
               <span>{progress}%</span>
             </div>
             <div className={styles.progressTrack}>
@@ -1154,23 +921,37 @@ NIMUN Delegate Package Includes:
 
           <form
             className={styles.form}
+            noValidate
             onSubmit={(event) => {
               event.preventDefault()
               goNext()
             }}
           >
             <section className={styles.section}>
-              <h2 className={styles.sectionTitle}>{currentSection.sectionTitle}</h2>
+              <h2 className={styles.sectionTitle}>
+                <small>{String(stepNumber).padStart(2, '0')}</small>
+                {stepLabel(currentSection.sectionTitle)}
+              </h2>
               {currentSection.sectionDescription && (
                 <div className={styles.sectionDescription}>{currentSection.sectionDescription}</div>
               )}
 
-              {currentSection.questions.length ? (
-                currentSection.questions.map(renderQuestion)
-              ) : (
-                <p className={styles.note}>Please continue to the next section.</p>
-              )}
+              <div className={styles.fields}>
+                {currentSection.questions.length ? (
+                  currentSection.questions.map(renderQuestion)
+                ) : (
+                  <p className={styles.note}>Please continue to the next section.</p>
+                )}
+              </div>
             </section>
+
+            {fieldErrorCount > 0 && (
+              <p className={styles.errorSummary} role="alert">
+                {fieldErrorCount === 1
+                  ? '1 answer needs your attention. It is highlighted above.'
+                  : `${fieldErrorCount} answers need your attention. They are highlighted above.`}
+              </p>
+            )}
 
             {errors.submit && (
               <div className={styles.toastPopup}>
@@ -1184,9 +965,13 @@ NIMUN Delegate Package Includes:
             )}
 
             <div className={styles.actions}>
-              <button type="button" className={styles.secondaryBtn} onClick={goBack} disabled={!sectionHistory.length || isSubmitting}>
-                Back
-              </button>
+              {sectionHistory.length > 0 ? (
+                <button type="button" className={styles.secondaryBtn} onClick={goBack} disabled={isSubmitting}>
+                  Back
+                </button>
+              ) : (
+                <span aria-hidden="true" />
+              )}
               <button type="submit" className={styles.submitBtn} disabled={isSubmitting}>
                 {isSubmitting
                   ? (currentSection.nextAction === 'SUBMIT' ? 'Submitting...' : 'Continuing...')
@@ -1209,7 +994,7 @@ NIMUN Delegate Package Includes:
             <p>{closedModalReason}</p>
             <button
               onClick={() => {
-                window.location.reload()
+                reloadPage()
               }}
               className={styles.modalBtn}
             >
@@ -1218,7 +1003,6 @@ NIMUN Delegate Package Includes:
           </div>
         </div>
       )}
-      <JNIMUNFooter />
     </div>
   )
 }

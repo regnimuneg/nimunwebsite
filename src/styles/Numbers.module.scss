@@ -1,9 +1,32 @@
-@font-face {
-  font-family: 'Bionix', 'Montserrat';
-  src: url('/fonts/Bionix.otf') format('opentype'); /* Correct relative path */
-  font-weight: normal;
-  font-style: normal;
+// Base styles that used to come from MUI Typography/Divider
+.muiH3 {
+  margin: 0;
+  font-family: 'Roboto', 'Helvetica', 'Arial', sans-serif;
+  font-weight: 400;
+  font-size: 3rem;
+  line-height: 1.167;
 }
+.muiBody1 {
+  margin: 0;
+  font-family: 'Roboto', 'Helvetica', 'Arial', sans-serif;
+  font-weight: 400;
+  font-size: 1rem;
+  line-height: 1.5;
+  letter-spacing: 0.00938em;
+}
+.muiDivider {
+  margin: 0;
+  flex-shrink: 0;
+  border-width: 0 0 thin;
+  border-style: solid;
+  border-color: rgba(0, 0, 0, 0.12);
+}
+.muiDividerVertical {
+  height: auto;
+  align-self: stretch;
+  border-width: 0 thin 0 0;
+}
+
 .container {
   text-align: center;
   background-color: #f8f9fa;

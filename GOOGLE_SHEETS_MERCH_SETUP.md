@@ -108,7 +108,7 @@ To ensure these merch payment confirmation folders do **not** override your exis
 * **Telda:** uses folder key `merch_telda_proofs`
 
 ### How to Update Your Existing Google Drive Apps Script:
-Open the Apps Script project that currently handles your Google Drive uploads (the one associated with your `NEXT_PUBLIC_DRIVE_WEBHOOK_URL`). 
+Open the Apps Script project that currently handles your Google Drive uploads (the one associated with your `DRIVE_WEBHOOK_URL`). 
 
 Add these two keys to your script's folder mapping, pointing to your new merch folders:
 * Key **`merch_instapay_proofs`** → Folder ID: `1PqPSJ7_qiZapu39b232JDjXqOx8UCkpx` (Instapay)

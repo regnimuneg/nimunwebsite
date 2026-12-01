@@ -70,8 +70,8 @@ export default function Hero() {
         <div className={styles.heroVisual}>
           <div className={styles.photoFrame}>
             <Image
-              src="/image/png/IMG_4323.png"
-              alt="NIMUN delegates celebrating with placards during conference"
+              src="/image/png/team-group.jpg"
+              alt="The NIMUN team together in front of the conference tents at Nile University"
               fill
               sizes="(max-width: 900px) 92vw, 48vw"
               priority

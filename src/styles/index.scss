@@ -1,19 +1,8 @@
+@import '@/styles/fonts.scss';
 @import '@/styles/colors.scss';
 @import '@/styles/animations.scss';
 @import '@/styles/mixins.scss';
 @import '@/styles/globals.scss';
-@import '@/styles/splitted-container.scss';
-@import '@/styles/swiper.scss';
-
-@font-face {
-  font-family: 'Bionix';
-  src: url('/fonts/Bionix.otf') format('opentype');
-  /* Correct relative path */
-  font-weight: normal;
-  font-style: normal;
-}
-
-/* Add other font weights and styles as needed */
 
 :root {
   --font-family: 'Bionix' !important;
@@ -71,6 +60,11 @@ main {
   max-width: 100vw;
   overflow-x: hidden;
   overflow-x: clip;
+}
+
+// Default text font inside the page (was next/font's Montserrat class on <main>)
+.site-main {
+  font-family: 'Montserrat', sans-serif;
 }
 
 html body {
@@ -143,42 +137,8 @@ html.lenis {
   }
 }
 
-// Disable magnifying cursor and drag on images only (but allow page zoom)
-img,
-image,
-[role="img"],
-picture img,
-span img {
-  // Prevent zoom/magnifying cursor - always show default cursor
-  cursor: default !important;
-  // Disable image drag (which can cause zoom on some browsers)
-  -webkit-user-drag: none !important;
-  -khtml-user-drag: none !important;
-  -moz-user-drag: none !important;
-  -o-user-drag: none !important;
-  user-drag: none !important;
-  // Prevent image selection
-  -webkit-user-select: none !important;
-  -moz-user-select: none !important;
-  -ms-user-select: none !important;
-  user-select: none !important;
-  // Allow page zoom to work even when tapping on images (but no magnifying cursor)
-  touch-action: pan-y pinch-zoom;
-  // Prevent context menu on long press (mobile)
-  -webkit-touch-callout: none !important;
-  // Prevent image from being treated as interactive
-  pointer-events: auto;
-}
-
-// Disable zoom cursor on Next.js Image components and their containers
-span[style*="position: relative"],
-span[style*="display: block"],
-div[style*="position: relative"] {
-  img {
-    cursor: default !important;
-    -webkit-user-drag: none !important;
-    user-drag: none !important;
-    -webkit-user-select: none !important;
-    user-select: none !important;
-  }
+// Images can't be dragged out of the page (selection, long-press saving and
+// pointer cursors on linked images still work normally)
+img {
+  -webkit-user-drag: none;
 }

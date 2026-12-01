@@ -1,6 +1,8 @@
 import type { NextApiRequest, NextApiResponse } from 'next'
+import { getActiveWave, waveStatusFields } from '@/lib/ic27Waves'
 
-const WEBHOOK_URL = process.env.NEXT_PUBLIC_APPLY_WEBHOOK
+// Server-only secret. NEXT_PUBLIC_APPLY_WEBHOOK is the old name, still read as a fallback.
+const WEBHOOK_URL = process.env.APPLY_WEBHOOK_URL || process.env.NEXT_PUBLIC_APPLY_WEBHOOK
 
 export const maxDuration = 60
 
@@ -20,17 +22,27 @@ export default async function handler(
   res.setHeader('Pragma', 'no-cache')
   res.setHeader('Expires', '0')
 
-  // If webhook URL is missing, fall back to Waitlist details
+  // IC'27 waves: pricing and policy image come from src/lib/ic27Waves.ts
+  const wave = getActiveWave()
+  if (!wave) {
+    return res.status(200).json({
+      ok: true,
+      isOpen: false,
+      activeWave: 'Closed',
+      reason: "IC'27 delegate registration has closed. Thank you for your interest!",
+    })
+  }
+  const waveFields = waveStatusFields(wave)
+
+  // If webhook URL is missing, use the current wave without a seat count
   if (!WEBHOOK_URL) {
     const defaultIsOpen = process.env.NEXT_PUBLIC_FORM_IS_OPEN !== 'false'
     return res.status(200).json({
       ok: true,
       isOpen: defaultIsOpen,
-      activeWave: 'Waitlist',
+      ...waveFields,
       limit: 250,
       totalCount: 0,
-      amounts: ['850', '1700'],
-      policyImage: '/image/png/JNIMUN%2726/Form%20Docs/Waitlist.png',
       source: 'env-fallback'
     })
   }
@@ -59,12 +71,10 @@ export default async function handler(
       return res.status(200).json({
         ok: true,
         isOpen,
-        activeWave: 'Waitlist',
+        ...waveFields,
         limit: 230,
         totalCount,
-        amounts: ['850', '1700'],
-        policyImage: '/image/png/JNIMUN%2726/Form%20Docs/Waitlist.png',
-        reason: isLimitReached ? 'Applications have closed as we have reached the maximum limit of responses for the waitlist. Thank you for your interest!' : undefined
+        reason: isLimitReached ? 'Applications have closed as we have reached the maximum limit of responses. Thank you for your interest!' : undefined
       })
     } else {
       throw new Error(data.error || 'Invalid response from Google Webhook')
@@ -72,16 +82,14 @@ export default async function handler(
   } catch (error) {
     console.error('Error fetching form status from webhook:', error)
 
-    // Fallback to Waitlist local settings in case of downtime
+    // Fall back to the current wave without a seat count in case of downtime
     const defaultIsOpen = process.env.NEXT_PUBLIC_FORM_IS_OPEN !== 'false'
     return res.status(200).json({
       ok: false,
       isOpen: defaultIsOpen,
-      activeWave: 'Waitlist',
+      ...waveFields,
       limit: 230,
       totalCount: 0,
-      amounts: ['850', '1700'],
-      policyImage: '/image/png/JNIMUN%2726/Form%20Docs/Waitlist.png',
       source: 'local-fallback',
       error: error instanceof Error ? error.message : 'Unknown network error'
     })

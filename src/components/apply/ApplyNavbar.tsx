@@ -1,8 +1,6 @@
 import useWindowSize from '@/lib/useWindowSize'
 import { jnimun26Asset } from '@/lib/jnimun26Brand'
-import MenuIcon from '@mui/icons-material/Menu'
-import CloseIcon from '@mui/icons-material/Close'
-import IconButton from '@mui/material/IconButton'
+import { MdClose, MdMenu } from 'react-icons/md'
 import Link from 'next/link'
 import { useRouter } from 'next/router'
 import React, { useEffect, useRef, useState } from 'react'
@@ -87,72 +85,97 @@ export default function ApplyNavbar(): JSX.Element {
   return (
     <>
       <header className={styles.header}>
-      <div className={styles.inner}>
-        <Link href="/JNIMUN" className={styles.brandCluster} aria-label="JNIMUN home">
-          <img
-            src={jnimun26Asset('JNIMUN logo.png')}
-            alt=""
-            className={styles.logo}
-            width={160}
-            height={72}
-          />
-          <span className={styles.brandTitle}>
-            JNIMUN<span className={styles.brandYear}>&apos;26</span>
-          </span>
-        </Link>
+        <div className={styles.inner}>
+          <Link href="/JNIMUN" className={styles.brandCluster} aria-label="JNIMUN home">
+            <img
+              src={jnimun26Asset('JNIMUN logo.png')}
+              alt=""
+              className={styles.logo}
+              width={160}
+              height={72}
+            />
+            <span className={styles.brandTitle}>
+              JNIMUN<span className={styles.brandYear}>&apos;26</span>
+            </span>
+          </Link>
 
-        {!isMobile && (
-          <nav className={styles.desktopNav} aria-label="Main navigation">
-            <Link href="/" className={styles.navLink}>
-              Home
-            </Link>
-            <div
-              className={styles.navItem}
-              onMouseEnter={handleAboutEnter}
-              onMouseLeave={handleAboutLeave}
-            >
-              <button
-                type="button"
-                className={styles.navLink}
-                aria-haspopup="true"
-                aria-expanded={aboutOpen}
-                onClick={handleAboutClick}
-              >
-                About Us
-              </button>
-              {aboutOpen && aboutDropdown()}
-            </div>
-            <Link href="/#contact" className={styles.navLink}>
-              Contact Us
-            </Link>
-            {router.pathname !== '/merch' && (
-              <Link href="/merch" className={styles.navLink}>
-                Merch
+          {!isMobile && (
+            <nav className={styles.desktopNav} aria-label="Main navigation">
+              <Link href="/" className={styles.navLink}>
+                Home
               </Link>
-            )}
-            <a href="https://portal.nimuneg.org" className={styles.navLink} target="_blank" rel="noopener noreferrer">
-              Portal
-            </a>
-          </nav>
-        )}
+              <div
+                className={styles.navItem}
+                onMouseEnter={handleAboutEnter}
+                onMouseLeave={handleAboutLeave}
+              >
+                <button
+                  type="button"
+                  className={styles.navLink}
+                  aria-haspopup="true"
+                  aria-expanded={aboutOpen}
+                  onClick={handleAboutClick}
+                >
+                  About Us
+                </button>
+                {aboutOpen && aboutDropdown()}
+              </div>
+              <Link href="/#contact" className={styles.navLink}>
+                Contact Us
+              </Link>
+              {router.pathname !== '/merch' && (
+                <Link href="/merch" className={styles.navLink}>
+                  Merch
+                </Link>
+              )}
+              <a
+                href="https://portal.nimuneg.org"
+                className={styles.navLink}
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                Portal
+              </a>
+            </nav>
+          )}
 
-        {isMobile && (
-          <IconButton className={styles.menuBtn} onClick={() => setDrawerOpen(true)} aria-label="Open menu">
-            <MenuIcon />
-          </IconButton>
-        )}
-      </div>
-    </header>
+          {isMobile && (
+            <button
+              type="button"
+              className={styles.menuBtn}
+              onClick={() => setDrawerOpen(true)}
+              aria-label="Open menu"
+            >
+              <MdMenu size={24} aria-hidden />
+            </button>
+          )}
+        </div>
+      </header>
 
-    {isMobile && drawerOpen && (
-        <div className={styles.drawerRoot} role="dialog" aria-modal="true" aria-label="Navigation menu">
-          <button type="button" className={styles.backdrop} onClick={() => setDrawerOpen(false)} aria-label="Close menu" />
+      {isMobile && drawerOpen && (
+        <div
+          className={styles.drawerRoot}
+          role="dialog"
+          aria-modal="true"
+          aria-label="Navigation menu"
+        >
+          <button
+            type="button"
+            className={styles.backdrop}
+            onClick={() => setDrawerOpen(false)}
+            aria-label="Close menu"
+          />
           <div className={styles.drawer}>
             <div className={styles.drawerHeader}>
               <img src={jnimun26Asset('JNIMUN logo.png')} alt="" className={styles.drawerLogo} />
-              <IconButton className={styles.closeBtn} onClick={() => setDrawerOpen(false)} aria-label="Close menu">
-                <CloseIcon />
-              </IconButton>
+              <button
+                type="button"
+                className={styles.closeBtn}
+                onClick={() => setDrawerOpen(false)}
+                aria-label="Close menu"
+              >
+                <MdClose size={24} aria-hidden />
+              </button>
             </div>
             <nav className={styles.drawerNav}>
               <Link href="/" className={styles.drawerLink} onClick={closeMenus}>

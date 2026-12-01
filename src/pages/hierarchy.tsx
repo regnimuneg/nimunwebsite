@@ -4,31 +4,32 @@ import { useEffect, type ReactNode } from 'react'
 import { useLenis } from '@/lib/lenis'
 
 // High Board imports from NIMUN27
-import AdhamAbdelaal from '@public/image/People/HB/27/Adham_Abdelaal_SG.png'
-import MostafaSalama from '@public/image/People/HB/27/Mostafa_Salama_CM.png'
-import NourHabbak from '@public/image/People/HB/27/Nour_Habbak_AD.png'
+import AdhamAbdelaal from '@public/image/People/Team27/Adham_Abdelaal_SG_card.jpg'
+import MostafaSalama from '@public/image/People/Team27/Mostafa_Salama_CM_card.jpg'
+import NourHabbak from '@public/image/People/Team27/Nour_Habbak_AD_card.jpg'
 
-// Organizing Committee imports from NIMUN27 (with cropped offwhite studio backgrounds)
-import BelalAmer from '@public/image/People/OC/NIMUN27/Belal_Amer_Head_clean.jpg'
-import AhmedHisham from '@public/image/People/OC/NIMUN27/Ahmed_Hisham_Vice_Head_clean.jpg'
-import NourElkhouly from '@public/image/People/OC/NIMUN27/Nour_Elkhouly_Vice_Head_clean.jpg'
+// Organizing Committee imports from NIMUN27.
+// Team27/*_card.jpg are pre-cropped so every face is centered at the same size and height.
+import BelalAmer from '@public/image/People/Team27/Belal_Amer_Head_card.jpg'
+import AhmedHisham from '@public/image/People/Team27/Ahmed_Hisham_Vice_Head_card.jpg'
+import NourElkhouly from '@public/image/People/Team27/Nour_Elkhouly_Vice_Head_card.jpg'
 
-import YassineMohamed from '@public/image/People/OC/NIMUN27/Yassine_Mohamed_Head_clean.jpg'
-import NourRefaat from '@public/image/People/OC/NIMUN27/Nour_Refaat_Vice_Head_clean.jpg'
-import YoussefAmgad from '@public/image/People/OC/NIMUN27/Youssef_Amgad_Vice_Head_clean.jpg'
+import YassineMohamed from '@public/image/People/Team27/Yassine_Mohamed_Head_card.jpg'
+import NourRefaat from '@public/image/People/Team27/Nour_Refaat_Vice_Head_card.jpg'
+import YoussefAmgad from '@public/image/People/Team27/Youssef_Amgad_Vice_Head_card.jpg'
 
-import MalakKhaled from '@public/image/People/OC/NIMUN27/Malak_Khaled_Head_clean.jpg'
-import KenzyRoshdy from '@public/image/People/OC/NIMUN27/Kenzy_Roshdy_Vice_Head_clean.jpg'
-import NourDoha from '@public/image/People/OC/NIMUN27/Nour_Doha_Vice_Head_clean.jpg'
+import MalakKhaled from '@public/image/People/Team27/Malak_Khaled_Head_card.jpg'
+import KenzyRoshdy from '@public/image/People/Team27/Kenzy_Roshdy_Vice_Head_card.jpg'
+import NourDoha from '@public/image/People/Team27/Nour_Doha_Vice_Head_card.jpg'
 
-import EngyLutfi from '@public/image/People/OC/NIMUN27/Engy_Lutfi_Head_clean.jpg'
-import JanaEzzat from '@public/image/People/OC/NIMUN27/Jana_Ezzat_Vice_Head_clean.jpg'
-import TeyaMohamed from '@public/image/People/OC/NIMUN27/Teya_Mohamed_Vice_Head_clean.jpg'
+import EngyLutfi from '@public/image/People/Team27/Engy_Lutfi_Head_card.jpg'
+import JanaEzzat from '@public/image/People/Team27/Jana_Ezzat_Vice_Head_card.jpg'
+import TeyaMohamed from '@public/image/People/Team27/Teya_Mohamed_Vice_Head_card.jpg'
 
-import SalmaSoliman from '@public/image/People/OC/NIMUN27/Salma_Soliman_Vice_Head_clean.jpg'
-import ToqaMamdouh from '@public/image/People/OC/NIMUN27/Toqa_Mamdouh_Vice_Head_clean.jpg'
+import SalmaSoliman from '@public/image/People/Team27/Salma_Soliman_Vice_Head_card.jpg'
+import ToqaMamdouh from '@public/image/People/Team27/Toqa_Mamdouh_Vice_Head_card.jpg'
 
-import AliKabbani from '@public/image/People/OC/NIMUN27/Ali_Kabbani_clean.jpg'
+import AliKabbani from '@public/image/People/Team27/Ali_Kabbani_card.jpg'
 
 interface Person {
   name: string
@@ -64,22 +65,16 @@ const HighBoard: Person[] = [
     name: 'Nour Habbak',
     position: 'Academic Director',
     image: NourHabbak,
-    imagePosition: 'center 15%',
-    imageStyle: { transform: 'scale(1.05)' },
   },
   {
     name: 'Adham Abdelaal',
     position: 'Secretary General',
     image: AdhamAbdelaal,
-    imagePosition: 'center 15%',
-    imageStyle: { transform: 'scale(1.05)' },
   },
   {
     name: 'Mostafa Salama',
     position: 'Conference Manager',
     image: MostafaSalama,
-    imagePosition: 'center 15%',
-    imageStyle: { transform: 'scale(1.05)' },
   },
 ]
 
@@ -90,14 +85,8 @@ const OrganizingCommittee: Person[] = [
     viceHead: 'Ahmed Hisham',
     viceHead2: 'Nour Elkhouly',
     headImage: BelalAmer,
-    headImagePosition: 'center 15%',
-    headImageStyle: { transform: 'scale(1.05)' },
     viceHeadImage: AhmedHisham,
-    viceHeadImagePosition: 'center 15%',
-    viceHeadImageStyle: { transform: 'scale(1.05)' },
     viceHead2Image: NourElkhouly,
-    viceHead2ImagePosition: 'center 15%',
-    viceHead2ImageStyle: { transform: 'scale(1.05)' },
   },
   {
     name: 'Operations & Logistics',
@@ -105,14 +94,8 @@ const OrganizingCommittee: Person[] = [
     viceHead: 'Nour Refaat',
     viceHead2: 'Youssef Amgad',
     headImage: YassineMohamed,
-    headImagePosition: 'center 15%',
-    headImageStyle: { transform: 'scale(1.05)' },
     viceHeadImage: NourRefaat,
-    viceHeadImagePosition: 'center 15%',
-    viceHeadImageStyle: { transform: 'scale(1.05)' },
     viceHead2Image: YoussefAmgad,
-    viceHead2ImagePosition: 'center 15%',
-    viceHead2ImageStyle: { transform: 'scale(1.05)' },
   },
   {
     name: 'Public Relations',
@@ -120,14 +103,8 @@ const OrganizingCommittee: Person[] = [
     viceHead: 'Kenzy Roshdy',
     viceHead2: 'Nour Doha',
     headImage: MalakKhaled,
-    headImagePosition: 'center 15%',
-    headImageStyle: { transform: 'scale(1.05)' },
     viceHeadImage: KenzyRoshdy,
-    viceHeadImagePosition: 'center 15%',
-    viceHeadImageStyle: { transform: 'scale(1.05)' },
     viceHead2Image: NourDoha,
-    viceHead2ImagePosition: 'center 15%',
-    viceHead2ImageStyle: { transform: 'scale(1.05)' },
   },
   {
     name: 'Media & Design',
@@ -135,32 +112,20 @@ const OrganizingCommittee: Person[] = [
     viceHead: 'Jana Ezzat',
     viceHead2: 'Teya Mohamed',
     headImage: EngyLutfi,
-    headImagePosition: 'center 15%',
-    headImageStyle: { transform: 'scale(1.05)' },
     viceHeadImage: JanaEzzat,
-    viceHeadImagePosition: 'center 15%',
-    viceHeadImageStyle: { transform: 'scale(1.05)' },
     viceHead2Image: TeyaMohamed,
-    viceHead2ImagePosition: 'center 15%',
-    viceHead2ImageStyle: { transform: 'scale(1.05)' },
   },
   {
     name: 'Socials & Events',
     head: 'Toqa Mamdouh',
     viceHead: 'Salma Soliman',
     headImage: ToqaMamdouh,
-    headImagePosition: 'center 15%',
-    headImageStyle: { transform: 'scale(1.05)' },
     viceHeadImage: SalmaSoliman,
-    viceHeadImagePosition: 'center 15%',
-    viceHeadImageStyle: { transform: 'scale(1.05)' },
   },
   {
     name: 'Financial Coordinator',
     head: 'Ali Kabbani',
     headImage: AliKabbani,
-    headImagePosition: 'center 20%',
-    headImageStyle: { transform: 'scale(1.05)' },
     isCoordinator: true,
   },
 ]
