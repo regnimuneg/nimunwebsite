@@ -1,4 +1,5 @@
 import type { NextApiRequest, NextApiResponse } from 'next'
+import { getSeatLimit } from '@/lib/ic27Waves'
 
 // Server-only secret. NEXT_PUBLIC_APPLY_WEBHOOK is the old name, still read as a fallback.
 const WEBHOOK_URL = process.env.APPLY_WEBHOOK_URL || process.env.NEXT_PUBLIC_APPLY_WEBHOOK
@@ -18,7 +19,7 @@ export default async function handler(
   }
 
   try {
-    // Check current count before submitting to enforce the 200 limit
+    // Check current count before submitting to enforce the seat limit
     try {
       const statusResponse = await fetch(`${WEBHOOK_URL}?t=${Date.now()}`, {
         method: 'GET',
@@ -29,10 +30,10 @@ export default async function handler(
       })
       if (statusResponse.ok) {
         const data = await statusResponse.json()
-        if (data && typeof data.totalCount === 'number' && data.totalCount >= 230) {
+        if (data && typeof data.totalCount === 'number' && data.totalCount >= getSeatLimit()) {
           return res.status(400).json({
             ok: false,
-            error: 'Applications have closed as we have reached the maximum limit of responses for the waitlist. Thank you for your interest!'
+            error: 'Applications have closed as we have reached the maximum limit of responses. Thank you for your interest!'
           })
         }
       }

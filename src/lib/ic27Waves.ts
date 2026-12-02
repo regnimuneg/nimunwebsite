@@ -123,3 +123,9 @@ export const waveStatusFields = (wave: Ic27Wave) => ({
   amounts: [String(wave.deposit), String(wave.fullPayment)],
   policyImage: wave.policyImage,
 })
+
+/** Max responses before the form closes. Set APPLY_SEAT_LIMIT on the server to change it (default 230). */
+export const getSeatLimit = (): number => {
+  const parsed = Number(process.env.APPLY_SEAT_LIMIT)
+  return Number.isFinite(parsed) && parsed > 0 ? parsed : 230
+}

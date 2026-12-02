@@ -1,5 +1,5 @@
 import type { NextApiRequest, NextApiResponse } from 'next'
-import { getActiveWave, waveStatusFields } from '@/lib/ic27Waves'
+import { getActiveWave, getSeatLimit, waveStatusFields } from '@/lib/ic27Waves'
 
 // Server-only secret. NEXT_PUBLIC_APPLY_WEBHOOK is the old name, still read as a fallback.
 const WEBHOOK_URL = process.env.APPLY_WEBHOOK_URL || process.env.NEXT_PUBLIC_APPLY_WEBHOOK
@@ -65,14 +65,14 @@ export default async function handler(
 
     if (data && data.ok) {
       const totalCount = typeof data.totalCount === 'number' ? data.totalCount : 0
-      const isLimitReached = totalCount >= 230
+      const isLimitReached = totalCount >= getSeatLimit()
       const isOpen = !isLimitReached && process.env.NEXT_PUBLIC_FORM_IS_OPEN !== 'false'
 
       return res.status(200).json({
         ok: true,
         isOpen,
         ...waveFields,
-        limit: 230,
+        limit: getSeatLimit(),
         totalCount,
         reason: isLimitReached ? 'Applications have closed as we have reached the maximum limit of responses. Thank you for your interest!' : undefined
       })
@@ -88,7 +88,7 @@ export default async function handler(
       ok: false,
       isOpen: defaultIsOpen,
       ...waveFields,
-      limit: 230,
+      limit: getSeatLimit(),
       totalCount: 0,
       source: 'local-fallback',
       error: error instanceof Error ? error.message : 'Unknown network error'
