@@ -1,5 +1,18 @@
-@import '@/styles/globals.scss';
-@import '@/styles/JNIMUN26Brand.scss';
+// IC'27 styling for the merch store (src/pages/merch.tsx). Same look as /apply and
+// the IC'27 page: cream background, thin ink borders, square corners, blue accents,
+// Monument Extended headings and monospace body text.
+@import '@/styles/brand.scss';
+
+$cream: $brand-white;
+$paper: $brand-paper;
+$blue: $brand-blue;
+$blue-hover: $brand-blue-dark;
+$ink: $brand-black;
+$line: $brand-line;
+$red: #c62828;
+$green: #1f7a4d;
+$display: $font-main;
+$mono: $font-secondary;
 
 $page-top-offset: 96px;
 
@@ -7,28 +20,19 @@ $page-top-offset: 96px;
     position: relative;
     min-height: 100vh;
     overflow-x: hidden;
-    background-color: $jnimun-blue;
-    background-image:
-        url('/image/png/JNIMUN%2726/executives-template-juniors-grey-texture.png'),
-        radial-gradient(circle at 12% 18%, rgba(255, 223, 81, 0.12) 0%, transparent 42%),
-        radial-gradient(circle at 88% 72%, rgba(255, 99, 155, 0.1) 0%, transparent 38%),
-        radial-gradient(circle at 70% 12%, rgba(60, 191, 150, 0.08) 0%, transparent 35%);
-    background-repeat: repeat, no-repeat, no-repeat, no-repeat;
-    background-position: top left, center, center, center;
-    background-size: 720px auto, auto, auto, auto;
+    background: $cream;
+    color: $ink;
+    font-family: $mono;
 }
 
 .container {
-    min-height: 100vh;
     width: 100%;
-    padding: calc($page-top-offset + 32px) clamp(16px, 4vw, 40px) clamp(60px, 8vw, 100px);
+    max-width: 1440px;
+    margin-inline: auto;
+    padding: 32px clamp(16px, 2.6vw, 36px) clamp(60px, 8vw, 100px);
     box-sizing: border-box;
     position: relative;
     z-index: 1;
-
-    @media screen and (max-width: 1050px) {
-        padding-top: calc($page-top-offset + 24px);
-    }
 }
 
 .content {
@@ -39,38 +43,60 @@ $page-top-offset: 96px;
 }
 
 .pageTitle {
-    font-family: $jnimun-font-display;
-    font-weight: 400;
-    font-size: clamp(2.5rem, 6vw, 4.5rem);
-    color: #ffffff;
-    text-align: center;
-    margin: 0 0 8px;
-    text-shadow: 6px 6px 0 $jnimun-black;
+    position: relative;
+    font-family: $display;
+    font-weight: 900;
+    font-size: clamp(1.9rem, 4.4vw, 3.6rem);
+    line-height: 1.12;
+    color: $ink;
+    text-align: left;
+    margin: 0 0 14px;
     text-transform: uppercase;
-    letter-spacing: 0.04em;
+    letter-spacing: 0.01em;
+
+    // Blue sparkle, like the /apply card
+    &::after {
+        content: '';
+        display: inline-block;
+        width: 0.9em;
+        height: 0.9em;
+        margin-left: 0.25em;
+        vertical-align: -0.05em;
+        background: url("/image/png/IC'27/elements/star.png") center / contain no-repeat;
+    }
 }
 
 .pageSubtitle {
-    text-align: center;
-    font-family: $jnimun-font-body;
+    text-align: left;
+    font-family: $mono;
     font-weight: 700;
-    font-size: clamp(1rem, 2vw, 1.25rem);
-    color: $jnimun-yellow;
-    text-shadow: 2px 2px 0 $jnimun-black;
-    margin: 0 0 48px;
-    text-transform: uppercase;
-    letter-spacing: 0.02em;
+    font-size: clamp(0.95rem, 1.3vw, 1.15rem);
+    line-height: 1.6;
+    color: $ink;
+    margin: 0 0 40px;
+    padding-bottom: 28px;
+    border-bottom: 1.5px solid $ink;
+    letter-spacing: 0.03em;
 }
 
 .sectionTitle {
-    font-family: $jnimun-font-display;
-    font-size: clamp(1.8rem, 3.5vw, 2.5rem);
-    color: $jnimun-pink;
-    margin: 0 0 24px;
-    font-weight: 400;
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    font-family: $display;
+    font-size: clamp(1.2rem, 2.2vw, 1.75rem);
+    color: $ink;
+    margin: 0 0 22px;
+    font-weight: 900;
     text-transform: uppercase;
-    letter-spacing: 0.03em;
-    text-shadow: 3px 3px 0 $jnimun-black;
+    letter-spacing: 0.02em;
+
+    &::after {
+        content: '';
+        flex: 0 1 230px;
+        height: 1.5px;
+        background: $ink;
+    }
 }
 
 // Bundle Section
@@ -92,28 +118,30 @@ $page-top-offset: 96px;
     display: flex;
     flex-direction: column;
     gap: 8px;
-    padding: 24px;
-    background: $jnimun-off-white;
-    border: 3px solid $jnimun-black;
-    border-radius: 20px;
+    padding: 22px;
+    background: transparent;
+    border: 1.5px solid $ink;
+    border-radius: 0;
     cursor: pointer;
-    transition: all 0.2s ease;
+    transition: background-color 0.2s ease, color 0.2s ease;
     height: 100%;
     box-sizing: border-box;
     position: relative;
     overflow: hidden;
-    box-shadow: 6px 6px 0 $jnimun-black;
 
     &:hover {
-        background: #ffffff;
-        transform: translate(-2px, -2px);
-        box-shadow: 8px 8px 0 $jnimun-black;
+        background: $paper;
     }
 
     &.selected {
-        background: $jnimun-yellow;
-        transform: translate(-2px, -2px);
-        box-shadow: 8px 8px 0 $jnimun-black;
+        background: $blue;
+        border-color: $blue;
+
+        .bundleName,
+        .bundlePrice,
+        .bundleDescription {
+            color: $cream;
+        }
     }
 }
 
@@ -132,24 +160,23 @@ $page-top-offset: 96px;
 }
 
 .bundleName {
-    font-family: $jnimun-font-body;
+    font-family: $mono;
     font-weight: 700;
     font-size: 1.1rem;
-    color: $jnimun-black;
+    color: $ink;
     text-transform: uppercase;
 }
 
 .bundlePrice {
     font-weight: 400;
     font-size: 1.35rem;
-    color: $jnimun-blue;
-    font-family: $jnimun-font-display;
+    color: $blue;
+    font-family: $display;
     white-space: nowrap;
-    text-shadow: 1px 1px 0 $jnimun-black;
-}
+    }
 
 .bundleDescription {
-    font-family: $jnimun-font-body;
+    font-family: $mono;
     font-size: 0.95rem;
     color: rgba(0, 0, 0, 0.75);
     margin: 0;
@@ -159,16 +186,14 @@ $page-top-offset: 96px;
 .activeBadge {
     margin-top: 12px;
     align-self: flex-start;
-    background: $jnimun-pink;
-    color: white;
-    font-family: $jnimun-font-display;
-    font-size: 0.85rem;
-    font-weight: 400;
+    background: $cream;
+    color: $blue;
+    font-family: $display;
+    font-size: 0.72rem;
+    font-weight: 900;
     padding: 6px 12px;
-    border: 2px solid $jnimun-black;
-    border-radius: 8px;
+    letter-spacing: 0.06em;
     text-transform: uppercase;
-    box-shadow: 2px 2px 0 $jnimun-black;
 }
 
 // Products Section
@@ -178,12 +203,10 @@ $page-top-offset: 96px;
 
 .clickHint {
     text-align: center;
-    color: #ffffff;
-    font-family: $jnimun-font-body;
-    font-weight: 700;
+    color: $ink;
+    font-family: $mono;
     font-size: 1rem;
     margin-bottom: 20px;
-    text-shadow: 2px 2px 0 $jnimun-black;
 }
 
 .productsGrid {
@@ -198,25 +221,23 @@ $page-top-offset: 96px;
 }
 
 .productCard {
-    background: $jnimun-off-white;
-    border: 3px solid $jnimun-black;
-    border-radius: 20px;
+    background: transparent;
+    border: 1.5px solid $ink;
+    border-radius: 0;
     overflow: hidden;
-    transition: all 0.2s ease;
+    transition: background-color 0.2s ease, border-color 0.2s ease;
     display: flex;
     flex-direction: column;
-    box-shadow: 6px 6px 0 $jnimun-black;
     height: 100%;
 
     &:hover {
-        transform: translate(-2px, -2px);
-        box-shadow: 8px 8px 0 $jnimun-black;
-        background: #ffffff;
+        background: $paper;
     }
 
     &.activeCard {
-        background: #ffffff;
-        border-color: $jnimun-pink;
+        background: $paper;
+        border-color: $blue;
+        box-shadow: inset 0 0 0 1.5px $blue;
     }
 }
 
@@ -227,8 +248,8 @@ $page-top-offset: 96px;
     padding-top: 100%; // Enforces 1:1 aspect ratio
     flex-grow: 0;
     flex-shrink: 0;
-    background: #ffffff;
-    border-bottom: 3px solid $jnimun-black;
+    background: $paper;
+    border-bottom: 1.5px solid $ink;
     overflow: hidden;
 }
 
@@ -263,19 +284,16 @@ $page-top-offset: 96px;
     position: absolute;
     top: 12px;
     right: 12px;
-    background: $jnimun-pink;
-    color: white;
+    background: $blue;
+    color: $cream;
     width: 32px;
     height: 32px;
-    border-radius: 50%;
     display: flex;
     align-items: center;
     justify-content: center;
-    font-family: $jnimun-font-display;
-    font-weight: 400;
-    font-size: 1.1rem;
-    border: 2px solid $jnimun-black;
-    box-shadow: 2px 2px 0 $jnimun-black;
+    font-family: $display;
+    font-weight: 900;
+    font-size: 0.95rem;
 }
 
 .productInfo {
@@ -287,10 +305,10 @@ $page-top-offset: 96px;
 }
 
 .productName {
-    font-family: $jnimun-font-body;
+    font-family: $mono;
     font-size: 1.05rem;
     font-weight: 700;
-    color: $jnimun-black;
+    color: $ink;
     margin: 0 0 6px;
     line-height: 1.3;
     text-transform: uppercase;
@@ -301,13 +319,12 @@ $page-top-offset: 96px;
 }
 
 .productPrice {
-    font-family: $jnimun-font-display;
+    font-family: $display;
     font-size: 1.25rem;
-    color: $jnimun-blue;
+    color: $blue;
     font-weight: 400;
     margin: 0 0 16px;
-    text-shadow: 0.5px 0.5px 0 $jnimun-black;
-}
+    }
 
 .qtyControls {
     margin-top: auto;
@@ -324,50 +341,42 @@ $page-top-offset: 96px;
 .qtyBtn {
     width: 36px;
     height: 36px;
-    border-radius: 10px;
-    border: 2px solid $jnimun-black;
-    background: $jnimun-yellow;
-    color: $jnimun-black;
-    font-family: $jnimun-font-body;
+    border-radius: 0;
+    border: 1.5px solid $ink;
+    background: transparent;
+    color: $ink;
+    font-family: $mono;
     font-size: 1.3rem;
     font-weight: 700;
     display: flex;
     align-items: center;
     justify-content: center;
     cursor: pointer;
-    transition: all 0.1s ease;
-    box-shadow: 2px 2px 0 $jnimun-black;
+    transition: background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease;
 
     @media screen and (max-width: 500px) {
         width: 48px;
         height: 48px;
         font-size: 1.8rem;
-        border-radius: 14px;
     }
 
     &:hover:not(:disabled) {
-        background: $jnimun-pink;
-        color: white;
-    }
-
-    &:active:not(:disabled) {
-        transform: translate(1px, 1px);
-        box-shadow: 1px 1px 0 $jnimun-black;
+        background: $blue;
+        border-color: $blue;
+        color: $cream;
     }
 
     &:disabled {
-        opacity: 0.4;
+        opacity: 0.35;
         cursor: not-allowed;
-        background: #e5e5e5;
-        box-shadow: none;
     }
 }
 
 .qtyDisplay {
-    font-family: $jnimun-font-body;
+    font-family: $mono;
     font-weight: 700;
     font-size: 1.25rem;
-    color: $jnimun-black;
+    color: $ink;
     min-width: 24px;
 }
 
@@ -376,13 +385,12 @@ $page-top-offset: 96px;
     position: sticky;
     bottom: 24px;
     z-index: 50;
-    background: $jnimun-yellow;
-    border: 3px solid $jnimun-black;
-    border-radius: 20px;
+    background: $blue;
+    border: 1.5px solid $ink;
+    border-radius: 0;
     padding: 20px 28px;
     margin-bottom: 56px;
-    color: $jnimun-black;
-    box-shadow: 6px 6px 0 $jnimun-black;
+    color: $cream;
     display: flex;
     flex-direction: column;
     gap: 16px;
@@ -395,11 +403,16 @@ $page-top-offset: 96px;
 
     h3 {
         margin: 0;
-        font-family: $jnimun-font-display;
-        font-weight: 400;
-        font-size: 1.5rem;
+        font-family: $display;
+        font-weight: 900;
+        font-size: 1.2rem;
         text-transform: uppercase;
         letter-spacing: 0.02em;
+        color: $cream;
+    }
+
+    h4 {
+        color: $cream !important;
     }
 }
 
@@ -410,30 +423,30 @@ $page-top-offset: 96px;
 
     h4 {
         margin: 0;
-        font-family: $jnimun-font-body;
+        font-family: $mono;
         font-size: 1.15rem;
         font-weight: 700;
-        color: $jnimun-black;
+        color: $ink;
         text-transform: uppercase;
     }
 }
 
 .bundleTag {
-    font-family: $jnimun-font-display;
+    font-family: $mono;
     font-size: 0.8rem;
     text-transform: uppercase;
-    color: $jnimun-pink;
-    font-weight: 400;
-    letter-spacing: 0.05em;
+    color: $cream;
+    opacity: 0.8;
+    letter-spacing: 0.08em;
 }
 
 .customOrder {
     h4 {
         margin: 0;
-        font-family: $jnimun-font-body;
+        font-family: $mono;
         font-size: 1.15rem;
         font-weight: 700;
-        color: $jnimun-black;
+        color: $ink;
         text-transform: uppercase;
     }
 }
@@ -450,39 +463,38 @@ $page-top-offset: 96px;
 }
 
 .originalPrice {
-    font-family: $jnimun-font-display;
-    font-size: 1.25rem;
-    color: rgba(0, 0, 0, 0.45);
+    font-family: $display;
+    font-size: 1.05rem;
+    color: rgba(243, 236, 228, 0.6);
     text-decoration: line-through;
 }
 
 .finalPrice {
-    font-family: $jnimun-font-display;
-    font-size: 2rem;
-    font-weight: 400;
-    color: $jnimun-black;
+    font-family: $display;
+    font-size: 1.6rem;
+    font-weight: 900;
+    color: $cream;
     letter-spacing: 0.02em;
 }
 
 .error {
-    background: rgba(255, 64, 64, 0.12);
-    color: $jnimun-red;
-    border: 2px solid $jnimun-red;
-    border-radius: 10px;
+    background: rgba(198, 40, 40, 0.12);
+    color: $red;
+    border: 1.5px solid $red;
+    border-radius: 0;
     padding: 12px 14px;
     margin-bottom: 16px;
-    font-family: $jnimun-font-body;
+    font-family: $mono;
     font-size: 0.95rem;
     font-weight: 700;
 }
 
 // Payment Section & Form
 .paymentSection {
-    background: $jnimun-off-white;
+    background: transparent;
     padding: clamp(20px, 4vw, 36px);
-    border: 3px solid $jnimun-black;
-    border-radius: 20px;
-    box-shadow: 6px 6px 0 $jnimun-black;
+    border: 1.5px solid $ink;
+    border-radius: 0;
     margin-bottom: 48px;
 }
 
@@ -494,20 +506,20 @@ $page-top-offset: 96px;
 }
 
 .paymentCard {
-    background: #ffffff;
-    border: 3px solid $jnimun-black;
-    border-radius: 14px;
+    background: $paper;
+    border: 1.5px solid $ink;
+    border-radius: 0;
     padding: 16px 24px;
-    box-shadow: 4px 4px 0 $jnimun-black;
+    box-shadow: none;
     flex: 1;
     min-width: 200px;
 
     h3 {
         margin: 0 0 6px;
-        font-family: $jnimun-font-display;
+        font-family: $display;
         font-weight: 400;
         font-size: 1.1rem;
-        color: $jnimun-pink;
+        color: $blue;
         text-transform: uppercase;
         letter-spacing: 0.02em;
     }
@@ -515,35 +527,34 @@ $page-top-offset: 96px;
 
 .paymentDetail {
     margin: 0;
-    font-family: $jnimun-font-body;
+    font-family: $mono;
     font-weight: 700;
-    color: $jnimun-black;
+    color: $ink;
     font-size: 1.1rem;
 
     a {
-        color: $jnimun-blue;
+        color: $blue;
         text-decoration: underline;
 
         &:hover {
-            color: $jnimun-pink;
+            color: $blue;
         }
     }
 }
 
 .paymentNote {
-    font-family: $jnimun-font-body;
+    font-family: $mono;
     font-weight: 700;
-    color: $jnimun-black;
+    color: $ink;
     font-size: 1rem;
     margin: 0 0 20px 0;
 }
 
 .orderForm {
-    background: $jnimun-off-white;
+    background: transparent;
     padding: clamp(20px, 4vw, 36px);
-    border: 3px solid $jnimun-black;
-    border-radius: 20px;
-    box-shadow: 6px 6px 0 $jnimun-black;
+    border: 1.5px solid $ink;
+    border-radius: 0;
 }
 
 .formGrid {
@@ -560,76 +571,76 @@ $page-top-offset: 96px;
     margin-bottom: 20px;
 
     label {
-        font-family: $jnimun-font-body;
+        font-family: $mono;
         font-weight: 700;
         font-size: 0.95rem;
-        color: $jnimun-black;
+        color: $ink;
     }
 
     input,
     select {
         width: 100%;
         padding: 12px;
-        border: 2px solid $jnimun-black;
-        border-radius: 10px;
+        border: 1.5px solid $ink;
+        border-radius: 0;
         font-size: 1rem;
-        font-family: $jnimun-font-body;
-        background: #ffffff;
+        font-family: $mono;
+        background: $paper;
         box-sizing: border-box;
         transition: border-color 0.2s, box-shadow 0.2s;
 
         &:focus {
             outline: none;
-            border-color: $jnimun-blue;
-            box-shadow: 0 0 0 3px rgba(46, 144, 207, 0.25);
+            border-color: $blue;
+            box-shadow: 0 0 0 3px rgba(24, 53, 145, 0.25);
         }
     }
 
     &.fieldError {
         input,
         select {
-            border-color: $jnimun-red;
-            background-color: rgba(255, 64, 64, 0.06);
+            border-color: $red;
+            background-color: rgba(198, 40, 40, 0.06);
 
             &:focus {
-                border-color: $jnimun-red;
-                box-shadow: 0 0 0 3px rgba(255, 64, 64, 0.2);
+                border-color: $red;
+                box-shadow: 0 0 0 3px rgba(198, 40, 40, 0.2);
             }
         }
     }
 }
 
 .errorText {
-    color: $jnimun-red;
-    font-family: $jnimun-font-body;
+    color: $red;
+    font-family: $mono;
     font-size: 0.85rem;
     font-weight: 700;
 }
 
 .warningNote {
-    background: rgba(255, 99, 155, 0.1);
-    border-left: 4px solid $jnimun-pink;
+    background: rgba(24, 53, 145, 0.1);
+    border-left: 3px solid $blue;
     padding: 12px 16px;
     margin-bottom: 24px;
-    border-radius: 4px;
+    border-radius: 0;
     font-size: 0.95rem;
-    color: $jnimun-black;
+    color: $ink;
     line-height: 1.5;
 
     strong {
-        color: $jnimun-pink;
+        color: $blue;
         margin-right: 4px;
     }
 }
 
 .fileUploadArea {
-    border: 2px dashed $jnimun-black;
-    border-radius: 12px;
+    border: 1.5px dashed $ink;
+    border-radius: 0;
     padding: 32px 20px;
     text-align: center;
     cursor: pointer;
     transition: all 0.2s;
-    background: #ffffff;
+    background: $paper;
     min-height: 150px;
     display: flex;
     align-items: center;
@@ -637,19 +648,19 @@ $page-top-offset: 96px;
     position: relative;
 
     &:hover:not(.uploading):not(.uploaded) {
-        border-color: $jnimun-blue;
-        background: rgba(46, 144, 207, 0.06);
+        border-color: $blue;
+        background: rgba(24, 53, 145, 0.06);
     }
 
     &.uploading {
-        border-color: $jnimun-blue;
-        background: rgba(46, 144, 207, 0.08);
+        border-color: $blue;
+        background: rgba(24, 53, 145, 0.08);
         cursor: wait;
     }
 
     &.uploaded {
-        border-color: $jnimun-teal;
-        background: rgba(60, 191, 150, 0.1);
+        border-color: $green;
+        background: rgba(31, 122, 77, 0.1);
         cursor: default;
         pointer-events: none;
 
@@ -659,8 +670,8 @@ $page-top-offset: 96px;
     }
 
     &.fieldError {
-        border-color: $jnimun-red;
-        background: rgba(255, 64, 64, 0.06);
+        border-color: $red;
+        background: rgba(198, 40, 40, 0.06);
     }
 }
 
@@ -670,7 +681,7 @@ $page-top-offset: 96px;
     align-items: center;
     gap: 8px;
     color: rgba(0, 0, 0, 0.55);
-    font-family: $jnimun-font-body;
+    font-family: $mono;
 
     p {
         margin: 0;
@@ -687,7 +698,7 @@ $page-top-offset: 96px;
 .uploadIcon {
     width: 48px;
     height: 48px;
-    color: $jnimun-blue;
+    color: $blue;
     margin-bottom: 8px;
 }
 
@@ -696,8 +707,8 @@ $page-top-offset: 96px;
     flex-direction: column;
     align-items: center;
     gap: 8px;
-    color: $jnimun-teal;
-    font-family: $jnimun-font-body;
+    color: $green;
+    font-family: $mono;
     font-weight: 700;
 
     span {
@@ -708,8 +719,8 @@ $page-top-offset: 96px;
 .spinner {
     width: 32px;
     height: 32px;
-    border: 3px solid rgba(46, 144, 207, 0.2);
-    border-top-color: $jnimun-pink;
+    border: 1.5px solid rgba(24, 53, 145, 0.2);
+    border-top-color: $blue;
     border-radius: 50%;
     animation: spin 0.8s linear infinite;
 }
@@ -723,7 +734,7 @@ $page-top-offset: 96px;
 .checkmark {
     width: 32px;
     height: 32px;
-    color: $jnimun-teal;
+    color: $green;
     stroke-width: 3;
 }
 
@@ -740,19 +751,19 @@ $page-top-offset: 96px;
 .removeFileBtn {
     margin-top: 8px;
     padding: 6px 16px;
-    background: rgba(255, 64, 64, 0.12);
-    color: $jnimun-red;
-    border: 2px solid $jnimun-red;
-    border-radius: 8px;
+    background: rgba(198, 40, 40, 0.12);
+    color: $red;
+    border: 1.5px solid $red;
+    border-radius: 0;
     font-size: 0.85rem;
     font-weight: 700;
     cursor: pointer;
     transition: all 0.2s;
-    font-family: $jnimun-font-body;
+    font-family: $mono;
 
     &:hover {
-        background: $jnimun-red;
-        color: $jnimun-off-white;
+        background: $red;
+        color: $paper;
     }
 }
 
@@ -766,36 +777,26 @@ $page-top-offset: 96px;
 
 .submitBtn {
     width: 100%;
-    padding: 16px;
-    background: $jnimun-pink;
-    color: #ffffff;
-    border: 3px solid $jnimun-black;
-    border-radius: 14px;
-    font-size: 1.15rem;
-    font-family: $jnimun-font-display;
-    font-weight: 400;
+    padding: 18px;
+    background: $blue;
+    color: $cream;
+    border: 0;
+    border-radius: 0;
+    font-size: 1rem;
+    font-family: $display;
+    font-weight: 900;
     letter-spacing: 0.05em;
     text-transform: uppercase;
     cursor: pointer;
-    box-shadow: 4px 4px 0 $jnimun-black;
-    transition: all 0.1s ease;
+    transition: background-color 0.2s ease;
 
     &:hover:not(:disabled) {
-        background: $jnimun-yellow;
-        color: $jnimun-black;
-        transform: translate(-1px, -1px);
-        box-shadow: 5px 5px 0 $jnimun-black;
-    }
-
-    &:active:not(:disabled) {
-        transform: translate(1px, 1px);
-        box-shadow: 2px 2px 0 $jnimun-black;
+        background: $blue-hover;
     }
 
     &:disabled {
-        opacity: 0.5;
+        opacity: 0.45;
         cursor: not-allowed;
-        box-shadow: none;
     }
 }
 
@@ -824,8 +825,8 @@ $page-top-offset: 96px;
     img {
         max-width: 100%;
         max-height: 70vh;
-        border-radius: 12px;
-        border: 3px solid $jnimun-black;
+        border-radius: 0;
+        border: 1.5px solid $ink;
         box-shadow: 0 20px 40px rgba(0, 0, 0, 0.4);
     }
 
@@ -855,7 +856,7 @@ $page-top-offset: 96px;
     color: white;
     text-align: center;
     margin-top: 12px;
-    font-family: $jnimun-font-body;
+    font-family: $mono;
     font-weight: 700;
     font-size: 1.15rem;
 }
@@ -885,64 +886,83 @@ $page-top-offset: 96px;
     display: flex;
     align-items: center;
     justify-content: center;
-    min-height: 70vh;
+    min-height: calc(100vh - 88px);
 }
 
 .card {
-    background: $jnimun-off-white;
+    position: relative;
+    background: transparent;
     padding: clamp(24px, 5vw, 48px);
-    border: 3px solid $jnimun-black;
-    border-radius: 20px;
+    border: 1.5px solid $ink;
+    border-radius: 0;
     text-align: center;
-    max-width: 450px;
+    max-width: 760px;
     width: calc(100% - 32px);
     margin: 16px;
-    box-shadow: 6px 6px 0 $jnimun-black;
     display: flex;
     flex-direction: column;
     align-items: center;
+    box-sizing: border-box;
+
+    // Big sparkle on the top-right corner, as on /apply
+    &::before {
+        content: '';
+        position: absolute;
+        top: -48px;
+        right: -46px;
+        width: 96px;
+        height: 96px;
+        background: url("/image/png/IC'27/elements/star.png") center / contain no-repeat;
+        pointer-events: none;
+
+        @media screen and (max-width: 600px) {
+            top: -36px;
+            right: -14px;
+            width: 72px;
+            height: 72px;
+        }
+    }
 }
 
 .successIcon {
-    width: clamp(48px, 10vw, 80px);
-    height: clamp(48px, 10vw, 80px);
-    color: $jnimun-teal;
+    width: clamp(48px, 10vw, 72px);
+    height: clamp(48px, 10vw, 72px);
+    color: $blue;
     margin-bottom: 16px;
-    stroke-width: 2.5;
+    stroke-width: 2;
 }
 
 .title {
-    font-size: clamp(1.6rem, 5vw, 2.2rem);
-    font-family: $jnimun-font-display;
-    font-weight: 400;
-    color: $jnimun-black;
-    margin: 0 0 12px;
+    font-size: clamp(1.5rem, 4vw, 2.6rem);
+    font-family: $display;
+    font-weight: 900;
+    line-height: 1.12;
+    color: $ink;
+    margin: 0 0 14px;
     text-transform: uppercase;
-    letter-spacing: 0.02em;
+    letter-spacing: 0.01em;
 }
 
 .subtitle {
-    font-size: clamp(0.95rem, 3vw, 1.1rem);
-    font-family: $jnimun-font-body;
-    color: rgba(0, 0, 0, 0.75);
-    margin: 0 0 20px;
-    line-height: 1.5;
+    font-size: 1.05rem;
+    font-family: $mono;
+    color: $ink;
+    margin: 0 auto 20px;
+    max-width: 560px;
+    line-height: 1.6;
 
     strong {
-        color: $jnimun-black;
+        color: $blue;
     }
 }
 
 .orderId {
-    font-size: clamp(0.95rem, 3vw, 1.1rem);
-    color: #ffffff;
-    background: $jnimun-blue;
-    border: 2px solid $jnimun-black;
+    font-size: 1rem;
+    color: $cream;
+    background: $blue;
     padding: 10px 20px;
-    border-radius: 10px;
     margin: 0 0 20px;
-    font-family: $jnimun-font-body;
-    box-shadow: 2px 2px 0 $jnimun-black;
+    font-family: $mono;
     word-break: break-all;
 
     strong {
@@ -957,17 +977,20 @@ $page-top-offset: 96px;
     justify-content: center;
     width: 100%;
     height: 100%;
-    background: $jnimun-yellow;
-    border: 3px dashed $jnimun-black;
-    border-radius: 12px;
+    background: $cream;
+    border: 1.5px dashed $ink;
+    border-radius: 0;
     padding: 10px;
     box-sizing: border-box;
 
     span {
-        font-family: $jnimun-font-display;
+        font-family: $display;
         font-size: 1.4rem;
-        color: $jnimun-black;
+        color: $ink;
         line-height: 1.1;
         text-align: center;
     }
+}
+.accent {
+    color: $blue;
 }

@@ -1,3 +1,5 @@
+@import '@/styles/brand.scss';
+
 $primary-blue: #0037c0;
 $off-white: #e5e5e5;
 $navy-shadow: rgba(0, 20, 78, 0.22);
@@ -98,42 +100,49 @@ $navy-shadow: rgba(0, 20, 78, 0.22);
   }
 }
 
+// APPLY button in the IC'27 brand (cream, ink border, square corners,
+// Monument Extended, blue sparkle). The rest of the hero stays on the old theme.
 .primaryButton {
   position: relative;
-  min-width: clamp(190px, 16vw, 240px);
+  gap: 0.55em;
+  min-width: clamp(220px, 18vw, 290px);
   min-height: clamp(70px, 5.4vw, 88px);
-  border: clamp(3px, 0.34vw, 5px) solid #1d4054;
-  border-radius: 999px;
-  padding: 0 clamp(46px, 4vw, 70px) 0 clamp(42px, 4.2vw, 76px);
-  color: #ffffff;
-  background: #3498d1;
-  box-shadow:
-    inset 0 -4px 0 rgba(0, 60, 105, 0.2),
-    5px 7px 0 #222f34,
-    0 18px 34px rgba(0, 20, 78, 0.18);
-  font-family: 'Bionix', 'Montserrat', sans-serif;
-  font-size: clamp(1.55rem, 2.35vw, 2.5rem);
+  border: 1.5px solid $brand-black;
+  border-radius: 0;
+  padding: 0 clamp(34px, 3.2vw, 54px);
+  color: $brand-black;
+  background: $brand-white;
+  box-shadow: 6px 6px 0 $brand-black;
+  font-family: $font-main;
+  font-size: clamp(1.15rem, 1.6vw, 1.7rem);
+  font-weight: 900;
+  letter-spacing: 0.04em;
   line-height: 1;
 
   &:hover {
     transform: translateY(-3px);
-    box-shadow:
-      inset 0 -4px 0 rgba(0, 60, 105, 0.2),
-      5px 10px 0 #222f34,
-      0 22px 38px rgba(0, 20, 78, 0.2);
+    box-shadow: 6px 9px 0 $brand-black;
   }
+
+  &:focus-visible {
+    outline-color: $brand-white;
+  }
+}
+
+.applyTag {
+  font-weight: 900;
+  color: $brand-blue;
 }
 
 .applySticker {
   position: absolute;
-  top: clamp(-30px, -2.1vw, -18px);
-  right: clamp(-12px, -0.9vw, -4px);
-  width: clamp(58px, 5vw, 78px);
+  top: clamp(-30px, -2.1vw, -20px);
+  right: clamp(-30px, -2vw, -18px);
+  width: clamp(46px, 3.8vw, 60px);
   height: auto;
   pointer-events: none;
-  transform: rotate(8deg);
-  transform-origin: center;
-  filter: drop-shadow(0 5px 5px rgba(0, 20, 78, 0.18));
+  // The sparkle file is IC'27 blue; tint it cream so it shows on the blue hero
+  filter: brightness(0) invert(94%) sepia(6%) saturate(331%) hue-rotate(338deg);
 }
 
 .secondaryButton {

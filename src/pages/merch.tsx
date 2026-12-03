@@ -2,9 +2,7 @@ import Head from 'next/head'
 import { useState, useEffect } from 'react'
 import { createPortal } from 'react-dom'
 import styles from '@/styles/Merch.module.scss'
-import ApplyNavbar from '@/components/apply/ApplyNavbar'
-import JNIMUNFooter from '@/components/jnimun/JNIMUNFooter'
-import ApplyDecorations from '@/components/apply/ApplyDecorations'
+import ApplyFormHeader from '@/components/apply/ApplyFormHeader'
 
 // All products for display with images
 // Product Types for logic and display
@@ -88,20 +86,18 @@ export default function Merch() {
         return (
             <>
                 <Head>
-                    <title>Merch Store Closed | JNIMUN&apos;26</title>
+                    <title>Merch Store Closed | NIMUN&apos;27</title>
                 </Head>
-                <ApplyNavbar />
                 <div className={styles.pageShell}>
-                    <ApplyDecorations />
+                    <ApplyFormHeader />
                     <div className={`${styles.container} ${styles.successContainer}`}>
                         <div className={styles.card}>
-                            <h1 className={styles.title}>Merch Store Closed</h1>
+                            <h1 className={styles.title}>Merch Store <span className={styles.accent}>Closed</span></h1>
                             <p className={styles.subtitle}>
-                                The JNIMUN&apos;26 Merch Store is now closed. Thank you for your interest!
+                                The NIMUN Merch Store is closed for now. Thank you for your interest!
                             </p>
                         </div>
                     </div>
-                    <JNIMUNFooter />
                 </div>
             </>
         )
@@ -474,15 +470,14 @@ export default function Merch() {
                 <Head>
                     <title>Order Confirmed | JNIMUN&apos;26 Merch</title>
                 </Head>
-                <ApplyNavbar />
                 <div className={styles.pageShell}>
-                    <ApplyDecorations />
+                    <ApplyFormHeader />
                     <div className={`${styles.container} ${styles.successContainer}`}>
                         <div className={styles.card}>
                             <svg className={styles.successIcon} fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 13l4 4L19 7" />
                             </svg>
-                            <h1 className={styles.title}>Order Confirmed!</h1>
+                            <h1 className={styles.title}>Order <span className={styles.accent}>Confirmed</span></h1>
                             {orderId && (
                                 <p className={styles.orderId}>Order ID: <strong>{orderId}</strong></p>
                             )}
@@ -497,7 +492,6 @@ export default function Merch() {
                             </button>
                         </div>
                     </div>
-                    <JNIMUNFooter />
                 </div>
             </>
         )
@@ -508,9 +502,8 @@ export default function Merch() {
             <Head>
                 <title>JNIMUN&apos;26 Merch Store</title>
             </Head>
-            <ApplyNavbar />
             <div className={styles.pageShell}>
-                <ApplyDecorations />
+                <ApplyFormHeader />
                 <div className={styles.container}>
                     <div className={styles.content}>
                         <h1 className={styles.pageTitle}>JNIMUN&apos;26 Merch Store</h1>
@@ -849,7 +842,6 @@ export default function Merch() {
                         document.body
                     )
                 }
-                <JNIMUNFooter />
             </div>
         </>
     )
