@@ -1277,9 +1277,17 @@ $gutter-sm: 16px;
 
 // FOOTER
 
+// Brand blue footer, cream text. Accent words are outlined cream, the same
+// treatment as the council marks, so they stand out without an off-palette color.
+
 .footer {
-  background: $ink;
+  background: $blue;
   color: $cream;
+}
+
+@mixin outline-text($stroke: 1.5px) {
+  color: transparent;
+  -webkit-text-stroke: $stroke $cream;
 }
 
 .footerCta {
@@ -1292,7 +1300,7 @@ $gutter-sm: 16px;
   max-width: 1440px;
   margin-inline: auto;
   padding: 56px $gutter;
-  border-bottom: 1.5px solid rgba($cream, 0.25);
+  border-bottom: 1.5px solid rgba($cream, 0.3);
   overflow: hidden;
 
   h2 {
@@ -1302,7 +1310,7 @@ $gutter-sm: 16px;
     @include display(clamp(28px, 4.6vw, 64px), 0.95, 0.02em);
 
     b {
-      color: rgba($cream, 0.75);
+      @include outline-text(clamp(1px, 0.12vw, 2px));
     }
   }
 
@@ -1311,11 +1319,12 @@ $gutter-sm: 16px;
     z-index: 1;
     background: $cream;
     border-color: $cream;
-    color: $ink;
+    color: $blue;
 
     &:hover {
-      background: $paper;
-      box-shadow: 4px 4px 0 $blue;
+      background: $cream;
+      color: $ink;
+      box-shadow: 4px 4px 0 $ink;
     }
   }
 }
@@ -1327,7 +1336,7 @@ $gutter-sm: 16px;
   width: 220px;
   height: 220px;
   transform: translateY(-50%) rotate(-14deg);
-  opacity: 0.18;
+  opacity: 0.22;
   filter: brightness(0) invert(1);
   pointer-events: none;
 }
@@ -1345,7 +1354,7 @@ $gutter-sm: 16px;
   margin: 10px 0 20px;
   font-size: 12px;
   letter-spacing: 0.1em;
-  color: rgba($cream, 0.7);
+  color: $cream;
 }
 
 .footerLogo {
@@ -1354,7 +1363,7 @@ $gutter-sm: 16px;
   text-decoration: none;
 
   b {
-    color: rgba($cream, 0.75);
+    @include outline-text(1px);
   }
 }
 
@@ -1368,7 +1377,7 @@ $gutter-sm: 16px;
     justify-content: center;
     width: 42px;
     height: 42px;
-    border: 1.5px solid rgba($cream, 0.5);
+    border: 1.5px solid $cream;
     color: $cream;
     font-size: 18px;
     transition: background-color 0.2s ease, color 0.2s ease, border-color 0.2s ease;
@@ -1376,7 +1385,7 @@ $gutter-sm: 16px;
     &:hover {
       background: $cream;
       border-color: $cream;
-      color: $ink;
+      color: $blue;
     }
   }
 }
@@ -1396,7 +1405,7 @@ $gutter-sm: 16px;
     font-weight: 900;
     font-size: 12px;
     letter-spacing: 0.12em;
-    color: rgba($cream, 0.75);
+    color: $cream;
   }
 
   a,
@@ -1411,7 +1420,8 @@ $gutter-sm: 16px;
   }
 
   a:hover {
-    color: rgba($cream, 0.75);
+    text-decoration: underline;
+    text-underline-offset: 4px;
   }
 
   svg {
@@ -1424,10 +1434,10 @@ $gutter-sm: 16px;
   max-width: 1440px;
   margin: 0 auto;
   padding: 18px $gutter 24px;
-  border-top: 1.5px solid rgba($cream, 0.15);
+  border-top: 1.5px solid rgba($cream, 0.3);
   font-size: 11px;
   letter-spacing: 0.1em;
-  color: rgba($cream, 0.55);
+  color: rgba($cream, 0.8);
 }
 
 // ANIMATION
