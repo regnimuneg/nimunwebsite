@@ -667,6 +667,21 @@ $gutter-sm: 16px;
   }
 }
 
+.councilLogo {
+  position: relative;
+  width: 70%;
+  height: 74%;
+  transition: transform 0.25s ease;
+
+  img {
+    object-fit: contain;
+  }
+
+  .councilCard:hover & {
+    transform: scale(1.05);
+  }
+}
+
 .councilMarkStar {
   position: absolute;
   right: 8px;

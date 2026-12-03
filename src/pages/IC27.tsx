@@ -279,9 +279,15 @@ const IC27: NextPage = () => {
                 </header>
 
                 <div className={styles.councilMark} aria-hidden="true">
-                  <span className={styles.councilMarkText} style={{ fontSize: markSize(council.mark) }}>
-                    {council.mark}
-                  </span>
+                  {council.logo ? (
+                    <span className={styles.councilLogo}>
+                      <Image src={council.logo} alt="" fill sizes="(max-width: 600px) 40vw, 18vw" />
+                    </span>
+                  ) : (
+                    <span className={styles.councilMarkText} style={{ fontSize: markSize(council.mark) }}>
+                      {council.mark}
+                    </span>
+                  )}
                   <span className={styles.councilMarkStar}>
                     <Image src={STAR} alt="" fill sizes="40px" />
                   </span>

@@ -35,6 +35,8 @@ export interface IC27Council {
   /** Word of the name shown in blue */
   highlight?: string
   fullName: string
+  /** Council emblem in brand blue, shown on the card instead of the outlined mark */
+  logo?: string
   topic: string
   chairs: string
   studyGuideUrl?: string
@@ -46,6 +48,7 @@ export const ic27Councils: IC27Council[] = [
     mark: 'PRESS',
     name: 'PRESS',
     fullName: 'Press Corps',
+    logo: "/image/png/IC'27/councils/press.png",
     topic: TBA, // PLACEHOLDER
     chairs: TBA, // PLACEHOLDER
   },
@@ -54,6 +57,7 @@ export const ic27Councils: IC27Council[] = [
     mark: 'UNHCR',
     name: 'UNHCR',
     fullName: 'United Nations High Commissioner for Refugees',
+    logo: "/image/png/IC'27/councils/unhcr.png",
     topic: TBA, // PLACEHOLDER
     chairs: TBA, // PLACEHOLDER
   },
@@ -62,6 +66,7 @@ export const ic27Councils: IC27Council[] = [
     mark: 'ITU',
     name: 'ITU',
     fullName: 'International Telecommunication Union',
+    logo: "/image/png/IC'27/councils/itu.png",
     topic: TBA, // PLACEHOLDER
     chairs: TBA, // PLACEHOLDER
   },
@@ -71,6 +76,7 @@ export const ic27Councils: IC27Council[] = [
     name: 'SECURITY COUNCIL',
     highlight: 'COUNCIL',
     fullName: 'United Nations Security Council',
+    logo: "/image/png/IC'27/councils/security-council.png",
     topic: TBA, // PLACEHOLDER
     chairs: TBA, // PLACEHOLDER
   },
