@@ -51,9 +51,8 @@ export default function Hero() {
             inspiring global awareness, diplomacy, and leadership.
           </p>
           <div className={styles.actions}>
-            <Link href="/apply" className={styles.primaryButton} aria-label="Apply to IC'27">
+            <Link href="/apply" className={styles.primaryButton}>
               <span>APPLY</span>
-              <b className={styles.applyTag}>IC&apos;27</b>
               <Image
                 src="/image/png/IC'27/elements/star.png"
                 alt=""
@@ -64,7 +63,7 @@ export default function Hero() {
               />
             </Link>
             <Link href="/IC27" className={styles.secondaryButton}>
-              IC
+              IC&apos;27
             </Link>
           </div>
         </div>

@@ -129,11 +129,6 @@ $navy-shadow: rgba(0, 20, 78, 0.22);
   }
 }
 
-.applyTag {
-  font-weight: 900;
-  color: $brand-blue;
-}
-
 .applySticker {
   position: absolute;
   top: clamp(-30px, -2.1vw, -20px);
@@ -141,8 +136,9 @@ $navy-shadow: rgba(0, 20, 78, 0.22);
   width: clamp(46px, 3.8vw, 60px);
   height: auto;
   pointer-events: none;
-  // The sparkle file is IC'27 blue; tint it cream so it shows on the blue hero
-  filter: brightness(0) invert(94%) sepia(6%) saturate(331%) hue-rotate(338deg);
+  // IC'27 blue sparkle with a thin cream edge so it still reads on the blue hero
+  filter: drop-shadow(1px 0 0 $brand-white) drop-shadow(-1px 0 0 $brand-white)
+    drop-shadow(0 1px 0 $brand-white) drop-shadow(0 -1px 0 $brand-white);
 }
 
 .secondaryButton {
