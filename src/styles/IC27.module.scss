@@ -646,14 +646,8 @@ $gutter-sm: 16px;
   aspect-ratio: 1.35;
   margin: 12px 0 10px;
   border: $line;
-  background: $paper;
+  background: $cream;
   overflow: hidden;
-
-  // faint grid like a council floor plan
-  background-image:
-    linear-gradient(rgba($blue, 0.08) 1px, transparent 1px),
-    linear-gradient(90deg, rgba($blue, 0.08) 1px, transparent 1px);
-  background-size: 18px 18px;
 }
 
 .councilMarkText {
