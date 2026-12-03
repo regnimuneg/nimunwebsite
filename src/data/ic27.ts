@@ -43,43 +43,34 @@ export interface IC27Council {
 export const ic27Councils: IC27Council[] = [
   {
     number: '01',
-    mark: 'SC',
-    name: 'SECURITY COUNCIL',
-    highlight: 'COUNCIL',
-    fullName: 'United Nations Security Council',
+    mark: 'PRESS',
+    name: 'PRESS',
+    fullName: 'Press Corps',
     topic: TBA, // PLACEHOLDER
     chairs: TBA, // PLACEHOLDER
   },
   {
     number: '02',
-    mark: 'UNW',
-    name: 'UN WOMEN',
-    highlight: 'UN',
-    fullName: 'UN Entity for Gender Equality and the Empowerment of Women',
+    mark: 'UNHCR',
+    name: 'UNHCR',
+    fullName: 'United Nations High Commissioner for Refugees',
     topic: TBA, // PLACEHOLDER
     chairs: TBA, // PLACEHOLDER
   },
   {
     number: '03',
-    mark: 'UNESCO',
-    name: 'UNESCO',
-    fullName: 'UN Educational, Scientific and Cultural Organization',
+    mark: 'ITU',
+    name: 'ITU',
+    fullName: 'International Telecommunication Union',
     topic: TBA, // PLACEHOLDER
     chairs: TBA, // PLACEHOLDER
   },
   {
     number: '04',
-    mark: 'UNICEF',
-    name: 'UNICEF',
-    fullName: "United Nations Children's Fund",
-    topic: TBA, // PLACEHOLDER
-    chairs: TBA, // PLACEHOLDER
-  },
-  {
-    number: '05',
-    mark: 'DISEC',
-    name: 'DISEC',
-    fullName: 'Disarmament and International Security Committee',
+    mark: 'SC',
+    name: 'SECURITY COUNCIL',
+    highlight: 'COUNCIL',
+    fullName: 'United Nations Security Council',
     topic: TBA, // PLACEHOLDER
     chairs: TBA, // PLACEHOLDER
   },

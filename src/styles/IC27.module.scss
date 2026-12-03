@@ -78,7 +78,6 @@ $gutter-sm: 16px;
 .hero,
 .aboutSection,
 .councils,
-.waves,
 .impact,
 .packages,
 .faq,
@@ -596,7 +595,7 @@ $gutter-sm: 16px;
 
 .councilGrid {
   display: grid;
-  grid-template-columns: repeat(5, minmax(0, 1fr));
+  grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: 12px;
 }
 
@@ -733,120 +732,6 @@ $gutter-sm: 16px;
   border-style: dashed;
   color: $muted;
   pointer-events: none;
-}
-
-// REGISTRATION WAVES
-
-.waves {
-  display: grid;
-  grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.6fr);
-  gap: 40px;
-  align-items: stretch;
-  padding: 24px $gutter 64px;
-}
-
-.wavesIntro {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-
-  h2 {
-    @include display(clamp(32px, 3.6vw, 52px), 0.95, 0.02em);
-    margin: 0 0 18px;
-  }
-
-  p {
-    margin: 0 0 24px;
-    font-size: 14px;
-    line-height: 1.6;
-    letter-spacing: 0.04em;
-  }
-}
-
-.waveList {
-  display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  margin: 0;
-  padding: 0;
-  list-style: none;
-  border: $line;
-}
-
-.wave {
-  position: relative;
-  display: flex;
-  flex-direction: column;
-  padding: 18px 18px 20px;
-  border-left: $line;
-  background: $paper;
-
-  &:first-child {
-    border-left: 0;
-  }
-
-  strong small {
-    margin-left: 6px;
-    font-size: 0.5em;
-    letter-spacing: 0.08em;
-  }
-
-  strong {
-    margin: 22px 0 8px;
-    @include display(clamp(20px, 1.9vw, 28px), 1, 0.02em);
-    color: $blue;
-  }
-
-  p {
-    margin: 0;
-    font-size: 12px;
-    letter-spacing: 0.06em;
-  }
-}
-
-.waveHead {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 6px;
-
-  span {
-    @include display(13px, 1, 0.06em);
-  }
-
-  em {
-    font-style: normal;
-    font-size: 10px;
-    font-weight: 700;
-    letter-spacing: 0.1em;
-    padding: 4px 6px;
-    border: 1px solid currentColor;
-  }
-}
-
-.waveDeadline {
-  margin-top: auto !important;
-  padding-top: 16px;
-  font-weight: 700;
-}
-
-.waveActive {
-  background: $blue;
-  color: $cream;
-
-  strong {
-    color: $cream;
-  }
-}
-
-.wavePast {
-  color: $muted;
-
-  strong {
-    color: $muted;
-    text-decoration: line-through;
-    text-decoration-thickness: 2px;
-  }
 }
 
 // IMPACT CTA
@@ -1491,12 +1376,7 @@ $gutter-sm: 16px;
   }
 
   .councilGrid {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-  }
-
-  .waves {
-    grid-template-columns: 1fr;
-    gap: 28px;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
 
@@ -1658,20 +1538,6 @@ $gutter-sm: 16px;
     min-height: 0;
   }
 
-  .waveList {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-
-  .wave {
-    &:nth-child(3) {
-      border-left: 0;
-    }
-
-    &:nth-child(n + 3) {
-      border-top: $line;
-    }
-  }
-
   .impact {
     grid-template-columns: 1fr;
   }
@@ -1754,7 +1620,6 @@ $gutter-sm: 16px;
   .hero,
   .aboutSection,
   .councils,
-  .waves,
   .packages,
   .faq {
     padding-inline: $gutter-sm;
@@ -1872,50 +1737,8 @@ $gutter-sm: 16px;
     grid-area: guide;
   }
 
-  .wavesIntro h2,
   .faqIntro h2 {
     font-size: 9vw;
-  }
-
-  .waveList {
-    grid-template-columns: 1fr;
-  }
-
-  .wave {
-    display: grid;
-    grid-template-columns: 1fr auto;
-    grid-template-areas:
-      'head price'
-      'dep deadline';
-    align-items: baseline;
-    row-gap: 6px;
-    padding: 14px 16px;
-    border-left: 0;
-
-    &:nth-child(n + 2) {
-      border-top: $line;
-    }
-
-    strong {
-      grid-area: price;
-      margin: 0;
-      font-size: 20px;
-    }
-
-    p {
-      grid-area: dep;
-    }
-
-    .waveDeadline {
-      grid-area: deadline;
-      padding: 0;
-      text-align: right;
-    }
-  }
-
-  .waveHead {
-    grid-area: head;
-    justify-content: flex-start;
   }
 
   .impactCopy h2 {

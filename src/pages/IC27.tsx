@@ -1,16 +1,15 @@
 import type { NextPage } from 'next'
 import Image from 'next/image'
 import Link from 'next/link'
-import { useEffect, useState, useSyncExternalStore } from 'react'
+import { useEffect, useState } from 'react'
 import { FaEnvelope, FaFacebook, FaInstagram, FaLinkedin, FaMapMarkerAlt, FaPhoneAlt } from 'react-icons/fa'
 import CustomHead from '@/components/utils/CustomHead'
 import styles from '@/styles/IC27.module.scss'
 import { TBA, ic27Contact, ic27Councils, ic27Faqs, ic27Packages } from '@/data/ic27'
-import { IC27_WAVES, formatWaveDate, getActiveWave } from '@/lib/ic27Waves'
 
 const SITE_URL = 'https://nimuneg.org'
 const PAGE_DESCRIPTION =
-  "Join NIMUN'27, the Nile International Model United Nations conference in Egypt. Explore the councils, registration waves and international delegate packages, and apply now."
+  "Join NIMUN'27, the Nile International Model United Nations conference in Egypt. Explore the councils and international delegate packages, and apply now."
 const SHARE_IMAGE = `${SITE_URL}/image/png/IC%2727/images/web/impact-delegate.jpg`
 
 const IMG = "/image/png/IC'27"
@@ -55,10 +54,6 @@ const features = [
 /** Sizes the outlined council mark to fill its box (cqi = % of the box width) */
 const markSize = (mark: string) => `${mark.length <= 2 ? 34 : mark.length === 3 ? 24 : 15.5}cqi`
 
-const noopSubscribe = () => () => {}
-
-const egp = (amount: number) => `${amount.toLocaleString('en-US')} EGP`
-
 /** Renders a name with one word in blue, e.g. SECURITY <b>COUNCIL</b> */
 const Highlighted = ({ text, highlight }: { text: string; highlight?: string }) => {
   if (!highlight) return <>{text}</>
@@ -76,12 +71,6 @@ const IC27: NextPage = () => {
   const [selectedPackage, setSelectedPackage] = useState(ic27Packages[0]!.tab)
   const [menuOpen, setMenuOpen] = useState(false)
   const [openFaq, setOpenFaq] = useState<number | null>(0)
-  // Read in the browser only (null on the server) so both render the same HTML
-  const activeWave = useSyncExternalStore(
-    noopSubscribe,
-    () => getActiveWave()?.name ?? 'closed',
-    () => null
-  )
 
   useEffect(() => {
     if (!menuOpen) return
@@ -323,102 +312,6 @@ const IC27: NextPage = () => {
           </div>
         </section>
 
-        {/* Local registration waves */}
-        <section id="waves" className={styles.waves} aria-labelledby="ic27-waves-title">
-          <div className={styles.wavesIntro}>
-            <div className={styles.sectionKicker}>
-              <span>LOCAL DELEGATES</span>
-              <i aria-hidden="true" />
-            </div>
-            <h2 id="ic27-waves-title">
-              REGISTRATION <b>WAVES</b>
-            </h2>
-            <p>
-              THE EARLIER YOU REGISTER, THE LESS YOU PAY. SECURE YOUR SEAT WITH A DEPOSIT AND PAY THE
-              REST BEFORE YOUR WAVE CLOSES.
-            </p>
-            <Link href="/apply" className={styles.registerButton}>
-              APPLY NOW
-            </Link>
-          </div>
-
-          <ol className={styles.waveList}>
-            {IC27_WAVES.map((wave, index) => {
-              const isActive = activeWave === wave.name
-              const isPast =
-                activeWave === 'closed' ||
-                (activeWave !== null && IC27_WAVES.findIndex((w) => w.name === activeWave) > index)
-              return (
-                <li
-                  key={wave.name}
-                  className={[styles.wave, isActive && styles.waveActive, isPast && styles.wavePast]
-                    .filter(Boolean)
-                    .join(' ')}
-                >
-                  <div className={styles.waveHead}>
-                    <span>{wave.name.toUpperCase()}</span>
-                    {isActive && <em>OPEN NOW</em>}
-                    {isPast && <em>CLOSED</em>}
-                  </div>
-                  <strong>
-                    {wave.fullPayment.toLocaleString('en-US')}
-                    <small>EGP</small>
-                  </strong>
-                  <p>DEPOSIT {egp(wave.deposit)}</p>
-                  <p className={styles.waveDeadline}>UNTIL {formatWaveDate(wave.deadline).toUpperCase()}</p>
-                </li>
-              )
-            })}
-          </ol>
-        </section>
-
-        {/* Impact CTA */}
-        <section className={styles.impact}>
-          <div className={styles.impactPhoto}>
-            <Image
-              src={`${IMG}/images/web/impact-delegate.jpg`}
-              alt="A delegate smiling during a NIMUN session"
-              fill
-              sizes="(max-width: 900px) 100vw, 27vw"
-              className={styles.impactImage}
-            />
-          </div>
-
-          <div className={styles.impactSetting}>
-            <span className={styles.whiteSparkle} aria-hidden="true">
-              <Image src={STAR} alt="" fill sizes="80px" />
-            </span>
-            <div className={styles.settingTextBox}>
-              <span className={styles.settingRule} aria-hidden="true" />
-              <p>
-                SETTING
-                <br />
-                THE
-                <br />
-                STANDARD
-              </p>
-              <span className={styles.settingRule} aria-hidden="true" />
-            </div>
-            <span className={styles.whiteSwish} aria-hidden="true">
-              <Image src={`${IMG}/elements/element_F3ECE4_transparent.png`} alt="" fill sizes="160px" />
-            </span>
-          </div>
-
-          <div className={styles.impactCopy}>
-            <p className={styles.impactKicker}>BE A PART OF NIMUN</p>
-            <h2>
-              READY TO MAKE AN <b>IMPACT?</b>
-            </h2>
-            <p className={styles.impactLead}>JOIN A DIVERSE COMMUNITY OF STUDENTS, LEADERS AND CHANGE-MAKERS.</p>
-            <Link href="/apply" className={styles.registerButton}>
-              APPLY NOW
-            </Link>
-            <span className={styles.blueSwish} aria-hidden="true">
-              <Image src={ARC} alt="" fill sizes="200px" />
-            </span>
-          </div>
-        </section>
-
         {/* International packages */}
         <section id="packages" className={styles.packages}>
           <div className={styles.packagesHeading}>
@@ -519,6 +412,53 @@ const IC27: NextPage = () => {
                 </div>
               )
             })}
+          </div>
+        </section>
+
+        {/* Impact CTA */}
+        <section className={styles.impact}>
+          <div className={styles.impactPhoto}>
+            <Image
+              src={`${IMG}/images/web/impact-delegate.jpg`}
+              alt="A delegate smiling during a NIMUN session"
+              fill
+              sizes="(max-width: 900px) 100vw, 27vw"
+              className={styles.impactImage}
+            />
+          </div>
+
+          <div className={styles.impactSetting}>
+            <span className={styles.whiteSparkle} aria-hidden="true">
+              <Image src={STAR} alt="" fill sizes="80px" />
+            </span>
+            <div className={styles.settingTextBox}>
+              <span className={styles.settingRule} aria-hidden="true" />
+              <p>
+                SETTING
+                <br />
+                THE
+                <br />
+                STANDARD
+              </p>
+              <span className={styles.settingRule} aria-hidden="true" />
+            </div>
+            <span className={styles.whiteSwish} aria-hidden="true">
+              <Image src={`${IMG}/elements/element_F3ECE4_transparent.png`} alt="" fill sizes="160px" />
+            </span>
+          </div>
+
+          <div className={styles.impactCopy}>
+            <p className={styles.impactKicker}>BE A PART OF NIMUN</p>
+            <h2>
+              READY TO MAKE AN <b>IMPACT?</b>
+            </h2>
+            <p className={styles.impactLead}>JOIN A DIVERSE COMMUNITY OF STUDENTS, LEADERS AND CHANGE-MAKERS.</p>
+            <Link href="/apply" className={styles.registerButton}>
+              APPLY NOW
+            </Link>
+            <span className={styles.blueSwish} aria-hidden="true">
+              <Image src={ARC} alt="" fill sizes="200px" />
+            </span>
           </div>
         </section>
 
