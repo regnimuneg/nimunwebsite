@@ -1,3 +1,4 @@
+@import '@/styles/brand.scss';
 @import '@/styles/fonts.scss';
 @import '@/styles/colors.scss';
 @import '@/styles/animations.scss';
@@ -5,7 +6,7 @@
 @import '@/styles/globals.scss';
 
 :root {
-  --font-family: 'Bionix' !important;
+  --font-family: #{$font-main} !important;
 }
 
 body {
@@ -62,13 +63,14 @@ main {
   overflow-x: clip;
 }
 
-// Default text font inside the page (was next/font's Montserrat class on <main>)
+// Default text font inside the page (IC'27 secondary font)
 .site-main {
-  font-family: 'Montserrat', sans-serif;
+  font-family: $font-secondary;
 }
 
 html body {
-  background-color: #ffff;
+  background-color: $brand-white;
+  color: $brand-black;
   font-size: $font-size-g-desktop;
 }
 

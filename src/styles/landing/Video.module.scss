@@ -1,14 +1,17 @@
-$primary-blue: #0037c0;
-$off-white: #e5e5e5;
+@import '@/styles/brand.scss';
+$primary-blue: $brand-blue;
+$off-white: $brand-white;
 
 .featureSection {
   content-visibility: auto;
   contain-intrinsic-size: 280px;
   padding: 0 clamp(18px, 5vw, 76px) clamp(42px, 6vw, 70px);
   background:
-    linear-gradient(rgba(245, 246, 248, 0.12), rgba(245, 246, 248, 0.12)),
+    linear-gradient(rgba($brand-white, 0.12), rgba($brand-white, 0.12)),
     url('/image/optimized/whiteheroupdated.webp') center bottom / cover no-repeat,
-    #f5f6f8;
+    $brand-white;
+  // Tint the white texture to the brand cream
+  background-blend-mode: normal, multiply;
 }
 
 .featureBand {
@@ -23,14 +26,16 @@ $off-white: #e5e5e5;
   min-height: clamp(150px, 14vw, 210px);
   padding: clamp(22px, 3vw, 42px) clamp(24px, 4vw, 54px);
   overflow: hidden;
-  border: 1px solid rgba(0, 55, 192, 0.18);
+  border: 1px solid rgba($brand-blue, 0.18);
   border-radius: 24px;
-  color: #ffffff;
+  color: $brand-white;
   background:
-    linear-gradient(90deg, rgba(0, 55, 192, 0.12), rgba(0, 55, 192, 0.02)),
+    linear-gradient(90deg, rgba($brand-blue, 0.12), rgba($brand-blue, 0.02)),
     url('/image/optimized/boxbg.webp') center / cover no-repeat,
     $primary-blue;
-  box-shadow: 0 26px 64px rgba(0, 20, 78, 0.18);
+  // Blend the photo art into the brand blue so it matches the palette
+  background-blend-mode: normal, luminosity;
+  box-shadow: 0 26px 64px rgba($brand-blue-dark, 0.18);
 }
 
 .copy {
@@ -41,8 +46,8 @@ $off-white: #e5e5e5;
 
 .eyebrow {
   margin: 0 0 5px;
-  color: rgba(255, 255, 255, 0.72);
-  font-family: 'Montserrat', sans-serif;
+  color: rgba($brand-white, 0.72);
+  font-family: $font-secondary;
   font-size: clamp(0.66rem, 0.9vw, 0.78rem);
   font-weight: 900;
   text-transform: uppercase;
@@ -50,8 +55,8 @@ $off-white: #e5e5e5;
 
 .title {
   margin: 0;
-  color: #ffffff;
-  font-family: 'Montserrat', sans-serif;
+  color: $brand-white;
+  font-family: $font-main;
   font-size: clamp(1.7rem, 3.5vw, 3.25rem);
   font-weight: 900;
   line-height: 1.04;
@@ -61,8 +66,8 @@ $off-white: #e5e5e5;
 .text {
   max-width: 900px;
   margin: 10px 0 0;
-  color: rgba(255, 255, 255, 0.86);
-  font-family: 'Montserrat', sans-serif;
+  color: rgba($brand-white, 0.86);
+  font-family: $font-secondary;
   font-size: clamp(0.92rem, 1.18vw, 1.08rem);
   font-weight: 500;
   line-height: 1.52;
@@ -76,16 +81,16 @@ $off-white: #e5e5e5;
   justify-content: center;
   min-height: 46px;
   padding: 0 24px;
-  border: 1px solid rgba(255, 255, 255, 0.7);
+  border: 1px solid rgba($brand-white, 0.7);
   border-radius: 999px;
   color: $primary-blue;
-  background: #ffffff;
-  font-family: 'Montserrat', sans-serif;
+  background: $brand-white;
+  font-family: $font-secondary;
   font-size: clamp(0.78rem, 0.9vw, 0.92rem);
   font-weight: 900;
   text-transform: uppercase;
   white-space: nowrap;
-  box-shadow: 0 18px 32px rgba(0, 20, 78, 0.16);
+  box-shadow: 0 18px 32px rgba($brand-blue-dark, 0.16);
   transition: transform 0.2s ease;
 
   &:hover {
@@ -93,7 +98,7 @@ $off-white: #e5e5e5;
   }
 
   &:focus-visible {
-    outline: 3px solid rgba(255, 255, 255, 0.78);
+    outline: 3px solid rgba($brand-white, 0.78);
     outline-offset: 3px;
   }
 }

@@ -1,5 +1,6 @@
-$primary-blue: #0037c0;
-$off-white: #e5e5e5;
+@import '@/styles/brand.scss';
+$primary-blue: $brand-blue;
+$off-white: $brand-white;
 
 .container {
   content-visibility: auto;
@@ -7,11 +8,13 @@ $off-white: #e5e5e5;
   padding: clamp(56px, 8vw, 92px) clamp(18px, 5vw, 76px);
   overflow-x: hidden;
   background:
-    linear-gradient(rgba(0, 55, 192, 0.78), rgba(0, 55, 192, 0.86)),
+    linear-gradient(rgba($brand-blue, 0.78), rgba($brand-blue, 0.86)),
     url('/image/optimized/hero-diplomatic-background.webp') center / cover no-repeat,
     $primary-blue;
-  color: #ffffff;
-  font-family: 'Montserrat', sans-serif;
+  // Blend the photo art into the brand blue so it matches the palette
+  background-blend-mode: normal, luminosity;
+  color: $brand-white;
+  font-family: $font-secondary;
 }
 
 .card {
@@ -25,13 +28,13 @@ $off-white: #e5e5e5;
   margin: 0 auto;
   padding: clamp(24px, 4vw, 42px);
   overflow: hidden;
-  border: 1px solid rgba(255, 255, 255, 0.22);
+  border: 1px solid rgba($brand-white, 0.22);
   border-radius: 24px;
-  background: radial-gradient(circle at 82% 18%, rgba(255, 255, 255, 0.16), transparent 28%),
-    rgba(255, 255, 255, 0.08);
+  background: radial-gradient(circle at 82% 18%, rgba($brand-white, 0.16), transparent 28%),
+    rgba($brand-white, 0.08);
   backdrop-filter: blur(10px);
   -webkit-backdrop-filter: blur(10px);
-  box-shadow: 0 28px 74px rgba(0, 20, 78, 0.3);
+  box-shadow: 0 28px 74px rgba($brand-blue-dark, 0.3);
 
   &::before {
     content: '';
@@ -41,10 +44,10 @@ $off-white: #e5e5e5;
     width: 340px;
     aspect-ratio: 1;
     border-radius: 50%;
-    border: 1px solid rgba(255, 255, 255, 0.24);
+    border: 1px solid rgba($brand-white, 0.24);
     box-shadow:
-      inset 0 0 0 40px rgba(255, 255, 255, 0.025),
-      inset 0 0 0 90px rgba(255, 255, 255, 0.025);
+      inset 0 0 0 40px rgba($brand-white, 0.025),
+      inset 0 0 0 90px rgba($brand-white, 0.025);
   }
 }
 
@@ -54,10 +57,10 @@ $off-white: #e5e5e5;
   grid-column: 1 / -1;
   min-height: clamp(220px, 28vw, 330px);
   overflow: hidden;
-  border: 1px solid rgba(255, 255, 255, 0.24);
+  border: 1px solid rgba($brand-white, 0.24);
   border-radius: 18px;
-  background: rgba(255, 255, 255, 0.12);
-  box-shadow: 0 22px 48px rgba(0, 20, 78, 0.2);
+  background: rgba($brand-white, 0.12);
+  box-shadow: 0 22px 48px rgba($brand-blue-dark, 0.2);
 }
 
 .mapFrame {
@@ -82,13 +85,14 @@ $off-white: #e5e5e5;
   flex: 0 0 auto;
   height: auto;
   object-fit: contain;
-  filter: drop-shadow(0 12px 22px rgba(0, 20, 78, 0.26));
+  filter: drop-shadow(0 12px 22px rgba($brand-blue-dark, 0.26));
 }
 
 .title {
   margin: 0;
-  color: #ffffff;
+  color: $brand-white;
   font-size: clamp(2rem, 5.8vw, 4.4rem);
+  font-family: $font-main;
   font-weight: 900;
   line-height: 0.9;
   letter-spacing: 0;
@@ -97,7 +101,7 @@ $off-white: #e5e5e5;
 
 .subtitle {
   margin: 10px 0 0;
-  color: rgba(255, 255, 255, 0.78);
+  color: rgba($brand-white, 0.78);
   font-size: clamp(0.86rem, 1.2vw, 1rem);
   font-weight: 700;
 }
@@ -126,16 +130,16 @@ $off-white: #e5e5e5;
   align-items: start;
   min-height: 100px;
   padding: 15px;
-  border: 1px solid rgba(255, 255, 255, 0.2);
+  border: 1px solid rgba($brand-white, 0.2);
   border-radius: 16px;
-  color: #ffffff;
-  background: rgba(255, 255, 255, 0.11);
+  color: $brand-white;
+  background: rgba($brand-white, 0.11);
   backdrop-filter: blur(12px);
 
   strong {
     display: block;
     margin-bottom: 6px;
-    color: rgba(255, 255, 255, 0.72);
+    color: rgba($brand-white, 0.72);
     font-size: 0.72rem;
     font-weight: 900;
     text-transform: uppercase;
@@ -152,7 +156,7 @@ $off-white: #e5e5e5;
 
 .icon {
   margin-top: 2px;
-  color: #ffffff;
+  color: $brand-white;
   font-size: 1rem;
 }
 
@@ -166,21 +170,21 @@ $off-white: #e5e5e5;
     place-items: center;
     width: 44px;
     height: 44px;
-    border: 1px solid rgba(255, 255, 255, 0.42);
+    border: 1px solid rgba($brand-white, 0.42);
     border-radius: 50%;
     color: $primary-blue;
-    background: #ffffff;
+    background: $brand-white;
     transition:
       transform 0.2s ease,
       box-shadow 0.2s ease;
 
     &:hover {
       transform: translateY(-2px);
-      box-shadow: 0 12px 26px rgba(0, 20, 78, 0.22);
+      box-shadow: 0 12px 26px rgba($brand-blue-dark, 0.22);
     }
 
     &:focus-visible {
-      outline: 3px solid rgba(255, 255, 255, 0.78);
+      outline: 3px solid rgba($brand-white, 0.78);
       outline-offset: 3px;
     }
   }
@@ -213,7 +217,7 @@ $off-white: #e5e5e5;
     padding: 22px 16px;
     backdrop-filter: none;
     -webkit-backdrop-filter: none;
-    background: rgba(255, 255, 255, 0.1);
+    background: rgba($brand-white, 0.1);
   }
 
   .brand {

@@ -1,3 +1,4 @@
+@import '@/styles/brand.scss';
 @mixin width-fix {
   max-width: $max-width-global;
   padding: $padding-global;
@@ -60,11 +61,11 @@
   border-radius: inherit;
   background: var(--gradient-main);
   -webkit-mask:
-    linear-gradient(#fff 0 0) content-box,
-    linear-gradient(#fff 0 0);
+    linear-gradient($brand-white 0 0) content-box,
+    linear-gradient($brand-white 0 0);
   mask:
-    linear-gradient(#fff 0 0) content-box,
-    linear-gradient(#fff 0 0);
+    linear-gradient($brand-white 0 0) content-box,
+    linear-gradient($brand-white 0 0);
   -webkit-mask-composite: xor;
   mask-composite: exclude;
 }

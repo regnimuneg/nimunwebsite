@@ -1,0 +1,19 @@
+// IC'27 brand tokens: the one place the site's colors and fonts are defined.
+// Variables only (no CSS output), so any module can @import it freely.
+//
+//   Blue  #183591   Black #202020   White #f3ece4
+//   Main font: Monument Extended (self-hosted, see fonts.scss)
+//   Secondary font: Consolas (system font; falls back to similar monospace fonts
+//   on Mac, iPhone and Android, which don't ship Consolas)
+
+$brand-blue: #183591;
+$brand-black: #202020;
+$brand-white: #f3ece4;
+
+// Shades derived from the three brand colors (hover states, cards, hairlines)
+$brand-blue-dark: #10266b;
+$brand-paper: #faf6f1;
+$brand-line: #e2d8cc;
+
+$font-main: 'Monument Extended', 'Arial Black', sans-serif;
+$font-secondary: Consolas, Menlo, Monaco, 'Liberation Mono', 'Courier New', monospace;

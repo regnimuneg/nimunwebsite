@@ -1,14 +1,17 @@
-$primary-blue: #0037c0;
-$off-white: #e5e5e5;
+@import '@/styles/brand.scss';
+$primary-blue: $brand-blue;
+$off-white: $brand-white;
 
 .summarySection {
   position: relative;
   overflow: hidden;
   padding: clamp(42px, 5.8vw, 72px) clamp(18px, 5vw, 76px) clamp(18px, 2.4vw, 32px);
   background:
-    linear-gradient(rgba(255, 255, 255, 0.18), rgba(255, 255, 255, 0.18)),
+    linear-gradient(rgba($brand-white, 0.18), rgba($brand-white, 0.18)),
     url('/image/optimized/whiteheroupdated.webp') center / cover no-repeat,
-    #f5f6f8;
+    $brand-white;
+  // Tint the white texture to the brand cream
+  background-blend-mode: normal, multiply;
 }
 
 .pattern {
@@ -36,7 +39,7 @@ $off-white: #e5e5e5;
   gap: 10px;
   margin: 0 0 10px;
   color: $primary-blue;
-  font-family: 'Montserrat', sans-serif;
+  font-family: $font-secondary;
   font-size: clamp(0.68rem, 0.9vw, 0.78rem);
   font-weight: 900;
   text-transform: uppercase;
@@ -52,7 +55,7 @@ $off-white: #e5e5e5;
 .title {
   margin: 0;
   color: $primary-blue;
-  font-family: 'Montserrat', sans-serif;
+  font-family: $font-main;
   font-size: clamp(1.9rem, 4.7vw, 4.6rem);
   font-weight: 900;
   line-height: 0.94;
@@ -62,8 +65,8 @@ $off-white: #e5e5e5;
 
 .text {
   margin: clamp(14px, 2.2vw, 22px) 0 0;
-  color: #0c1635;
-  font-family: 'Montserrat', sans-serif;
+  color: $brand-black;
+  font-family: $font-secondary;
   font-size: clamp(0.92rem, 1.25vw, 1.08rem);
   font-weight: 500;
   line-height: 1.56;
@@ -83,10 +86,10 @@ $off-white: #e5e5e5;
   position: absolute;
   inset: 0;
   overflow: hidden;
-  border: 1px solid rgba(0, 55, 192, 0.16);
+  border: 1px solid rgba($brand-blue, 0.16);
   border-radius: 22px;
-  background: #ffffff;
-  box-shadow: 0 26px 60px rgba(0, 20, 78, 0.14);
+  background: $brand-white;
+  box-shadow: 0 26px 60px rgba($brand-blue-dark, 0.14);
   transform-origin: 55% 112%;
   will-change: transform, opacity;
   backface-visibility: hidden;
@@ -99,7 +102,7 @@ $off-white: #e5e5e5;
     content: '';
     position: absolute;
     inset: 12px;
-    border: 1px solid rgba(255, 255, 255, 0.56);
+    border: 1px solid rgba($brand-white, 0.56);
     border-radius: 16px;
     pointer-events: none;
   }
