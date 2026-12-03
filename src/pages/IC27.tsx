@@ -374,47 +374,6 @@ const IC27: NextPage = () => {
           </p>
         </section>
 
-        {/* FAQ */}
-        <section id="faq" className={styles.faq} aria-labelledby="ic27-faq-title">
-          <div className={styles.faqIntro}>
-            <div className={styles.sectionKicker}>
-              <span>FAQ</span>
-              <i aria-hidden="true" />
-            </div>
-            <h2 id="ic27-faq-title">
-              GOOD TO <b>KNOW</b>
-            </h2>
-            <p>
-              STILL HAVE A QUESTION? EMAIL{' '}
-              <a href={`mailto:${ic27Contact.email}`}>{ic27Contact.email.toUpperCase()}</a>
-            </p>
-          </div>
-          <div className={styles.faqList}>
-            {ic27Faqs.map((faq, index) => {
-              const isOpen = openFaq === index
-              return (
-                <div className={isOpen ? `${styles.faqItem} ${styles.faqItemOpen}` : styles.faqItem} key={faq.question}>
-                  <h3>
-                    <button
-                      type="button"
-                      aria-expanded={isOpen}
-                      aria-controls={`ic27-faq-${index}`}
-                      onClick={() => setOpenFaq(isOpen ? null : index)}
-                    >
-                      <small>{String(index + 1).padStart(2, '0')}</small>
-                      <span>{faq.question}</span>
-                      <b aria-hidden="true">{isOpen ? '−' : '+'}</b>
-                    </button>
-                  </h3>
-                  <p id={`ic27-faq-${index}`} hidden={!isOpen}>
-                    {faq.answer}
-                  </p>
-                </div>
-              )
-            })}
-          </div>
-        </section>
-
         {/* Impact CTA */}
         <section className={styles.impact}>
           <div className={styles.impactPhoto}>
@@ -459,6 +418,47 @@ const IC27: NextPage = () => {
             <span className={styles.blueSwish} aria-hidden="true">
               <Image src={ARC} alt="" fill sizes="200px" />
             </span>
+          </div>
+        </section>
+
+        {/* FAQ */}
+        <section id="faq" className={styles.faq} aria-labelledby="ic27-faq-title">
+          <div className={styles.faqIntro}>
+            <div className={styles.sectionKicker}>
+              <span>FAQ</span>
+              <i aria-hidden="true" />
+            </div>
+            <h2 id="ic27-faq-title">
+              GOOD TO <b>KNOW</b>
+            </h2>
+            <p>
+              STILL HAVE A QUESTION? EMAIL{' '}
+              <a href={`mailto:${ic27Contact.email}`}>{ic27Contact.email.toUpperCase()}</a>
+            </p>
+          </div>
+          <div className={styles.faqList}>
+            {ic27Faqs.map((faq, index) => {
+              const isOpen = openFaq === index
+              return (
+                <div className={isOpen ? `${styles.faqItem} ${styles.faqItemOpen}` : styles.faqItem} key={faq.question}>
+                  <h3>
+                    <button
+                      type="button"
+                      aria-expanded={isOpen}
+                      aria-controls={`ic27-faq-${index}`}
+                      onClick={() => setOpenFaq(isOpen ? null : index)}
+                    >
+                      <small>{String(index + 1).padStart(2, '0')}</small>
+                      <span>{faq.question}</span>
+                      <b aria-hidden="true">{isOpen ? '−' : '+'}</b>
+                    </button>
+                  </h3>
+                  <p id={`ic27-faq-${index}`} hidden={!isOpen}>
+                    {faq.answer}
+                  </p>
+                </div>
+              )
+            })}
           </div>
         </section>
 
