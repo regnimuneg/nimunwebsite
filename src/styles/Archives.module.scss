@@ -1,4 +1,3 @@
-@import '@/styles/brand.scss';
 @keyframes caret-blink {
   0%,
   100% {
@@ -23,7 +22,7 @@
     padding-right: 24px;
   }
   min-height: 100vh;
-  background-color: $brand-white;
+  background-color: #fff;
   position: relative;
   
   @media screen and (max-width: 1050px) {
@@ -43,8 +42,8 @@
   text-align: center;
 
   .title {
-    color: $brand-blue;
-    font-family: $font-main;
+    color: #0047AB;
+    font-family: 'Bionix';
     font-weight: 700;
     letter-spacing: 1px;
     font-size: 3.5rem;
@@ -74,7 +73,7 @@
 
   .tabs {
     display: flex;
-    border-bottom: 1px solid $brand-line;
+    border-bottom: 1px solid #e0e0e0;
   }
 
   .tab {
@@ -91,7 +90,7 @@
     line-height: 1.25;
     letter-spacing: 0.02857em;
     text-transform: uppercase;
-    color: $brand-black;
+    color: #333;
     transition: color 150ms ease;
 
     &::after {
@@ -101,23 +100,23 @@
       right: 0;
       bottom: -1px;
       height: 3px;
-      background-color: $brand-blue;
+      background-color: #0047ab;
       transform: scaleX(0);
       transition: transform 250ms cubic-bezier(0.4, 0, 0.2, 1);
     }
 
     &:hover {
-      background-color: rgba($brand-blue, 0.04);
+      background-color: rgba(0, 71, 171, 0.04);
     }
 
     &:focus-visible {
-      outline: 2px solid $brand-blue;
+      outline: 2px solid #0047ab;
       outline-offset: -2px;
     }
   }
 
   .tabSelected {
-    color: $brand-blue;
+    color: #0047ab;
 
     &::after {
       transform: scaleX(1);
@@ -144,22 +143,22 @@
   flex: 0 1 calc(50% - 1rem);
   display: flex;
   flex-direction: column;
-  background: $brand-paper;
+  background: white;
   border-radius: 12px;
   overflow: hidden;
-  box-shadow: 0 4px 14px rgba($brand-black, 0.08);
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.08);
   transition: transform 0.3s ease, box-shadow 0.3s ease;
 
   &:hover {
     transform: translateY(-4px);
-    box-shadow: 0 10px 24px rgba($brand-blue, 0.15);
+    box-shadow: 0 10px 24px rgba(0, 71, 171, 0.15);
   }
 
   .imageWrapper {
     position: relative;
     width: 100%;
     aspect-ratio: 3 / 2;
-    background: $brand-white;
+    background: #eef2f8;
   }
 
   .conferenceImage {
@@ -173,20 +172,20 @@
     padding: 1.5rem;
 
     h3 {
-      color: $brand-blue;
+      color: #0047AB;
       font-size: 1.5rem;
       margin: 0;
-      font-family: $font-secondary;
+      font-family: 'Montserrat', sans-serif;
     }
 
     .fullName {
-      color: rgba($brand-black, 0.65);
+      color: #666;
       font-size: 0.9rem;
       margin: 0.25rem 0 1rem;
     }
 
     .description {
-      color: $brand-black;
+      color: #333;
       line-height: 1.5;
       margin: 0 0 1rem;
     }
@@ -195,7 +194,7 @@
       list-style: none;
       margin: 0 0 1rem;
       padding: 0;
-      color: $brand-black;
+      color: #333;
       line-height: 1.5;
 
       li + li {
@@ -203,7 +202,7 @@
       }
 
       b {
-        color: $brand-blue;
+        color: #0047AB;
       }
     }
 
@@ -212,7 +211,7 @@
       padding-top: 0.5rem;
 
       a {
-        color: $brand-blue;
+        color: #0047AB;
         text-decoration: none;
         font-weight: 600;
         transition: color 0.3s ease;
@@ -222,7 +221,7 @@
         }
 
         &:hover {
-          color: darken($brand-blue, 10%);
+          color: darken(#0047AB, 10%);
           text-decoration: underline;
         }
       }
@@ -231,8 +230,8 @@
 }
 
 .footer {
-  background-color: $brand-blue;
-  color: $brand-white;
+  background-color: #0037c0;
+  color: #fff;
   padding: 10px 0;
   text-align: center;
   font-size: 14px;

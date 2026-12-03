@@ -3,10 +3,11 @@ import Image from 'next/image'
 import Link from 'next/link'
 import { useEffect, useState } from 'react'
 
-const JNIMUN_TARGET_DATE = new Date('2026-06-27T09:00:00+03:00').getTime()
+// IC'27 starts 24 January 2027 (midnight, Cairo time)
+const IC27_TARGET_DATE = new Date('2027-01-24T00:00:00+02:00').getTime()
 
 const getCountdown = () => {
-  const distance = Math.max(JNIMUN_TARGET_DATE - Date.now(), 0)
+  const distance = Math.max(IC27_TARGET_DATE - Date.now(), 0)
 
   return {
     days: Math.floor(distance / (1000 * 60 * 60 * 24)),

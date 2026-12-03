@@ -1,7 +1,6 @@
-@import '@/styles/brand.scss';
 .container {
   text-align: center;
-  background-color: $brand-white;
+  background-color: #f8f9fa;
   height: auto;
   // Top padding: navbar height (100px desktop, 80px mobile) + spacing (20px)
   padding: clamp(120px, 10vw, 120px) 0 5rem 0;
@@ -18,10 +17,10 @@
     font-size: 3rem;
     padding: 2rem 5rem 2rem 5rem; // Reduced top padding since container has it
     text-align: center;
-    color: $brand-blue;
+    color: #0037c0;
     text-transform: uppercase;
     font-weight: bold;
-    font-family: $font-main;
+    font-family: 'Bionix';
   }
 
   .floatingShape {
@@ -58,8 +57,8 @@
     align-items: center;
     justify-content: center;
     padding: 20px;
-    background-color: $brand-blue;
-    color: $brand-white;
+    background-color: #0037c0;
+    color: white;
     height: 100%;
     font-size: 4rem;
   }
@@ -71,7 +70,7 @@
     padding-left: 0px;
     font-weight: bold;
     margin-bottom: 1rem; // Add spacing below the title
-    font-family: $font-main;
+    font-family: 'Montserrat';
     text-align: left; // Align the title to the left
     hyphens: auto;
     word-spacing: normal;
@@ -83,7 +82,7 @@
     padding-left: 0px;
     font-weight: bold;
     margin-bottom: 1rem; // Add spacing below the title
-    font-family: $font-main;
+    font-family: 'Montserrat';
     text-align: left; // Align the title to the left
   }
 
@@ -129,8 +128,8 @@
   }
 
   .missionTextBlock {
-    background-color: $brand-blue;
-    color: $brand-white;
+    background-color: #0037c0;
+    color: #fff;
     padding: 40px;
     display: flex;
     flex-direction: column;
@@ -145,8 +144,8 @@
   }
 
   .visionTextBlock {
-    background-color: $brand-blue;
-    color: $brand-white;
+    background-color: #0037c0;
+    color: #fff;
     padding: 40px;
     display: flex;
     flex-direction: column;
@@ -163,17 +162,17 @@
 
 .milestonesContainer {
   padding: 6rem 5rem;
-  background-color: $brand-white;
+  background-color: #f8f9fa;
   text-align: center;
 }
 
 .milestonesHeading {
   font-size: 4rem;
   font-weight: bold;
-  color: $brand-blue;
+  color: #0037c0;
   margin-bottom: 2rem;
   text-align: left;
-  font-family: $font-main ;
+  font-family: 'Montserrat' ;
   padding-left: 0px;
   
 }
@@ -182,10 +181,10 @@
   display: flex;
   flex-direction: column;
   gap: 3rem;
-  border: 69px solid $brand-blue;
+  border: 69px solid #0037c0;
   border-width: 69px 14px 14px 14px;
   padding: 3rem;
-  background-color: $brand-white;
+  background-color: #fff;
 }
 .floatingShapeRightM {
   position: absolute;
@@ -208,8 +207,8 @@
   font-size: 3rem;
   font-weight: bold;
   margin-right: 50px;
-  color: $brand-black;
-  font-family: $font-main !important;
+  color: black;
+  font-family: 'Bionix' !important;
   width: 100px;
   text-align: center;
   flex-shrink: 0;
@@ -219,14 +218,14 @@
   width: 20px;
   height: 150px;
   margin-top: 22px;
-  background-color: $brand-blue;
+  background-color: #0037c0;
   align-self: center;
 }
 
 .milestoneText {
   font-size: 1.5rem;
-  color: $brand-black;
-  font-family: $font-secondary;
+  color: #333;
+  font-family: 'Montserrat', sans-serif;
   max-width: 80%;
   line-height: 1.8;
   text-align: left;
@@ -240,7 +239,7 @@
   position: relative;
   width: 20%;
   height: 4px;
-  background-color: $brand-blue;
+  background-color: #0037c0;
 
   &::after {
     content: '';
@@ -248,7 +247,7 @@
     right: 0;
     width: 8px;
     height: 8px;
-    background-color: $brand-blue;
+    background-color: #0037c0;
     border-radius: 50%;
   }
 }
