@@ -427,11 +427,6 @@ const IC27: NextPage = () => {
               </article>
             ))}
           </div>
-
-          <p className={styles.packagesNote}>
-            PRICES IN USD. NOT SURE WHAT &ldquo;OUTINGS&rdquo; COVER OR HOW TO PAY?{' '}
-            <a href="#faq">SEE THE FAQ</a>
-          </p>
         </section>
 
         {/* FAQ */}

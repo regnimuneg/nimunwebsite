@@ -56,10 +56,10 @@ const Numbers = () => {
             <p className={`${styles.muiBody1} ${styles.StatNumber}`}>12</p>
             <p className={`${styles.muiBody1} ${styles.StatLabel}`}>Countries</p>
           </div>
-          <img src="/image/png/earth.png" alt="world" width={200} height={180} />
+          <Image src="/image/png/earth.png" alt="world" width={200} height={180} />
         </div>
         <div className={styles.Statistics}>
-          <img src="/image/png/building.png" alt="Building" width={200} height={180} />
+          <Image src="/image/png/building.png" alt="Building" width={200} height={180} />
           <div className={styles.StatItem}>
             <p className={`${styles.muiBody1} ${styles.StatNumber}`}>25+</p>
             <p className={`${styles.muiBody1} ${styles.StatLabel}`}>Universities</p>
@@ -75,7 +75,14 @@ const Numbers = () => {
         </div>
       </div>
       {/* ///////////////////////////////// */}
-      <img src="/image/png/EgySkyl.png" alt="Skyline" className={styles.skyline} />
+      <Image
+        src="/image/png/EgySkyl.png"
+        alt="Skyline"
+        width={2880}
+        height={532}
+        sizes="100vw"
+        className={styles.skyline}
+      />
     </div>
   )
 }

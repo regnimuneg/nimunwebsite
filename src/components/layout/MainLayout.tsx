@@ -1,17 +1,9 @@
 import Footer from '@/components/layout/Footer'
 import Header from '@/components/layout/Header'
 import CustomHead from '@/components/utils/CustomHead'
-import useWindowSize from '@/lib/useWindowSize'
-import { useGSAP } from '@gsap/react'
-import gsap from 'gsap'
-import { ScrollTrigger } from 'gsap/dist/ScrollTrigger'
 import { useRouter } from 'next/router'
 import { useRef, useEffect } from 'react'
 import { useLenis } from '@/lib/lenis'
-
-if (typeof window !== 'undefined') {
-  gsap.registerPlugin(ScrollTrigger, useGSAP)
-}
 
 interface Props {
   children: React.ReactNode
@@ -19,7 +11,6 @@ interface Props {
 
 export default function MainLayout({ children }: Props) {
   const main = useRef<HTMLDivElement>(null)
-  const isMobile = useWindowSize()
   const router = useRouter()
   const isIC26Page = router.pathname === '/IC26'
   const isIC27Page = router.pathname === '/IC27'
@@ -116,71 +107,6 @@ export default function MainLayout({ children }: Props) {
       }
     }
   }, [router, lenis])
-
-  useGSAP(
-    () => {
-      // Type assertion to ensure each element is an HTMLElement
-      const titles = gsap.utils.toArray('.animated-title') as HTMLElement[]
-      const boxes = gsap.utils.toArray('.animated-container') as HTMLElement[]
-      const reverseboxes = gsap.utils.toArray('.animated-container-reverse') as HTMLElement[]
-
-      titles.forEach((box) => {
-        gsap.set(box, { x: -100, opacity: 0 })
-
-        gsap.to(box, {
-          x: 0,
-          opacity: 1,
-          scrollTrigger: {
-            trigger: box,
-            start: isMobile ? '300px bottom' : '100px bottom',
-            end: isMobile ? '650px bottom' : '450px bottom',
-            scrub: true,
-          },
-        })
-      })
-
-      boxes.forEach((box, index: number) => {
-        gsap.set(box, { x: -100, opacity: 0 })
-
-        gsap.to(box, {
-          x: 0,
-          opacity: 1,
-          scrollTrigger: {
-            trigger: box,
-            start: isMobile ? '350px bottom' : '150px bottom',
-            end:
-              boxes.length - 1 === index
-                ? 'bottom bottom'
-                : isMobile
-                  ? '700px bottom'
-                  : '500px bottom',
-            scrub: true,
-          },
-        })
-      })
-
-      reverseboxes.forEach((box, index: number) => {
-        gsap.set(box, { x: 100, opacity: 0 })
-
-        gsap.to(box, {
-          x: 0,
-          opacity: 1,
-          scrollTrigger: {
-            trigger: box,
-            start: isMobile ? '350px bottom' : '150px bottom',
-            end:
-              boxes.length - 1 === index
-                ? 'bottom bottom'
-                : isMobile
-                  ? '700px bottom'
-                  : '500px bottom',
-            scrub: true,
-          },
-        })
-      })
-    },
-    { scope: main }
-  )
 
   return (
     <>

@@ -9,6 +9,7 @@ import { milestones } from '../data/milestones' // Import milestones data
 
 if (typeof window !== 'undefined') {
   gsap.registerPlugin(TextPlugin)
+  gsap.ticker.lagSmoothing(0)
 }
 
 const MilestonesSection = () => {

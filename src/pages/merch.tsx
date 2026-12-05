@@ -29,14 +29,6 @@ const PRODUCTS = [
 const PRODUCT_TYPE_MAP: Record<string, string> = PRODUCTS.reduce((acc, p) => ({ ...acc, [p.id]: p.type }), {})
 
 // Bundles with requirements configuration
-// Shown on the closed page so it isn't an empty screen
-const CLOSED_PREVIEW = [
-    { name: 'Thermal Mug', image: "/image/png/merch/JNIMUN'26/Mug.jpeg" },
-    { name: 'Washed Cap', image: "/image/png/merch/JNIMUN'26/Cap.jpeg" },
-    { name: 'Laptop Sleeve', image: "/image/png/merch/JNIMUN'26/Laptop Sleeve.jpeg" },
-    { name: 'Nefertiti Poster', image: "/image/png/merch/JNIMUN'26/Nefertiti Poster.jpeg" },
-]
-
 const BUNDLES = [
     {
         id: 'committee-kit',
@@ -111,20 +103,6 @@ export default function Merch() {
                                 <a href="/IC27" className={styles.closedPrimary}>EXPLORE IC&apos;27</a>
                                 <a href="/apply" className={styles.closedSecondary}>APPLY NOW</a>
                             </div>
-                        </section>
-
-                        <section className={styles.closedVisual} aria-label="Pieces from past merch drops">
-                            <img src="/image/png/IC'27/elements/Deep Blue Eight-Point Starburst.png" alt="" aria-hidden="true" className={styles.closedBurst} />
-                            <p className={styles.closedLabel}>FROM PAST DROPS</p>
-                            <div className={styles.closedGrid}>
-                                {CLOSED_PREVIEW.map((item) => (
-                                    <figure key={item.name} className={styles.closedItem}>
-                                        <img src={item.image} alt={item.name} loading="lazy" />
-                                        <figcaption>{item.name}</figcaption>
-                                    </figure>
-                                ))}
-                            </div>
-                            <img src="/image/png/IC'27/elements/blue stamp.png" alt="" aria-hidden="true" className={styles.closedStamp} />
                         </section>
                     </main>
                 </div>

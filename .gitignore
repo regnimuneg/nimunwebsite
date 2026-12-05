@@ -40,3 +40,6 @@ next-env.d.ts
 debug.log
 
 IC'27 Page Artboard.pdf
+
+# Claude Code worktrees
+.claude/worktrees/

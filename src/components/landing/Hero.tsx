@@ -88,7 +88,7 @@ export default function Hero() {
         <h2>Countdown</h2>
       </div>
 
-      <div className={styles.countdownBar} aria-label="Countdown to JNIMUN 2026">
+      <div className={styles.countdownBar} aria-label="Countdown to IC'27">
         <div className={styles.timerIcon} aria-hidden="true">
           <svg
             width="32"

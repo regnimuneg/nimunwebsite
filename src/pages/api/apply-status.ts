@@ -91,7 +91,6 @@ export default async function handler(
       limit: getSeatLimit(),
       totalCount: 0,
       source: 'local-fallback',
-      error: error instanceof Error ? error.message : 'Unknown network error'
     })
   }
 }

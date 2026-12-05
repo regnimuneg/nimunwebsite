@@ -1146,3 +1146,13 @@ $mono: $font-secondary;
     padding: 22px 16px;
   }
 }
+
+// Honeypot for bots: off-screen, not display:none, so simple bots still fill it
+.hpField {
+  position: absolute;
+  left: -10000px;
+  top: auto;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+}

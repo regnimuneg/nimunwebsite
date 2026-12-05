@@ -31,7 +31,7 @@ export default function Apply() {
   const [isSubmitting, setIsSubmitting] = useState(false)
   const [submitted, setSubmitted] = useState(false)
 
-  const [isFormOpen, setIsFormOpen] = useState<boolean | null>(null)
+  const [isFormOpen, setIsFormOpen] = useState<boolean | null>(true)
   const [dynamicAmounts, setDynamicAmounts] = useState<string[]>([String(FIRST_WAVE.deposit), String(FIRST_WAVE.fullPayment)])
   const [dynamicPolicyImage, setDynamicPolicyImage] = useState<string>(FIRST_WAVE.policyImage)
   const [activeWaveName, setActiveWaveName] = useState<string>(FIRST_WAVE.name)
@@ -41,6 +41,13 @@ export default function Apply() {
   const [dragOverKey, setDragOverKey] = useState<string | null>(null)
   // Set before the page reloads itself so the "leave page?" warning stays quiet
   const allowLeaveRef = useRef(false)
+  // Spam checks: a hidden field people never fill, and when the form appeared
+  const [honeypot, setHoneypot] = useState('')
+  const formStartedAtRef = useRef(Date.now())
+
+  useEffect(() => {
+    formStartedAtRef.current = Date.now()
+  }, [])
 
   useEffect(() => {
     async function checkFormStatus() {
@@ -356,29 +363,6 @@ export default function Apply() {
 
     const nextIndex = getNextSectionIndex(currentSectionIndex, answers)
 
-    // Real-time seat check on every step transition
-    setIsSubmitting(true)
-    try {
-      const response = await fetch(`/api/apply-status?t=${Date.now()}`, {
-        headers: {
-          'Cache-Control': 'no-cache',
-          'Pragma': 'no-cache'
-        }
-      })
-      const data = await response.json()
-      if (data && data.isOpen === false) {
-        setClosedModalReason(
-          data.reason || 'We have reached the maximum limit of responses while you were filling out the form. Registration cannot proceed at this time.'
-        )
-        setShowClosedModal(true)
-        return
-      }
-    } catch (error) {
-      console.error('Error verifying seat status:', error)
-    } finally {
-      setIsSubmitting(false)
-    }
-
     if (nextIndex >= SECTIONS.length) {
       await submitApplication()
       return
@@ -432,6 +416,8 @@ export default function Apply() {
       source: 'website',
       answers: flatAnswers,
       sessionWave: activeWaveName,
+      hp: honeypot,
+      elapsedMs: Date.now() - formStartedAtRef.current,
     }
   }
 
@@ -754,25 +740,6 @@ NIMUN Delegate Package Includes:
 - Giveaways!`
   ) : FORM_DESCRIPTION
 
-  if (isFormOpen === null) {
-    return (
-      <div className={styles.pageShell}>
-        <ApplyFormHeader />
-        <Head>
-          <title>Loading... | NIMUN&apos;27</title>
-        </Head>
-        <div className={`${styles.container} ${styles.successContainer}`}>
-          <div className={styles.card} style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', minHeight: '300px' }}>
-            <div className={styles.spinner} style={{ width: '48px', height: '48px', borderWidth: '4px', marginBottom: '16px' }}></div>
-            <p className={styles.subtitle} style={{ fontWeight: 'bold', letterSpacing: '0.05em' }}>
-              CHECKING SEAT AVAILABILITY...
-            </p>
-          </div>
-        </div>
-      </div>
-    )
-  }
-
   if (!isFormOpen) {
     const isClosed = formCloseReason.toLowerCase().includes('closed')
     return (
@@ -895,6 +862,18 @@ NIMUN Delegate Package Includes:
               goNext()
             }}
           >
+            <div className={styles.hpField} aria-hidden="true">
+              <label htmlFor="company_website">Company website</label>
+              <input
+                id="company_website"
+                type="text"
+                name="company_website"
+                tabIndex={-1}
+                autoComplete="off"
+                value={honeypot}
+                onChange={(event) => setHoneypot(event.target.value)}
+              />
+            </div>
             <section className={styles.section}>
               <h2 className={styles.sectionTitle}>
                 <small>{String(stepNumber).padStart(2, '0')}</small>

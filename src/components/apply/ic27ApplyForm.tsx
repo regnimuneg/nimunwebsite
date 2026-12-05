@@ -296,3 +296,25 @@ export const countRemainingSteps = (startIndex: number, answers: Record<string, 
   }
   return steps
 }
+
+/** Every answer key the form can send (question titles as buildPayload in apply.tsx writes them). */
+export const getApplyAnswerKeys = (): string[] => {
+  const keys = new Set<string>()
+  SECTIONS.forEach((section) => {
+    section.questions.forEach((question) => {
+      if (question.type === 'IMAGE') return
+      if (question.type === 'GRID') {
+        question.rows?.forEach((row) => keys.add(getPlainKey(question.title, row)))
+        return
+      }
+      keys.add(getPlainKey(question.sheetColumn ?? question.title))
+    })
+  })
+  return Array.from(keys)
+}
+
+/** Required answers on the first page, which every applicant sees whatever they pick later. */
+export const getAlwaysRequiredAnswerKeys = (): string[] =>
+  (SECTIONS[0]?.questions ?? [])
+    .filter((question) => question.isRequired && question.type !== 'IMAGE' && question.type !== 'GRID')
+    .map((question) => getPlainKey(question.sheetColumn ?? question.title))
