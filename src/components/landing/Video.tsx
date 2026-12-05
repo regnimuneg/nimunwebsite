@@ -3,20 +3,20 @@ import Link from 'next/link'
 
 export default function JuniorsFeature() {
   return (
-    <section className={styles.featureSection} aria-labelledby="juniors-title">
+    <section className={styles.featureSection} aria-labelledby="conference-title">
       <div className={styles.featureBand}>
         <div className={styles.copy}>
-          <p className={styles.eyebrow}>Juniors Conference</p>
-          <h2 id="juniors-title" className={styles.title}>
-            OUR 4TH JUNIORS&apos; CONFERENCE
+          <p className={styles.eyebrow}>International Conference</p>
+          <h2 id="conference-title" className={styles.title}>
+            OUR 8TH INTERNATIONAL CONFERENCE
           </h2>
           <p className={styles.text}>
-            JNIMUN turns students into future diplomats, where they debate world issues, defend
-            their countries, and create real solutions.
+            IC&apos;27 brings delegates together to set the standard: four councils, from the
+            Security Council to the Press, and days of debate, diplomacy and leadership.
           </p>
         </div>
-        <Link href="/JNIMUN" className={styles.link}>
-          DISCOVER JNIMUN
+        <Link href="/IC27" className={styles.link}>
+          DISCOVER IC&apos;27
         </Link>
       </div>
     </section>

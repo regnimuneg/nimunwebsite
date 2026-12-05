@@ -5,7 +5,7 @@ import { useEffect, useState } from 'react'
 import { FaEnvelope, FaFacebook, FaInstagram, FaLinkedin, FaMapMarkerAlt, FaPhoneAlt } from 'react-icons/fa'
 import CustomHead from '@/components/utils/CustomHead'
 import styles from '@/styles/IC27.module.scss'
-import { TBA, ic27Contact, ic27Councils, ic27Faqs, ic27Packages } from '@/data/ic27'
+import { IC27_INTERNATIONAL_FORM_URL, TBA, ic27Contact, ic27Councils, ic27Faqs, ic27Packages } from '@/data/ic27'
 
 const SITE_URL = 'https://nimuneg.org'
 const PAGE_DESCRIPTION =
@@ -293,25 +293,27 @@ const IC27: NextPage = () => {
                   </span>
                 </div>
 
-                <p className={styles.councilFullName}>{council.fullName}</p>
-
+                {(council.topic !== TBA || council.chairs !== TBA) && (
                 <dl className={styles.councilInfo}>
-                  <div>
-                    <dt>TOPIC</dt>
-                    <dd className={council.topic === TBA ? styles.tba : undefined}>{council.topic}</dd>
-                  </div>
-                  <div>
-                    <dt>CHAIRS</dt>
-                    <dd className={council.chairs === TBA ? styles.tba : undefined}>{council.chairs}</dd>
-                  </div>
+                  {council.topic !== TBA && (
+                    <div>
+                      <dt>TOPIC</dt>
+                      <dd>{council.topic}</dd>
+                    </div>
+                  )}
+                  {council.chairs !== TBA && (
+                    <div>
+                      <dt>CHAIRS</dt>
+                      <dd>{council.chairs}</dd>
+                    </div>
+                  )}
                 </dl>
+                )}
 
-                {council.studyGuideUrl ? (
+                {council.studyGuideUrl && (
                   <a href={council.studyGuideUrl} target="_blank" rel="noopener noreferrer" className={styles.councilGuide}>
                     STUDY GUIDE
                   </a>
-                ) : (
-                  <span className={`${styles.councilGuide} ${styles.councilGuideDisabled}`}>STUDY GUIDE SOON</span>
                 )}
               </article>
             ))}
@@ -413,9 +415,14 @@ const IC27: NextPage = () => {
                       <li key={benefit}>{benefit}</li>
                     ))}
                   </ul>
-                  <Link href="/apply" className={styles.packageApply}>
+                  <a
+                    href={IC27_INTERNATIONAL_FORM_URL}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className={styles.packageApply}
+                  >
                     APPLY
-                  </Link>
+                  </a>
                 </div>
               </article>
             ))}

@@ -1,7 +1,5 @@
 // IC'27 application form content: the questions, branching between sections,
 // and the helpers that walk them. The page UI lives in src/pages/apply.tsx.
-import { IC27_PAYMENT_METHODS, IC27_TERMS_IMAGE, FIRST_WAVE } from '@/lib/ic27Waves'
-
 export type QuestionType =
   | 'TEXT'
   | 'PARAGRAPH_TEXT'
@@ -27,6 +25,10 @@ export type Question = {
   imageAlt?: string
   driveFolderKey?: string
   allowOther?: boolean
+  /** Answer must match this, e.g. 11-digit phone numbers */
+  pattern?: { regex: RegExp; message: string }
+  /** Column name sent to the Google Sheet when it differs from the title */
+  sheetColumn?: string
 }
 
 export type Section = {
@@ -46,22 +48,56 @@ export type FileUploadState = {
 
 export const FORM_TITLE = "IC'27 Delegate Application"
 
-export const FORM_DESCRIPTION = `Hello Everybody!
-IC'27 is almost Here!
+// Copied from the IC'27 Delegate Recruitment Google Form (reg.nimun.eg), with the
+// date, conference number and councils updated to match the IC'27 page.
+export const FORM_DESCRIPTION = `Hello Everyone!
+NIMUN 8th International Conference is right around the corner!
+We're excited to open delegate applications for this year's councils.
+In this form, you'll find all the information you need about each council.
+Please select your 1st and 2nd preferences based on where you believe you'll perform best.
+Our conference will take place in January 2027.
 
-Apply now as a delegate!
-In this form, you'll find all the information needed for the Conference Councils.
-Please select your preferences (1st and 2nd) according to the council you feel will suit you best.
+📰 Press
+The Press Committee serves as the voice and lens of NIMUN. It holds the responsibility of documenting and covering every session, debate, and crisis through timely reporting on social media platforms and creative storytelling. Members of Press act as journalists, covering the conference from multiple perspectives while ensuring accuracy and professionalism through interviews, social media posts and more. Press is the committee that highlights the importance of diplomacy and captures the atmosphere of NIMUN for all delegates.
 
-NIMUN Delegate Package Includes:
-- 4 days of intensive training sessions
-- Opening Ceremony and Performance Day
-- 3 full days of conference sessions
-- Entry to the Closing Ceremony
-- Dinners throughout the event
-- Breakfast provided on all conference days
-- Giveaways!`
+🤝 United Nations High Commissioner for Refugees (UNHCR)
+UNHCR protects and supports people forced to flee conflict, persecution, or disaster. Delegates work on life-saving aid and long-term solutions such as safe return, resettlement, and integration.
 
+📡 International Telecommunication Union (ITU)
+The ITU is the UN agency for information and communication technologies. Delegates debate how the world connects: digital access, cybersecurity, emerging technologies, and the global rules that govern them.
+
+🛡️ United Nations Security Council (SC)
+The Security Council holds primary responsibility for maintaining international peace and security. Delegates respond to conflicts and threats with decisive measures such as sanctions, peacekeeping operations, and binding resolutions.`
+
+export const SUCCESS_MESSAGE = `Thank you for applying to join NIMUN's 8th International Conference!
+We're excited to read your application and truly hope to see you with us this year.
+Please stay tuned, we will contact you soon with the interview details.
+Best of luck, and we can't wait to meet you at the conference! 🌟`
+
+const PHONE_RULE = { regex: /^\d{11}$/, message: 'Enter a valid phone number' }
+const EMAIL_RULE = { regex: /^[^\s@]+@[^\s@]+\.[^\s@]+$/, message: 'Enter a valid email address' }
+
+const COUNCILS = ['PRESS', 'UNHCR', 'ITU', 'SECURITY COUNCIL']
+const SECOND_PREFERENCE_TITLE = 'Please select your 2nd Preference'
+
+const secondPreferenceSection = (firstChoice: string): Section => ({
+  sectionTitle: `${firstChoice} 2nd Preference`,
+  sectionDescription: '',
+  nextAction: 'CONTINUE',
+  branchesTo: 'GO_TO_PAGE: Allergies or Health Problems',
+  questions: [
+    {
+      title: SECOND_PREFERENCE_TITLE,
+      type: 'MULTIPLE_CHOICE',
+      isRequired: true,
+      options: COUNCILS.filter((council) => council !== firstChoice).map((text) => ({ text })),
+    },
+  ],
+})
+
+// Section titles are used for branching and answer keys. Question titles are the
+// column names sent to the Google Sheet, so they match the Google Form exactly
+// (sheetColumn overrides that where the website asks something different).
 export const SECTIONS: Section[] = [
   {
     sectionTitle: 'Start / Section 1',
@@ -70,73 +106,47 @@ export const SECTIONS: Section[] = [
     questions: [
       { title: 'First Name', type: 'TEXT', isRequired: true },
       { title: 'Last Name', type: 'TEXT', isRequired: true },
+      { title: 'Phone Number', type: 'TEXT', isRequired: true, pattern: PHONE_RULE },
       {
         title: 'Gender',
         type: 'MULTIPLE_CHOICE',
         isRequired: true,
-        options: [
-          { text: 'Male', branchesTo: 'Next Section' },
-          { text: 'Female', branchesTo: 'Next Section' },
-        ],
+        options: [{ text: 'Male' }, { text: 'Female' }],
       },
-      { title: 'Date of Birth', type: 'DATE', isRequired: false },
-      { title: 'Phone Number', type: 'TEXT', isRequired: true },
-      { title: 'Email Address', type: 'TEXT', isRequired: true },
+      { title: 'Date of Birth', type: 'DATE', isRequired: true },
+      { title: 'E-mail', type: 'TEXT', isRequired: true, pattern: EMAIL_RULE },
+      { title: 'Emergency Contact Name ', type: 'TEXT', isRequired: true },
+      { title: 'How is the emergency contact related to you?', type: 'TEXT', isRequired: true },
+      { title: 'Emergency Contact Number', type: 'TEXT', isRequired: true, pattern: PHONE_RULE },
       {
-        title: "Please Upload your National ID\n(If you don't have one, please upload your Birth Certificate)",
-        type: 'FILE_UPLOAD',
-        isRequired: true,
-        driveFolderKey: 'delegate_national_id',
-      },
-      { title: 'Guardian personal Name ', type: 'TEXT', isRequired: true },
-      {
-        title: "Guardian's Relation ",
+        title: 'Nile University student?',
         type: 'MULTIPLE_CHOICE',
         isRequired: true,
         options: [
-          { text: 'Mother', branchesTo: 'Next Section' },
-          { text: 'Father', branchesTo: 'Next Section' },
-        ],
-        allowOther: true,
-      },
-      { title: 'Guardian Phone Number', type: 'TEXT', isRequired: true },
-      { title: "Guardian's National ID", type: 'FILE_UPLOAD', isRequired: true, driveFolderKey: 'guardian_national_id' },
-      { title: 'School Name', type: 'TEXT', isRequired: true },
-      {
-        title: 'Education Type',
-        type: 'MULTIPLE_CHOICE',
-        isRequired: true,
-        options: [
-          { text: 'IGCSE', branchesTo: 'Next Section' },
-          { text: 'American', branchesTo: 'Next Section' },
-          { text: 'IB', branchesTo: 'Next Section' },
-          { text: 'National', branchesTo: 'Next Section' },
-        ],
-        allowOther: true,
-      },
-      {
-        title: 'Grade Year',
-        type: 'MULTIPLE_CHOICE',
-        isRequired: true,
-        options: [
-          { text: '8', branchesTo: 'Next Section' },
-          { text: '9', branchesTo: 'Next Section' },
-          { text: '10', branchesTo: 'Next Section' },
-          { text: '11', branchesTo: 'Next Section' },
-          { text: '12', branchesTo: 'Next Section' },
+          { text: 'Yes', branchesTo: 'GO_TO_PAGE: Nile University Students' },
+          { text: 'No', branchesTo: 'GO_TO_PAGE: Non-NU Student' },
         ],
       },
-      {
-        title: 'Your Age',
-        type: 'MULTIPLE_CHOICE',
-        isRequired: true,
-        options: [
-          { text: '13', branchesTo: 'Next Section' },
-          { text: '14', branchesTo: 'Next Section' },
-          { text: '15', branchesTo: 'Next Section' },
-          { text: '+16', branchesTo: 'Next Section' },
-        ],
-      },
+    ],
+  },
+  {
+    sectionTitle: 'Nile University Students',
+    sectionDescription: '',
+    nextAction: 'CONTINUE',
+    branchesTo: 'GO_TO_PAGE: MUN Experience',
+    questions: [
+      { title: 'NU ID', type: 'TEXT', isRequired: true, pattern: { regex: /^\d{9}$/, message: 'Enter a valid ID' } },
+      { title: 'NU E-mail', type: 'TEXT', isRequired: true, pattern: EMAIL_RULE },
+    ],
+  },
+  {
+    sectionTitle: 'Non-NU Student',
+    sectionDescription: '',
+    nextAction: 'CONTINUE',
+    branchesTo: 'GO_TO_PAGE: MUN Experience',
+    questions: [
+      { title: 'What University are you in?', type: 'TEXT', isRequired: true },
+      { title: 'National ID / Passport Number', type: 'TEXT', isRequired: true },
     ],
   },
   {
@@ -145,53 +155,38 @@ export const SECTIONS: Section[] = [
     nextAction: 'CONTINUE',
     questions: [
       {
-        title: 'Do you have past MUN experience?',
+        title: 'Do have any previous experience with MUN',
         type: 'MULTIPLE_CHOICE',
         isRequired: true,
         options: [
-          { text: 'Yes', branchesTo: 'GO_TO_PAGE: Has MUN Experience' },
-          { text: 'No', branchesTo: 'GO_TO_PAGE: Conference Timeline' },
+          { text: 'Yes', branchesTo: 'GO_TO_PAGE: Experience' },
+          { text: 'No', branchesTo: 'GO_TO_PAGE: Councils' },
         ],
       },
     ],
   },
   {
-    sectionTitle: 'Has MUN Experience',
+    sectionTitle: 'Experience',
     sectionDescription: '',
     nextAction: 'CONTINUE',
     questions: [{ title: 'Briefly State your experience', type: 'PARAGRAPH_TEXT', isRequired: true }],
   },
   {
-    sectionTitle: 'Conference Timeline',
+    sectionTitle: 'Councils',
     sectionDescription: '',
     nextAction: 'CONTINUE',
     questions: [
-      { title: '', type: 'IMAGE', isRequired: false, imageSrc: "/image/png/JNIMUN%2726/Form%20Docs/JNIMUN%2726%20Timeline_page-0001.jpg", imageAlt: 'Timeline Page 1' },
-      { title: '', type: 'IMAGE', isRequired: false, imageSrc: "/image/png/JNIMUN%2726/Form%20Docs/JNIMUN%2726%20Timeline_page-0002.jpg", imageAlt: 'Timeline Page 2' },
-      { title: '', type: 'IMAGE', isRequired: false, imageSrc: "/image/png/JNIMUN%2726/Form%20Docs/JNIMUN%2726%20Timeline_page-0003.jpg", imageAlt: 'Timeline Page 3' },
-    ],
-  },
-  {
-    sectionTitle: 'Councils',
-    sectionDescription:
-      'Councils description:\n\nAdvanced:\n\n- United Nations Security Council (UNSC): The UNSC focuses on maintaining international peace and security, addressing urgent global conflicts and threats through decisive measures like economic sanctions and peacekeeping operations.\n\n- Crisis Committee: This specialized, fast-paced committee simulates a rapidly evolving emergency in real time, where delegates must respond to live updates, shifting alliances, and unexpected intelligence by issuing directives that take immediate effect.\n\nIntermediate:\n\n- United Nations Office on Drugs and Crime (UNODC): UNODC tackles global challenges related to illicit drug trafficking, transnational organized crime, corruption, and terrorism through international legal cooperation and policy framework development.\n\n- International Maritime Organization (IMO): The IMO regulates global shipping by establishing international standards for ship safety, security, and environmental protection to prevent marine pollution and ensure sustainable maritime transport.\n\nBeginner:\n\n- United Nations High Commissioner for Refugees (UNHCR): UNHCR focuses on protecting and supporting people forced to flee conflict, persecution, or disaster, working to provide life-saving aid and secure long-term solutions like resettlement and integration.',
-    nextAction: 'CONTINUE',
-    questions: [
       {
-        title: 'Council Preferences',
-        type: 'GRID',
+        title: 'Please select your 1st Preference',
+        type: 'MULTIPLE_CHOICE',
         isRequired: true,
-        rows: ['1st Preference', '2nd Preference'],
-        columns: [
-          'Crisis Committee (Advanced)',
-          'International Maritime Organization (IMO) (Intermediate)',
-          'United Nations High Commissioner for Refugees (UNHCR) (Beginner)',
-        ],
+        options: COUNCILS.map((text) => ({ text, branchesTo: `GO_TO_PAGE: ${text} 2nd Preference` })),
       },
     ],
   },
+  ...COUNCILS.map(secondPreferenceSection),
   {
-    sectionTitle: 'Health conditions or allergies',
+    sectionTitle: 'Allergies or Health Problems',
     sectionDescription: '',
     nextAction: 'CONTINUE',
     questions: [
@@ -200,101 +195,17 @@ export const SECTIONS: Section[] = [
         type: 'MULTIPLE_CHOICE',
         isRequired: true,
         options: [
-          { text: 'Yes', branchesTo: 'GO_TO_PAGE: Health & Allergies' },
-          { text: 'No', branchesTo: 'GO_TO_PAGE: Transportation' },
+          { text: 'Yes', branchesTo: 'GO_TO_PAGE: Has Allergies / health condition' },
+          { text: 'No', branchesTo: 'SUBMIT' },
         ],
       },
     ],
   },
   {
-    sectionTitle: 'Health & Allergies',
+    sectionTitle: 'Has Allergies / health condition',
     sectionDescription: '',
-    nextAction: 'CONTINUE',
-    questions: [{ title: 'Please state them', type: 'TEXT', isRequired: true }],
-  },
-  {
-    sectionTitle: 'Transportation',
-    sectionDescription: '',
-    nextAction: 'CONTINUE',
-    questions: [
-      {
-        title: 'Do you need transportation?',
-        type: 'MULTIPLE_CHOICE',
-        isRequired: true,
-        options: [
-          { text: 'Yes', branchesTo: 'GO_TO_PAGE: Transportation Routes' },
-          { text: 'No', branchesTo: 'GO_TO_PAGE: Fees policy' },
-        ],
-      },
-    ],
-  },
-  {
-    sectionTitle: 'Transportation Routes',
-    sectionDescription: '',
-    nextAction: 'CONTINUE',
-    questions: [
-      {
-        title: "What's your nearest Pickup location?",
-        type: 'MULTIPLE_CHOICE',
-        isRequired: true,
-        options: [
-          { text: '6th of October', branchesTo: 'Next Section' },
-          { text: 'Sheikh Zayed', branchesTo: 'Next Section' },
-          { text: 'Feisal', branchesTo: 'Next Section' },
-          { text: 'Maadi', branchesTo: 'Next Section' },
-          { text: '5th Settlement', branchesTo: 'Next Section' },
-        ],
-      },
-    ],
-  },
-  {
-    sectionTitle: 'Fees policy',
-    sectionDescription: 'Kindly follow our payment policy and choose the payment method that suits you best. ',
-    nextAction: 'CONTINUE',
-    questions: [
-      { title: '', type: 'IMAGE', isRequired: false, imageSrc: FIRST_WAVE.policyImage, imageAlt: 'Fees policy' },
-      { title: 'Terms and Conditions', type: 'IMAGE', isRequired: false, imageSrc: IC27_TERMS_IMAGE, imageAlt: 'Terms and Conditions' },
-      {
-        title: 'Amount Paid',
-        type: 'MULTIPLE_CHOICE',
-        isRequired: true,
-        options: [
-          { text: String(FIRST_WAVE.deposit), branchesTo: 'Next Section' },
-          { text: String(FIRST_WAVE.fullPayment), branchesTo: 'Next Section' },
-        ],
-      },
-      {
-        title: 'Choose your Payment Method',
-        type: 'MULTIPLE_CHOICE',
-        isRequired: true,
-        options: [
-          { text: 'Telda', branchesTo: 'GO_TO_PAGE: Telda' },
-          { text: 'Instapay', branchesTo: 'GO_TO_PAGE: Instapay' },
-        ],
-      },
-    ],
-  },
-  {
-    sectionTitle: 'Telda',
-    sectionDescription: `Please send the payment to the Telda account: ${IC27_PAYMENT_METHODS.telda}`,
     nextAction: 'SUBMIT',
-    questions: [
-      { title: 'Please upload proof of Payment', type: 'FILE_UPLOAD', isRequired: true, driveFolderKey: 'telda_payment_proofs' },
-    ],
-  },
-  {
-    sectionTitle: 'Instapay',
-    sectionDescription: (
-      <>
-        Please send the payment via InstaPay to:
-        <br />
-        <strong>{IC27_PAYMENT_METHODS.instapay}</strong>
-      </>
-    ),
-    nextAction: 'SUBMIT',
-    questions: [
-      { title: 'Please upload proof of Payment ', type: 'FILE_UPLOAD', isRequired: true, driveFolderKey: 'instapay_payment_proofs' },
-    ],
+    questions: [{ title: 'Please state them', type: 'PARAGRAPH_TEXT', isRequired: true }],
   },
 ]
 
@@ -316,17 +227,14 @@ const sectionIndexByTitle = SECTIONS.reduce<Record<string, number>>((acc, sectio
 // they're used for branching and answer keys.
 const STEP_LABELS: Record<string, string> = {
   'Start / Section 1': 'Your details',
+  'Nile University Students': 'Nile University',
+  'Non-NU Student': 'Your university',
   'MUN Experience': 'MUN experience',
-  'Has MUN Experience': 'Your MUN experience',
-  'Conference Timeline': 'Conference timeline',
-  Councils: 'Council preferences',
-  'Health conditions or allergies': 'Health & allergies',
-  'Health & Allergies': 'Health & allergies',
-  Transportation: 'Transportation',
-  'Transportation Routes': 'Pickup location',
-  'Fees policy': 'Fees & payment',
-  Telda: 'Pay with Telda',
-  Instapay: 'Pay with InstaPay',
+  Experience: 'Your MUN experience',
+  Councils: '1st council preference',
+  ...Object.fromEntries(COUNCILS.map((council) => [`${council} 2nd Preference`, '2nd council preference'])),
+  'Allergies or Health Problems': 'Health & allergies',
+  'Has Allergies / health condition': 'Health & allergies',
 }
 
 export const stepLabel = (sectionTitle: string) => STEP_LABELS[sectionTitle] ?? sectionTitle
@@ -365,13 +273,25 @@ export const getNextSectionIndex = (currentIndex: number, answers: Record<string
   return currentIndex + 1
 }
 
+/** True when the applicant's answers on this section end the form (submit instead of continue). */
+export const isSubmitStep = (index: number, answers: Record<string, string | Record<string, string>>) => {
+  const section = SECTIONS[index]
+  if (!section) return false
+  if (section.nextAction === 'SUBMIT') return true
+  return section.questions.some((question) => {
+    if (question.type !== 'MULTIPLE_CHOICE') return false
+    const selected = answers[fieldKey(section.sectionTitle, question.title)]
+    return question.options?.find((option) => option.text === selected)?.branchesTo === 'SUBMIT'
+  })
+}
+
 /** Steps left (including the current one) if the applicant keeps today's answers. */
 export const countRemainingSteps = (startIndex: number, answers: Record<string, string | Record<string, string>>) => {
   let index = startIndex
   let steps = 0
   while (index < SECTIONS.length && steps <= SECTIONS.length) {
     steps += 1
-    if (SECTIONS[index]?.nextAction === 'SUBMIT') break
+    if (isSubmitStep(index, answers)) break
     index = getNextSectionIndex(index, answers)
   }
   return steps

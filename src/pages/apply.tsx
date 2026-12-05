@@ -6,12 +6,14 @@ import {
   FORM_DESCRIPTION,
   FORM_TITLE,
   SECTIONS,
+  SUCCESS_MESSAGE,
   allImagesToPreload,
   countRemainingSteps,
   fieldKey,
   getNextSectionIndex,
   getPlainKey,
   isShortField,
+  isSubmitStep,
   stepLabel,
   type FileUploadState,
   type Question,
@@ -145,34 +147,6 @@ export default function Apply() {
         }
       }
     }
-    if (activeWaveName === 'Waitlist' && section.sectionTitle === 'Councils') {
-      return {
-        ...section,
-        sectionDescription: (
-          <>
-            <div className={styles.councilNote}>
-              <strong>Note:</strong> Since you are registering for the Waitlist, you may be assigned to another council based on council seat limits.
-            </div>
-            {section.sectionDescription}
-          </>
-        ),
-        questions: section.questions.map(q => {
-          if (q.type === 'GRID' && q.title === 'Council Preferences') {
-            return {
-              ...q,
-              columns: [
-                'United Nations Security Council (UNSC) (Advanced)',
-                'Crisis Committee (Advanced)',
-                'United Nations Office on Drugs and Crime (UNODC) (Intermediate)',
-                'International Maritime Organization (IMO) (Intermediate)',
-                'United Nations High Commissioner for Refugees (UNHCR) (Beginner)'
-              ]
-            }
-          }
-          return q
-        })
-      }
-    }
     return section
   }, [currentSectionIndex, activeWaveName])
   const stepNumber = sectionHistory.length + 1
@@ -219,6 +193,8 @@ export default function Apply() {
 
       if (!String(answers[key] || '').trim()) {
         nextErrors[key] = 'This field is required'
+      } else if (question.pattern && !question.pattern.regex.test(String(answers[key]).trim())) {
+        nextErrors[key] = question.pattern.message
       }
 
       if (question.allowOther && answers[key] === 'Other') {
@@ -228,14 +204,6 @@ export default function Apply() {
         }
       }
     })
-
-    const emailKey = fieldKey('Start / Section 1', 'Email Address')
-    if (currentSection.sectionTitle === 'Start / Section 1') {
-      const email = String(answers[emailKey] || '')
-      if (email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
-        nextErrors[emailKey] = 'Please enter a valid email address'
-      }
-    }
 
     setErrors(nextErrors)
 
@@ -381,7 +349,7 @@ export default function Apply() {
   const goNext = async () => {
     if (!validateSection()) return
 
-    if (currentSection.nextAction === 'SUBMIT') {
+    if (isSubmitStep(currentSectionIndex, answers)) {
       await submitApplication()
       return
     }
@@ -453,7 +421,7 @@ export default function Apply() {
         const otherValue = String(answers[otherKey] || '').trim()
         const finalValue = value === 'Other' && otherValue ? otherValue : value
 
-        const plainKey = getPlainKey(question.title)
+        const plainKey = getPlainKey(question.sheetColumn ?? question.title)
         if (finalValue !== '' || !flatAnswers[plainKey]) {
           flatAnswers[plainKey] = finalValue
         }
@@ -713,7 +681,7 @@ export default function Apply() {
     }
 
     const lowerTitle = question.title.toLowerCase()
-    const isEmail = lowerTitle.includes('email')
+    const isEmail = lowerTitle.includes('email') || lowerTitle.includes('e-mail')
     const isPhone = lowerTitle.includes('phone')
     const inputType = question.type === 'DATE' ? 'date' : isEmail ? 'email' : isPhone ? 'tel' : 'text'
     const autoComplete =
@@ -853,10 +821,10 @@ NIMUN Delegate Package Includes:
                 </>
               )}
             </h1>
-            <p className={styles.subtitle}>
+            <p className={styles.subtitle} style={{ whiteSpace: 'pre-line' }}>
               {isWaitlist
                 ? "Thank you for joining the IC'27 Waitlist. We've received your request and will notify you if a spot becomes available."
-                : "Thank you for applying to IC'27. We've received your application and will review it soon."
+                : SUCCESS_MESSAGE
               }
             </p>
           </div>
@@ -886,7 +854,7 @@ NIMUN Delegate Package Includes:
               <span className={styles.kickerStar} aria-hidden="true" />
             </p>
             <h1 className={styles.title}>{pageTitle}</h1>
-            {currentSectionIndex === 0 && <p className={styles.description}>{formDescription}</p>}
+            {currentSectionIndex === 0 && <p className={styles.description} style={{ fontWeight: 700 }}>{formDescription}</p>}
           </div>
 
           {isWaitlist && (
@@ -974,8 +942,8 @@ NIMUN Delegate Package Includes:
               )}
               <button type="submit" className={styles.submitBtn} disabled={isSubmitting}>
                 {isSubmitting
-                  ? (currentSection.nextAction === 'SUBMIT' ? 'Submitting...' : 'Continuing...')
-                  : currentSection.nextAction === 'SUBMIT'
+                  ? (isSubmitStep(currentSectionIndex, answers) ? 'Submitting...' : 'Continuing...')
+                  : isSubmitStep(currentSectionIndex, answers)
                     ? (isWaitlist ? 'Join Waitlist' : 'Submit Application')
                     : 'Continue'}
               </button>

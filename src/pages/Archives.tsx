@@ -23,7 +23,7 @@ const conferences: Conference[] = [
       {
         name: 'ICJ',
         fullName: 'International Court of Justice',
-        image: '/image/png/photo1.jpg',
+        image: '/image/png/archives/archive-01.jpg',
         topics: [
           'Application of the International Convention on the Elimination of All Forms of Racial Discrimination (Armenia v. Azerbaijan)',
         ],
@@ -31,7 +31,7 @@ const conferences: Conference[] = [
       {
         name: 'UNSC',
         fullName: 'United Nations Security Council',
-        image: '/image/png/Photo2.png',
+        image: '/image/png/archives/archive-03.jpg',
         topics: [
           'The Russian Threats to the Administrative-Territorial Units of the Left Bank of the Dniester',
           'Advancing Towards Complete Nuclear Disarmament',
@@ -40,7 +40,7 @@ const conferences: Conference[] = [
       {
         name: 'CCPCJ',
         fullName: 'Commission on Crime Prevention and Criminal Justice',
-        image: '/image/png/photo3.jpg',
+        image: '/image/png/archives/archive-05.jpg',
         topics: [
           'Prevention of Cybercrimes and Illicit Uses of the Internet',
           'Criminal Justice System Reform',
@@ -49,7 +49,7 @@ const conferences: Conference[] = [
       {
         name: 'SOCHUM',
         fullName: 'Social, Humanitarian and Cultural Committee',
-        image: '/image/png/photo4.png',
+        image: '/image/png/archives/archive-06.jpg',
         topics: [
           'State Repression and Political Order',
           'The Departure of Human Capital from Developing Countries',
@@ -58,7 +58,7 @@ const conferences: Conference[] = [
       {
         name: 'WHO',
         fullName: 'World Health Organization',
-        image: '/image/png/photo5.jpg',
+        image: '/image/png/archives/archive-07.jpg',
         topics: ['Bettering Medical Services in Combat Areas', 'Boosting Global Mental Health Care'],
       },
     ],
@@ -69,7 +69,7 @@ const conferences: Conference[] = [
       {
         name: 'UNSC',
         fullName: 'United Nations Security Council',
-        image: '/image/png/photo6.jpg',
+        image: '/image/png/archives/archive-09.jpg',
         topics: [
           'Preventing Further Atrocities through International Intervention in the Congolese Genocide',
           'Addressing Israeli Operations in the Occupied Palestinian Territories Amidst Escalating Tensions in the Gaza Strip and the West Bank',
@@ -79,7 +79,7 @@ const conferences: Conference[] = [
       {
         name: 'UNPFII',
         fullName: 'United Nations Permanent Forum on Indigenous Issues',
-        image: '/image/png/photo7.jpg',
+        image: '/image/png/archives/archive-10.jpg',
         topics: [
           'The Role of States in the Enrichment, Preservation, and Social Inclusivity of Indigenous People and Their Culture',
           "Examining the Effects of State Policies on Indigenous People's Rights to Self-Determination in Cameroon",
@@ -89,7 +89,7 @@ const conferences: Conference[] = [
       {
         name: 'UNHCR',
         fullName: 'United Nations High Commissioner for Refugees',
-        image: '/image/png/photo8.png',
+        image: '/image/png/archives/archive-11.jpg',
         topics: [
           'Addressing the Multifaceted Challenges of the Global Refugee Crisis and Safeguarding Refugee Rights',
           'Protection of Internally Displaced Persons Within the African Region',
@@ -104,7 +104,7 @@ const conferences: Conference[] = [
       {
         name: 'UNSC',
         fullName: 'United Nations Security Council',
-        image: '/image/png/photo9.jpg',
+        image: '/image/png/archives/archive-04.jpg',
         topics: [
           "The Threat of Terrorism and Secessionism to Somalia's Sovereignty and Stability",
           'Reviewing the Role of UN Peacekeeping Operations (PKOs)',
@@ -114,7 +114,7 @@ const conferences: Conference[] = [
       {
         name: 'ITU',
         fullName: 'International Telecommunication Union',
-        image: '/image/png/photo10.jpg',
+        image: '/image/png/archives/archive-12.jpg',
         topics: [
           'Addressing the Rising Threats of the Cyber Arms Industry',
           'Advancing Global Internet Neutrality During Times of Political Turmoil',
@@ -124,7 +124,7 @@ const conferences: Conference[] = [
       {
         name: 'OHCHR',
         fullName: 'Office of the High Commissioner for Human Rights',
-        image: '/image/png/photo11.jpg',
+        image: '/image/png/archives/archive-13.jpg',
         topics: [
           'Addressing Humanitarian Emergencies in Times of Conflict and the Well-Being of Affected Populations',
           'The Evolving Landscape of State Surveillance and Privacy Rights',
@@ -139,7 +139,7 @@ const conferences: Conference[] = [
       {
         name: 'ICJ',
         fullName: 'International Court of Justice',
-        image: "/image/png/IC'27/images/IMG_5145.JPG",
+        image: '/image/png/archives/archive-08.jpg',
         topics: [
           'Sudan v. UAE: Application of the Convention on the Prevention and Punishment of the Crime of Genocide in Sudan',
         ],
@@ -148,7 +148,7 @@ const conferences: Conference[] = [
       {
         name: 'HRC',
         fullName: 'United Nations Human Rights Council',
-        image: "/image/png/IC'27/images/IMG_5366.JPG",
+        image: '/image/png/archives/archive-05.jpg',
         topics: [
           'Addressing the Surge in Humanitarian Crises Caused by Migrants',
           'Exploring the Humanitarian Implications Caused by Militias',
@@ -158,7 +158,7 @@ const conferences: Conference[] = [
       {
         name: 'DISEC',
         fullName: 'Disarmament and International Security Committee',
-        image: "/image/png/IC'27/images/IMG_5374.JPG",
+        image: '/image/png/archives/archive-13.jpg',
         topics: ['Unconventional Warfare', 'The Demilitarization of the Arctic'],
         guide: '/docs/IC7_DISEC_BGP.pdf',
       },
@@ -229,7 +229,7 @@ const ConferenceArchives = () => {
         <h1 className={styles.title}>Conference Archives</h1>
         <div className={styles.mainPicContainer}>
           <Image
-            src="/image/png/mainPic.png"
+            src="/image/png/archives/archive-02.jpg"
             alt="Delegates in session at a NIMUN conference"
             fill
             priority

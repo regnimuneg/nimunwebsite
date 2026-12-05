@@ -82,6 +82,10 @@ export const ic27Councils: IC27Council[] = [
   },
 ]
 
+// International delegates apply through this Google Form ("IC8 International Delegates", reg.nimun.eg)
+export const IC27_INTERNATIONAL_FORM_URL =
+  'https://docs.google.com/forms/d/e/1FAIpQLSeLLLEC_GZcV7e_N2BbJDcDvSSy_cQ3PcM-aoIOpUEi-cRlCg/viewform'
+
 // International delegate packages (prices in USD)
 export interface IC27PackageCard {
   room: string
@@ -127,25 +131,35 @@ export const ic27Packages: { tab: string; cards: IC27PackageCard[] }[] = [
   },
 ]
 
-const FAQ_PENDING =
-  'Details coming soon. In the meantime, email nimun.nu@gmail.com and our team will help.'
-
 export interface IC27Faq {
   question: string
   answer: string
 }
 
 export const ic27Faqs: IC27Faq[] = [
-  { question: 'Who can apply?', answer: FAQ_PENDING }, // PLACEHOLDER
-  { question: 'Do you provide visa invitation letters?', answer: FAQ_PENDING }, // PLACEHOLDER
-  { question: 'Is airport pickup included?', answer: FAQ_PENDING }, // PLACEHOLDER
-  { question: 'What do the "Outings" in the Gold and group packages include?', answer: FAQ_PENDING }, // PLACEHOLDER
   {
-    question: 'How do I pay, and what is the refund policy?',
+    question: 'Who can apply?',
     answer:
-      'Local delegates pay by Instapay or Telda in one of four waves. Each wave has its own price, deposit and refund schedule, and the application form shows the one that is open. Payment details for international delegates are coming soon.',
-  }, // PLACEHOLDER: add international payment details
-  { question: 'How are council and country assignments made?', answer: FAQ_PENDING }, // PLACEHOLDER
+      "IC'27 is open to university students, from Egypt and abroad. No previous MUN experience is needed. Apply through the form on our Apply page, then you'll be invited to a short interview.",
+  },
+  {
+    question: 'Do you provide visa invitation letters?',
+    answer:
+      'Yes. Once your package is confirmed, we send an official invitation letter to support your visa application.',
+  },
+  {
+    question: 'Is airport pickup included?',
+    answer:
+      'Yes. All international packages include transportation, including pickup from and drop off at Cairo International Airport.',
+  },
+  {
+    question: 'Do I need MUN experience?',
+    answer: 'No, first-timers are welcome, and we run 3 training sessions before the conference.',
+  },
+  {
+    question: 'Do I get a certificate?',
+    answer: 'Yes, every delegate receives a participation certificate, and awards are given in each council.',
+  },
 ]
 
 export const ic27Contact = {
