@@ -24,6 +24,7 @@ const navLinks = [
   { href: '#packages', label: 'PACKAGES' },
   { href: '#faq', label: 'FAQ' },
   { href: '#contact', label: 'CONTACT' },
+  { href: '/merch', label: 'MERCH' },
   { href: 'https://portal.nimuneg.org', label: 'PORTAL', external: true },
 ]
 
@@ -388,6 +389,7 @@ const IC27: NextPage = () => {
                 aria-selected={selectedPackage === tab}
                 aria-controls="ic27-package-panel"
                 className={selectedPackage === tab ? `${styles.packageTab} ${styles.packageTabActive}` : styles.packageTab}
+                data-tier={tab === 'SILVER' ? 'silver' : tab === 'GOLD' ? 'gold' : tab.includes('SUPERVISOR') ? 'supervisor' : 'group'}
                 key={tab}
                 onClick={() => setSelectedPackage(tab)}
               >
@@ -474,7 +476,7 @@ const IC27: NextPage = () => {
         <footer id="contact" className={styles.footer}>
           <div className={styles.footerCta}>
             <h2>
-              SEE YOU AT <b>NIMUN&apos;27</b>
+              READY TO MAKE <b>AN IMPACT?</b>
             </h2>
             <Link href="/apply" className={styles.footerApply}>
               APPLY NOW
