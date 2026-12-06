@@ -1019,9 +1019,17 @@ $page-top-offset: 96px;
     }
 }
 
+.closedCopy {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+}
+
 .closedEyebrow {
     display: flex;
     align-items: center;
+    justify-content: center;
     gap: 14px;
     margin: 0 0 18px;
     font-size: 12px;
@@ -1029,9 +1037,11 @@ $page-top-offset: 96px;
     letter-spacing: 0.16em;
     color: $blue;
 
+    &::before,
     &::after {
         content: '';
         flex: 0 1 140px;
+        width: 140px;
         height: 1.5px;
         background: $ink;
     }
@@ -1055,7 +1065,7 @@ $page-top-offset: 96px;
 
 .closedText {
     max-width: 30em;
-    margin: 0 0 32px;
+    margin: 0 auto 32px;
     padding-bottom: 28px;
     border-bottom: 1.5px solid $ink;
     font-size: clamp(0.95rem, 1.2vw, 1.1rem);
@@ -1067,6 +1077,7 @@ $page-top-offset: 96px;
 .closedActions {
     display: flex;
     flex-wrap: wrap;
+    justify-content: center;
     gap: 14px;
 
     a {
