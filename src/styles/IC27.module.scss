@@ -1228,16 +1228,32 @@ $gold-ink: #4a3300;
     color: $blue;
   }
 
+  // Plus/minus drawn with two bars: the vertical one rotates flat to make the minus
   button b {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
+    position: relative;
+    display: inline-block;
     width: 30px;
     height: 30px;
     border: $line;
-    font-family: $mono;
-    font-size: 18px;
-    transition: background-color 0.2s ease, color 0.2s ease;
+    color: $blue;
+    transition: background-color 0.3s ease, border-color 0.3s ease, color 0.3s ease;
+
+    &::before,
+    &::after {
+      content: '';
+      position: absolute;
+      left: 50%;
+      top: 50%;
+      width: 12px;
+      height: 2px;
+      margin: -1px 0 0 -6px;
+      background: currentColor;
+      transition: transform 0.35s cubic-bezier(0.65, 0, 0.35, 1);
+    }
+
+    &::after {
+      transform: rotate(90deg);
+    }
   }
 
   p {
@@ -1245,13 +1261,44 @@ $gold-ink: #4a3300;
     padding: 0 48px 20px 40px;
     font-size: 14px;
     line-height: 1.6;
+    opacity: 0;
+    transform: translateY(-8px);
+    transition: opacity 0.25s ease, transform 0.35s ease;
   }
 }
 
-.faqItemOpen button b {
-  background: $blue;
-  border-color: $blue;
-  color: $cream;
+// Height animates from 0 to the answer's natural height (grid 0fr -> 1fr)
+.faqAnswer {
+  display: grid;
+  grid-template-rows: 0fr;
+  transition: grid-template-rows 0.4s cubic-bezier(0.65, 0, 0.35, 1);
+}
+
+.faqAnswerInner {
+  min-height: 0;
+  overflow: hidden;
+}
+
+.faqItemOpen {
+  button b {
+    background: $blue;
+    border-color: $blue;
+    color: $cream;
+
+    &::after {
+      transform: rotate(0deg);
+    }
+  }
+
+  .faqAnswer {
+    grid-template-rows: 1fr;
+  }
+
+  p {
+    opacity: 1;
+    transform: none;
+    transition: opacity 0.35s ease 0.12s, transform 0.4s ease 0.08s;
+  }
 }
 
 // FOOTER

@@ -413,12 +413,15 @@ const IC27: NextPage = () => {
                     >
                       <small>{String(index + 1).padStart(2, '0')}</small>
                       <span>{faq.question}</span>
-                      <b aria-hidden="true">{isOpen ? '−' : '+'}</b>
+                      <b aria-hidden="true" />
                     </button>
                   </h3>
-                  <p id={`ic27-faq-${index}`} hidden={!isOpen}>
-                    {faq.answer}
-                  </p>
+                  {/* Always rendered so the height can animate; hidden from screen readers while closed */}
+                  <div id={`ic27-faq-${index}`} className={styles.faqAnswer} aria-hidden={!isOpen}>
+                    <div className={styles.faqAnswerInner}>
+                      <p>{faq.answer}</p>
+                    </div>
+                  </div>
                 </div>
               )
             })}
