@@ -668,7 +668,7 @@ export default function Apply() {
 
     const lowerTitle = question.title.toLowerCase()
     const isEmail = lowerTitle.includes('email') || lowerTitle.includes('e-mail')
-    const isPhone = lowerTitle.includes('phone')
+    const isPhone = lowerTitle.includes('phone') || lowerTitle.includes('contact number')
     const inputType = question.type === 'DATE' ? 'date' : isEmail ? 'email' : isPhone ? 'tel' : 'text'
     const autoComplete =
       question.title === 'First Name' ? 'given-name'
@@ -821,6 +821,11 @@ NIMUN Delegate Package Includes:
               <span className={styles.kickerStar} aria-hidden="true" />
             </p>
             <h1 className={styles.title}>{pageTitle}</h1>
+            {currentSectionIndex === 0 && (
+              <a href="#apply-form" className={styles.jumpToForm}>
+                Skip to the form
+              </a>
+            )}
             {currentSectionIndex === 0 && <p className={styles.description} style={{ fontWeight: 700 }}>{formDescription}</p>}
           </div>
 
@@ -836,6 +841,7 @@ NIMUN Delegate Package Includes:
           )}
 
           <div
+            id="apply-form"
             className={styles.progressWrap}
             role="progressbar"
             aria-valuemin={0}

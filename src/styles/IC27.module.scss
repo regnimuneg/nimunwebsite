@@ -1776,7 +1776,7 @@ $gold-ink: #4a3300;
   }
 
   .heroEyebrow {
-    font-size: 10px;
+    font-size: clamp(10px, 3.05vw, 13px);
     letter-spacing: 0.1em;
   }
 
@@ -1820,7 +1820,7 @@ $gold-ink: #4a3300;
     padding-left: 14px;
 
     h2 {
-      font-size: 10.5vw;
+      font-size: 9.2vw;
     }
   }
 
@@ -1832,7 +1832,7 @@ $gold-ink: #4a3300;
   }
 
   .aboutTitle {
-    font-size: 10vw;
+    font-size: 8.5vw;
   }
 
   .councilGrid {
@@ -1841,13 +1841,13 @@ $gold-ink: #4a3300;
 
   .councilCard {
     display: grid;
-    grid-template-columns: 38% 1fr;
+    grid-template-columns: 96px minmax(0, 1fr);
     grid-template-areas:
-      'title title'
-      'mark name'
-      'mark info'
+      'mark title'
+      'info info'
       'guide guide';
-    column-gap: 14px;
+    align-items: center;
+    column-gap: 16px;
     padding: 12px;
 
     &:hover {
@@ -1862,25 +1862,35 @@ $gold-ink: #4a3300;
 
   .councilMark {
     grid-area: mark;
-    aspect-ratio: auto;
-    min-height: 120px;
-    margin: 12px 0;
+    aspect-ratio: 1;
+    margin: 0;
   }
 
-
-  .councilFullName {
-    grid-area: name;
-    min-height: 0;
-    margin: 12px 0 8px;
+  .councilMarkStar {
+    right: 5px;
+    top: 5px;
+    width: 16px;
+    height: 16px;
   }
 
   .councilInfo {
     grid-area: info;
-    margin-bottom: 12px;
+    margin: 12px 0 0;
+
+    dt {
+      font-size: 12px;
+    }
+
+    dd {
+      font-size: 14px;
+    }
   }
 
   .councilGuide {
     grid-area: guide;
+    min-height: 44px;
+    margin-top: 12px;
+    font-size: 12px;
   }
 
   .faqIntro h2 {
@@ -1911,7 +1921,7 @@ $gold-ink: #4a3300;
 
   .packageTab {
     flex: 1 1 50%;
-    font-size: 11px;
+    font-size: 12px;
 
     &:last-child {
       flex-basis: 100%;
@@ -1966,6 +1976,27 @@ $gold-ink: #4a3300;
     grid-template-columns: 1fr;
     gap: 32px;
     padding: 36px $gutter-sm 28px;
+  }
+
+  .footerSocials a {
+    width: 46px;
+    height: 46px;
+  }
+
+  // Taller rows so each link is easy to tap
+  .footerLinks,
+  .footerContact {
+    gap: 0;
+    font-size: 14px;
+
+    a {
+      align-items: center;
+      min-height: 44px;
+    }
+
+    p {
+      padding: 10px 0;
+    }
   }
 
   .footerCopy {

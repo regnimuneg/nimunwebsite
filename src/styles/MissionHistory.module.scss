@@ -533,3 +533,83 @@
   }
 } 
 
+// Phones: keep the 3D shapes off the text and give the timeline the full width
+@media screen and (max-width: 600px) {
+  .container {
+    padding-bottom: 1rem;
+
+    h1 {
+      padding: 1.5rem 3.5rem;
+      font-size: clamp(1.5rem, 8.4vw, 2rem);
+    }
+
+    .floatingShape {
+      top: 92px;
+      left: -23vw;
+      width: 150px;
+    }
+
+    .floatingShapeRight {
+      top: 104px;
+      right: -23vw;
+      width: 150px;
+    }
+
+    .floatingShapeRightM {
+      top: -28px;
+      right: -44px;
+      width: 150px;
+    }
+
+    .imageContainer {
+      min-height: 250px;
+    }
+
+    .MissionHead,
+    .VisionHead {
+      margin-bottom: 0.75rem;
+      font-size: 1.6rem;
+      text-align: left;
+    }
+
+    .MissionTxt,
+    .VisionTxt {
+      font-size: 1rem;
+      line-height: 1.6;
+      text-align: left;
+      hyphens: manual;
+    }
+  }
+
+  .milestonesContainer {
+    position: relative;
+    padding: 2.75rem 1rem 2rem;
+  }
+
+  .milestonesHeading {
+    margin-bottom: 1rem;
+  }
+
+  .decorativeLine {
+    width: 55%;
+    margin: 0 0 24px;
+  }
+
+  .timeline {
+    gap: 2rem;
+    border-width: 24px 8px 8px;
+    padding: 1.75rem 1rem;
+  }
+
+  .verticalLine {
+    width: 56px;
+    height: 5px;
+    margin: 0 0 4px;
+  }
+
+  .milestoneText {
+    max-width: 100%;
+    font-size: 1rem;
+    line-height: 1.6;
+  }
+}

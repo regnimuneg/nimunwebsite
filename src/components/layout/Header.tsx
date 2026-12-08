@@ -106,7 +106,7 @@ export default function Header(): JSX.Element {
                 aria-label="Open menu"
                 aria-expanded={drawerOpen}
               >
-                <MdMenu size={24} aria-hidden />
+                <MdMenu size={28} aria-hidden />
               </button>
               {portalReady &&
                 createPortal(

@@ -383,7 +383,7 @@ $navy-shadow: rgba(0, 20, 78, 0.22);
 
 @media (max-width: 700px) {
   .hero {
-    padding: 94px 16px 28px;
+    padding: 108px 16px 36px;
     background-position: 40% center;
   }
 
@@ -406,17 +406,18 @@ $navy-shadow: rgba(0, 20, 78, 0.22);
 
   .subtitle {
     font-size: clamp(0.96rem, 4.8vw, 1.16rem);
+    text-wrap: balance;
   }
 
   .intro {
-    font-size: clamp(0.8rem, 3.6vw, 0.9rem);
-    line-height: 1.5;
+    font-size: clamp(0.88rem, 3.9vw, 0.98rem);
+    line-height: 1.55;
   }
 
   .actions {
     width: 100%;
-    gap: 10px;
-    margin-top: 20px;
+    gap: 16px;
+    margin-top: 24px;
   }
 
   .primaryButton,
@@ -441,7 +442,7 @@ $navy-shadow: rgba(0, 20, 78, 0.22);
   .countdownHeading {
     order: 1;
     width: 100%;
-    margin: 20px auto 8px;
+    margin: 30px auto 10px;
 
     span {
       gap: 8px;
@@ -455,7 +456,7 @@ $navy-shadow: rgba(0, 20, 78, 0.22);
 
     h2 {
       margin-top: 4px;
-      font-size: clamp(0.66rem, 2.7vw, 0.82rem);
+      font-size: clamp(0.75rem, 3.2vw, 0.86rem);
     }
   }
 
@@ -484,8 +485,8 @@ $navy-shadow: rgba(0, 20, 78, 0.22);
 
     .countdownLabel {
       margin-top: 4px;
-      font-size: clamp(0.42rem, 2.2vw, 0.56rem);
-      letter-spacing: 0.8px;
+      font-size: clamp(0.56rem, 2.75vw, 0.72rem);
+      letter-spacing: 0.4px;
     }
 
     .divider {

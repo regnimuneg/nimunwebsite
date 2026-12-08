@@ -261,7 +261,34 @@
   .imageCard {
     flex-basis: 100%;
   }
+  .header .title {
+    margin: 1.25rem 0 1rem;
+  }
   .tabsContainer {
-    margin-top: 1.25rem;
+    margin-top: 1rem;
+  }
+  .conferenceContent {
+    padding: 1.5rem 0;
+  }
+  .imageCard .cardContent {
+    padding: 1.25rem 1.25rem 0.75rem;
+
+    ol,
+    .description {
+      margin-bottom: 0.5rem;
+      font-size: 0.92rem;
+    }
+
+    .links {
+      padding-top: 0;
+
+      a {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.35em;
+        min-height: 44px;
+        font-size: 0.92rem;
+      }
+    }
   }
 }

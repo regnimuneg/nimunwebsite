@@ -91,7 +91,7 @@ const MissionHistory = () => {
       />
       <img
         ref={rightShapeRef}
-        src="/image/png/3dshape3.avif"
+        src="/image/png/35.png"
         alt="Floating 3D Shape Right"
         className={styles.floatingShapeRight}
       />

@@ -442,3 +442,76 @@
     }
   }
 }
+
+// Phones: clear the fixed header and tighten the large desktop gaps
+@media (max-width: 600px) {
+  .container {
+    padding-top: 76px;
+  }
+
+  .heroImageContainer {
+    height: 210px;
+  }
+
+  .descriptionContainer {
+    padding: 1.25rem 1rem 0;
+
+    img {
+      width: 170px;
+      height: auto;
+    }
+
+    .divider {
+      height: 5px;
+      margin: 0.75rem auto;
+    }
+
+    p {
+      line-height: 1.65;
+    }
+  }
+
+  .annualConferencesContainer {
+    padding: 2rem 1rem 1.5rem;
+  }
+
+  .boxesContainer {
+    gap: 0.75rem;
+    padding: 0 1rem 2.25rem;
+
+    .box {
+      width: 100%;
+      min-height: 64px;
+      border-width: 4px;
+      font-size: 16px;
+    }
+  }
+
+  .detailsContainer {
+    h3 {
+      padding: 12px 0;
+      font-size: 22px;
+    }
+
+    .Statistics {
+      padding: 0.5rem 0;
+
+      img {
+        width: 84px;
+      }
+    }
+
+    .StatItem {
+      padding: 0.5rem 1rem 0.75rem;
+
+      .StatLabel {
+        font-size: 1.3rem;
+      }
+    }
+
+    .StatText {
+      padding: 1rem 0 1.5rem;
+      line-height: 1.6;
+    }
+  }
+}

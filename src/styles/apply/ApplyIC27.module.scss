@@ -288,6 +288,11 @@ $mono: $font-secondary;
   color: $ink;
 }
 
+// Phone-only shortcut past the long intro (shown in the 600px block below)
+.jumpToForm {
+  display: none;
+}
+
 // WAITLIST NOTICE
 
 .waitlistBanner {
@@ -358,10 +363,10 @@ $mono: $font-secondary;
 
 .progressTrack {
   width: 100%;
-  height: 8px;
+  height: 11px;
   border: 1.5px solid $ink;
   background: $paper;
-  box-sizing: content-box;
+  box-sizing: border-box;
 }
 
 .progressBar {
@@ -1037,6 +1042,42 @@ $mono: $font-secondary;
 }
 
 @media (max-width: 600px) {
+  // overflow: hidden would stop the header from sticking
+  .pageShell {
+    overflow-x: clip;
+  }
+
+  .jumpToForm {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 52px;
+    margin: 0 0 22px;
+    border: 1.5px solid $ink;
+    font-family: $display;
+    font-weight: 900;
+    font-size: 0.85rem;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    color: $ink;
+    text-decoration: none;
+  }
+
+  .progressWrap {
+    scroll-margin-top: 88px;
+  }
+
+  // iOS ignores the width and height of native date fields
+  .field input[type='date'] {
+    -webkit-appearance: none;
+    appearance: none;
+    min-height: 46px;
+  }
+
+  .removeFileBtn {
+    min-height: 44px;
+  }
+
   .header {
     display: flex;
     justify-content: space-between;
@@ -1144,6 +1185,17 @@ $mono: $font-secondary;
   .fileUploadArea {
     min-height: 120px;
     padding: 22px 16px;
+  }
+}
+
+// Very narrow phones: no room for the button beside the logo and menu
+@media (max-width: 350px) {
+  .applyTop {
+    display: none;
+  }
+
+  .title {
+    font-size: 1.7rem;
   }
 }
 

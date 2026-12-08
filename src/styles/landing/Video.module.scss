@@ -123,13 +123,17 @@ $off-white: #e5e5e5;
     padding: 24px 18px;
   }
 
+  .eyebrow {
+    font-size: 0.75rem;
+  }
+
   .title {
-    font-size: clamp(1.5rem, 7.8vw, 2.15rem);
+    font-size: clamp(1.4rem, 7.2vw, 2rem);
   }
 
   .text {
-    font-size: 0.84rem;
-    line-height: 1.5;
+    font-size: 0.94rem;
+    line-height: 1.55;
   }
 
   .link {

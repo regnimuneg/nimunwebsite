@@ -1187,3 +1187,31 @@ $page-top-offset: 96px;
         top: -48px;
     }
 }
+
+// Closed page on phones: the title was wider than the screen
+@media screen and (max-width: 600px) {
+    .closedPage {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .closedEyebrow {
+        white-space: nowrap;
+
+        &::before,
+        &::after {
+            flex-basis: 48px;
+        }
+    }
+
+    .closedTitle {
+        font-size: clamp(1.6rem, 9vw, 2.8rem);
+    }
+
+    .closedActions {
+        width: 100%;
+
+        a {
+            width: 100%;
+        }
+    }
+}

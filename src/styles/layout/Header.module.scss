@@ -187,7 +187,10 @@ $header-border-radius: 0;
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  padding: 8px;
+  flex: 0 0 auto;
+  width: 44px;
+  height: 44px;
+  padding: 0;
   border: 0;
   border-radius: 50%;
   background: transparent;
@@ -294,8 +297,7 @@ $header-border-radius: 0;
 
   // Styles for RightSideElements inside drawer - ENHANCED to match desktop
   .rightSideContainer {
-    margin-top: 22px; // More space above
-    padding-top: 10px; // More padding
+    order: 2; // Below the menu links (the links are order: 1)
     border-top: none;
     flex-direction: row; // Change to row like desktop
     align-items: center; // Center items vertically
@@ -303,24 +305,28 @@ $header-border-radius: 0;
     gap: 10px; // Match desktop gap
     background-color: transparent;
     border-radius: 0;
-    padding: 10px 0 0;
-    width: auto;
-    margin-left: auto;
-    margin-right: auto;
+    padding: 0;
+    width: 100%;
+    margin-top: 0;
+    margin-left: 0;
 
     .applyButton {
       position: relative;
       text-align: center;
       background-color: #0037c0;
       color: #ffffff;
-      padding: 10px 25px 11px;
+      width: 100%;
+      min-height: 50px;
+      padding: 0 25px;
       border-radius: 999px;
       font-family: 'Montserrat', sans-serif;
-      font-size: 0.86rem;
+      font-size: 1rem;
       font-weight: 900;
       letter-spacing: 0;
       text-transform: uppercase;
-      display: inline-block;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
       border: 1px solid rgba(0, 55, 192, 0.36);
       box-shadow: 0 12px 24px rgba(0, 20, 78, 0.16);
 
@@ -365,8 +371,12 @@ $header-border-radius: 0;
     top: 0;
     margin-top: 0;
     border-radius: 0;
-    background: linear-gradient(135deg, rgba(255, 255, 255, 0.16), rgba(255, 255, 255, 0.04)),
-      rgba(0, 55, 192, 0.72);
+    // No blur on phones, so the bar has to be solid or page text shows through it
+    &,
+    &.stick {
+      background: linear-gradient(135deg, rgba(255, 255, 255, 0.16), rgba(255, 255, 255, 0.04)),
+        #0037c0;
+    }
     backdrop-filter: none;
     -webkit-backdrop-filter: none;
     box-shadow:
@@ -387,10 +397,9 @@ $header-border-radius: 0;
     }
 
     .brandSubtitle {
-      max-width: min(220px, 48vw);
       margin-top: 5px;
-      font-size: clamp(0.52rem, 2.4vw, 0.62rem);
-      white-space: normal;
+      font-size: clamp(0.5rem, 2.55vw, 0.69rem);
+      letter-spacing: -0.01em;
     }
 
     .headerLogo {
@@ -476,7 +485,7 @@ $header-border-radius: 0;
     cursor: pointer;
     text-align: left;
     margin-bottom: 5px;
-    border-radius: 8px 8px 0 0;
+    border-radius: 12px;
 
     &:hover {
       background-color: #002c9b;

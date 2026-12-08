@@ -433,9 +433,9 @@ $line-blue: rgba(0, 55, 192, 0.16);
   }
 
   .highBoardRoleHeader {
-    min-height: 68px;
+    min-height: 50px;
     padding: 8px 12px;
-    font-size: 0.82rem;
+    font-size: 0.88rem;
   }
 
   .highBoardPhoto {
@@ -448,7 +448,19 @@ $line-blue: rgba(0, 55, 192, 0.16);
   }
 
   .highBoardInfo h3 {
-    font-size: 0.88rem;
+    font-size: 0.95rem;
+  }
+
+  .committeeMemberInfo {
+    min-height: 46px;
+  }
+
+  .committeeMemberInfo h3 {
+    font-size: 0.84rem;
+  }
+
+  .committeeMemberInfo p {
+    font-size: 0.75rem;
   }
 
   .committeeVices {

@@ -91,11 +91,10 @@ export default function Menu({ onNavigate }: MenuProps) {
 
   const handleClick = (e: React.MouseEvent, link: MainLink) => {
     if (link.id === 'about') {
+      e.preventDefault() // It only toggles the submenu; '#' would jump the page to the top
       if (isTabletOrMobile) {
         setOpenDropdown(openDropdown === link.id ? null : link.id)
         // Do NOT call onNavigate here!
-      } else {
-        e.preventDefault()
       }
     } else if (isTabletOrMobile && link.submenu) {
       e.preventDefault()
