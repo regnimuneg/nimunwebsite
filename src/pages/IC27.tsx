@@ -321,53 +321,6 @@ const IC27: NextPage = () => {
           </div>
         </section>
 
-        {/* Impact CTA */}
-        <section className={styles.impact}>
-          <div className={styles.impactPhoto}>
-            <Image
-              src={`${IMG}/images/web/impact-delegate.jpg`}
-              alt="A delegate smiling during a NIMUN session"
-              fill
-              sizes="(max-width: 900px) 100vw, 27vw"
-              className={styles.impactImage}
-            />
-          </div>
-
-          <div className={styles.impactSetting}>
-            <span className={styles.whiteSparkle} aria-hidden="true">
-              <Image src={STAR} alt="" fill sizes="80px" />
-            </span>
-            <div className={styles.settingTextBox}>
-              <span className={styles.settingRule} aria-hidden="true" />
-              <p>
-                SETTING
-                <br />
-                THE
-                <br />
-                STANDARD
-              </p>
-              <span className={styles.settingRule} aria-hidden="true" />
-            </div>
-            <span className={styles.whiteSwish} aria-hidden="true">
-              <Image src={`${IMG}/elements/element_F3ECE4_transparent.png`} alt="" fill sizes="160px" />
-            </span>
-          </div>
-
-          <div className={styles.impactCopy}>
-            <p className={styles.impactKicker}>BE A PART OF NIMUN</p>
-            <h2>
-              READY TO MAKE AN <b>IMPACT?</b>
-            </h2>
-            <p className={styles.impactLead}>JOIN A DIVERSE COMMUNITY OF STUDENTS, LEADERS AND CHANGE-MAKERS.</p>
-            <Link href="/apply" className={styles.registerButton}>
-              APPLY NOW
-            </Link>
-            <span className={styles.blueSwish} aria-hidden="true">
-              <Image src={ARC} alt="" fill sizes="200px" />
-            </span>
-          </div>
-        </section>
-
         {/* International packages */}
         <section id="packages" className={styles.packages}>
           <div className={styles.packagesHeading}>
@@ -472,20 +425,35 @@ const IC27: NextPage = () => {
           </div>
         </section>
 
-        {/* Footer */}
-        <footer id="contact" className={styles.footer}>
-          <div className={styles.footerCta}>
-            <h2>
-              READY TO MAKE <b>AN IMPACT?</b>
-            </h2>
-            <Link href="/apply" className={styles.footerApply}>
-              APPLY NOW
-            </Link>
-            <span className={styles.footerStamp} aria-hidden="true">
-              <Image src={STAMP} alt="" fill sizes="220px" />
-            </span>
+        {/* Impact CTA */}
+        <section className={styles.impact}>
+          <div className={styles.impactPhoto}>
+            <Image
+              src={`${IMG}/images/web/impact-delegate.jpg`}
+              alt="A delegate smiling during a NIMUN session"
+              fill
+              sizes="(max-width: 900px) 100vw, 45vw"
+              className={styles.impactImage}
+            />
           </div>
 
+          <div className={styles.impactCopy}>
+            <p className={styles.impactKicker}>BE A PART OF NIMUN</p>
+            <h2>
+              READY TO MAKE AN <b>IMPACT?</b>
+            </h2>
+            <p className={styles.impactLead}>JOIN A DIVERSE COMMUNITY OF STUDENTS, LEADERS AND CHANGE-MAKERS.</p>
+            <Link href="/apply" className={styles.registerButton}>
+              APPLY NOW
+            </Link>
+            <span className={styles.blueSwish} aria-hidden="true">
+              <Image src={ARC} alt="" fill sizes="200px" />
+            </span>
+          </div>
+        </section>
+
+        {/* Footer */}
+        <footer id="contact" className={styles.footer}>
           <div className={styles.footerGrid}>
             <div className={styles.footerBrand}>
               <Link href="/" className={styles.footerLogo}>
