@@ -12,6 +12,8 @@ export type QuestionType =
 export type Option = {
   text: string
   branchesTo?: string
+  /** Shown greyed out with a "Closed" tag, can't be selected */
+  closed?: boolean
 }
 
 export type Question = {
@@ -55,19 +57,50 @@ NIMUN 8th International Conference is right around the corner!
 We're excited to open delegate applications for this year's councils.
 In this form, you'll find all the information you need about each council.
 Please select your 1st and 2nd preferences based on where you believe you'll perform best.
-Our conference will take place in January 2027.
+Our conference will take place in January 2027.`
 
-📰 Press
-The Press Committee serves as the voice and lens of NIMUN. It holds the responsibility of documenting and covering every session, debate, and crisis through timely reporting on social media platforms and creative storytelling. Members of Press act as journalists, covering the conference from multiple perspectives while ensuring accuracy and professionalism through interviews, social media posts and more. Press is the committee that highlights the importance of diplomacy and captures the atmosphere of NIMUN for all delegates.
+export type ApplyCouncil = {
+  /** Answer sent to the Google Sheet */
+  key: string
+  icon: string
+  name: string
+  description: string
+  /** Still listed, but applicants can't choose it */
+  closed?: boolean
+}
 
-🤝 United Nations High Commissioner for Refugees (UNHCR)
-UNHCR protects and supports people forced to flee conflict, persecution, or disaster. Delegates work on life-saving aid and long-term solutions such as safe return, resettlement, and integration.
-
-📡 International Telecommunication Union (ITU)
-The ITU is the UN agency for information and communication technologies. Delegates debate how the world connects: digital access, cybersecurity, emerging technologies, and the global rules that govern them.
-
-🛡️ United Nations Security Council (SC)
-The Security Council holds primary responsibility for maintaining international peace and security. Delegates respond to conflicts and threats with decisive measures such as sanctions, peacekeeping operations, and binding resolutions.`
+// Councils listed in the form intro. Set or remove `closed` to close or reopen one.
+export const APPLY_COUNCILS: ApplyCouncil[] = [
+  {
+    key: 'PRESS',
+    icon: '📰',
+    name: 'Press',
+    description:
+      'The Press Committee serves as the voice and lens of NIMUN. It holds the responsibility of documenting and covering every session, debate, and crisis through timely reporting on social media platforms and creative storytelling. Members of Press act as journalists, covering the conference from multiple perspectives while ensuring accuracy and professionalism through interviews, social media posts and more. Press is the committee that highlights the importance of diplomacy and captures the atmosphere of NIMUN for all delegates.',
+    closed: true,
+  },
+  {
+    key: 'UNHCR',
+    icon: '🤝',
+    name: 'United Nations High Commissioner for Refugees (UNHCR)',
+    description:
+      'UNHCR protects and supports people forced to flee conflict, persecution, or disaster. Delegates work on life-saving aid and long-term solutions such as safe return, resettlement, and integration.',
+  },
+  {
+    key: 'ITU',
+    icon: '📡',
+    name: 'International Telecommunication Union (ITU)',
+    description:
+      'The ITU is the UN agency for information and communication technologies. Delegates debate how the world connects: digital access, cybersecurity, emerging technologies, and the global rules that govern them.',
+  },
+  {
+    key: 'SECURITY COUNCIL',
+    icon: '🛡️',
+    name: 'United Nations Security Council (SC)',
+    description:
+      'The Security Council holds primary responsibility for maintaining international peace and security. Delegates respond to conflicts and threats with decisive measures such as sanctions, peacekeeping operations, and binding resolutions.',
+  },
+]
 
 export const SUCCESS_MESSAGE = `Thank you for applying to join NIMUN's 8th International Conference!
 We're excited to read your application and truly hope to see you with us this year.
@@ -77,7 +110,8 @@ Best of luck, and we can't wait to meet you at the conference! 🌟`
 const PHONE_RULE = { regex: /^\d{11}$/, message: 'Enter a valid phone number' }
 const EMAIL_RULE = { regex: /^[^\s@]+@[^\s@]+\.[^\s@]+$/, message: 'Enter a valid email address' }
 
-const COUNCILS = ['UNHCR', 'ITU', 'SECURITY COUNCIL']
+const OPEN_COUNCILS = APPLY_COUNCILS.filter((council) => !council.closed).map((council) => council.key)
+const FIRST_PREFERENCE_TITLE = 'Please select your 1st Preference'
 const SECOND_PREFERENCE_TITLE = 'Please select your 2nd Preference'
 
 const secondPreferenceSection = (firstChoice: string): Section => ({
@@ -90,7 +124,7 @@ const secondPreferenceSection = (firstChoice: string): Section => ({
       title: SECOND_PREFERENCE_TITLE,
       type: 'MULTIPLE_CHOICE',
       isRequired: true,
-      options: COUNCILS.filter((council) => council !== firstChoice).map((text) => ({ text })),
+      options: APPLY_COUNCILS.filter((council) => council.key !== firstChoice).map(({ key, closed }) => ({ text: key, closed })),
     },
   ],
 })
@@ -177,14 +211,18 @@ export const SECTIONS: Section[] = [
     nextAction: 'CONTINUE',
     questions: [
       {
-        title: 'Please select your 1st Preference',
+        title: FIRST_PREFERENCE_TITLE,
         type: 'MULTIPLE_CHOICE',
         isRequired: true,
-        options: COUNCILS.map((text) => ({ text, branchesTo: `GO_TO_PAGE: ${text} 2nd Preference` })),
+        options: APPLY_COUNCILS.map(({ key, closed }) => ({
+          text: key,
+          closed,
+          branchesTo: `GO_TO_PAGE: ${key} 2nd Preference`,
+        })),
       },
     ],
   },
-  ...COUNCILS.map(secondPreferenceSection),
+  ...OPEN_COUNCILS.map(secondPreferenceSection),
   {
     sectionTitle: 'Allergies or Health Problems',
     sectionDescription: '',
@@ -232,7 +270,7 @@ const STEP_LABELS: Record<string, string> = {
   'MUN Experience': 'MUN experience',
   Experience: 'Your MUN experience',
   Councils: '1st council preference',
-  ...Object.fromEntries(COUNCILS.map((council) => [`${council} 2nd Preference`, '2nd council preference'])),
+  ...Object.fromEntries(OPEN_COUNCILS.map((council) => [`${council} 2nd Preference`, '2nd council preference'])),
   'Allergies or Health Problems': 'Health & allergies',
   'Has Allergies / health condition': 'Health & allergies',
 }
@@ -318,3 +356,9 @@ export const getAlwaysRequiredAnswerKeys = (): string[] =>
   (SECTIONS[0]?.questions ?? [])
     .filter((question) => question.isRequired && question.type !== 'IMAGE' && question.type !== 'GRID')
     .map((question) => getPlainKey(question.sheetColumn ?? question.title))
+
+/** Council preferences that aren't open for applications (a closed council, or not a council at all). */
+export const getUnavailableCouncils = (answers: Record<string, string>): string[] =>
+  [FIRST_PREFERENCE_TITLE, SECOND_PREFERENCE_TITLE]
+    .map((title) => answers[getPlainKey(title)]?.trim() ?? '')
+    .filter((choice) => choice !== '' && !OPEN_COUNCILS.includes(choice))

@@ -288,6 +288,64 @@ $mono: $font-secondary;
   color: $ink;
 }
 
+// Council names and descriptions under the intro
+.councilList {
+  max-width: 1120px;
+  margin-top: 1.6em;
+  display: grid;
+  gap: 1.6em;
+  font-family: $mono;
+  font-size: clamp(0.95rem, 1.3vw, 1.15rem);
+  font-weight: 700;
+  line-height: 1.6;
+  letter-spacing: 0.03em;
+
+  h2 {
+    margin: 0;
+    font: inherit;
+    letter-spacing: inherit;
+
+    > span:first-child {
+      margin-right: 0.6em;
+    }
+  }
+
+  .closedTag {
+    display: inline-block;
+    margin-left: 0.8em;
+    vertical-align: middle;
+  }
+
+  p {
+    margin: 0;
+  }
+}
+
+.councilName {
+  color: $blue;
+}
+
+.councilClosed {
+  .councilName,
+  p {
+    color: rgba($ink, 0.62);
+  }
+}
+
+.closedTag {
+  flex-shrink: 0;
+  padding: 2px 8px;
+  border: 1.5px solid $red;
+  font-family: $mono;
+  font-size: 0.75rem;
+  font-style: normal;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  line-height: 1.4;
+  text-transform: uppercase;
+  color: $red;
+}
+
 // Phone-only shortcut past the long intro (shown in the 600px block below)
 .jumpToForm {
   display: none;
@@ -575,6 +633,28 @@ $mono: $font-secondary;
     font-family: $mono;
     font-size: 0.95rem;
     font-weight: 700;
+  }
+}
+
+.choiceClosed {
+  cursor: not-allowed;
+  border-color: rgba($ink, 0.35);
+
+  &:hover {
+    border-color: rgba($ink, 0.35);
+    background: $paper;
+  }
+
+  > span {
+    color: rgba($ink, 0.62);
+  }
+
+  input {
+    cursor: not-allowed;
+  }
+
+  .closedTag {
+    margin-left: auto;
   }
 }
 

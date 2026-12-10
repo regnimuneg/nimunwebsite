@@ -3,6 +3,7 @@ import { useMemo, useState, useEffect, useRef } from 'react'
 import styles from '@/styles/apply/ApplyIC27.module.scss'
 import ApplyFormHeader from '@/components/apply/ApplyFormHeader'
 import {
+  APPLY_COUNCILS,
   FORM_DESCRIPTION,
   FORM_TITLE,
   SECTIONS,
@@ -16,6 +17,7 @@ import {
   isSubmitStep,
   stepLabel,
   type FileUploadState,
+  type Option,
   type Question,
   type Section,
 } from '@/components/apply/ic27ApplyForm'
@@ -554,8 +556,8 @@ export default function Apply() {
             {question.isRequired && ' *'}
           </span>
           <div className={styles.choiceGroup}>
-            {[...optionsList, ...(question.allowOther ? [{ text: 'Other' }] : [])].map((option) => (
-              <label className={styles.choice} key={option.text}>
+            {[...optionsList, ...(question.allowOther ? [{ text: 'Other' } as Option] : [])].map((option) => (
+              <label className={`${styles.choice} ${option.closed ? styles.choiceClosed : ''}`} key={option.text}>
                 <input
                   type="radio"
                   name={baseKey}
@@ -566,8 +568,10 @@ export default function Apply() {
                     if (event.target.value !== 'Other') setAnswer(otherKey, '')
                   }}
                   required={question.isRequired}
+                  disabled={option.closed}
                 />
                 <span>{option.text}</span>
+                {option.closed && <em className={styles.closedTag}>Closed</em>}
               </label>
             ))}
           </div>
@@ -827,6 +831,20 @@ NIMUN Delegate Package Includes:
               </a>
             )}
             {currentSectionIndex === 0 && <p className={styles.description} style={{ fontWeight: 700 }}>{formDescription}</p>}
+            {currentSectionIndex === 0 && !isWaitlist && (
+              <div className={styles.councilList}>
+                {APPLY_COUNCILS.map((council) => (
+                  <section key={council.key} className={council.closed ? styles.councilClosed : undefined}>
+                    <h2>
+                      <span aria-hidden="true">{council.icon}</span>
+                      <span className={styles.councilName}>{council.name}</span>
+                      {council.closed && <em className={styles.closedTag}>Applications closed</em>}
+                    </h2>
+                    <p>{council.description}</p>
+                  </section>
+                ))}
+              </div>
+            )}
           </div>
 
           {isWaitlist && (

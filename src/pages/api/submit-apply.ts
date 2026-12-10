@@ -1,6 +1,6 @@
 import type { NextApiRequest, NextApiResponse } from 'next'
 import { getSeatLimit } from '@/lib/ic27Waves'
-import { getAlwaysRequiredAnswerKeys, getApplyAnswerKeys } from '@/components/apply/ic27ApplyForm'
+import { getAlwaysRequiredAnswerKeys, getApplyAnswerKeys, getUnavailableCouncils } from '@/components/apply/ic27ApplyForm'
 
 // Server-only secret. NEXT_PUBLIC_APPLY_WEBHOOK is the old name, still read as a fallback.
 const WEBHOOK_URL = process.env.APPLY_WEBHOOK_URL || process.env.NEXT_PUBLIC_APPLY_WEBHOOK
@@ -121,6 +121,14 @@ export default async function handler(
   const missing = REQUIRED_KEYS.filter((key) => !cleanAnswers[key]?.trim())
   if (missing.length > 0) {
     return res.status(400).json({ ok: false, error: `Please fill in: ${missing.join(', ')}` })
+  }
+
+  // Also catches applicants who opened the form before a council was closed
+  if (getUnavailableCouncils(cleanAnswers).length > 0) {
+    return res.status(400).json({
+      ok: false,
+      error: 'A council you chose is closed for applications. Please reload the form and choose another council.',
+    })
   }
 
   try {
