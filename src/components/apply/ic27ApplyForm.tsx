@@ -77,7 +77,7 @@ Best of luck, and we can't wait to meet you at the conference! 🌟`
 const PHONE_RULE = { regex: /^\d{11}$/, message: 'Enter a valid phone number' }
 const EMAIL_RULE = { regex: /^[^\s@]+@[^\s@]+\.[^\s@]+$/, message: 'Enter a valid email address' }
 
-const COUNCILS = ['PRESS', 'UNHCR', 'ITU', 'SECURITY COUNCIL']
+const COUNCILS = ['UNHCR', 'ITU', 'SECURITY COUNCIL']
 const SECOND_PREFERENCE_TITLE = 'Please select your 2nd Preference'
 
 const secondPreferenceSection = (firstChoice: string): Section => ({
