@@ -99,6 +99,7 @@ export const APPLY_COUNCILS: ApplyCouncil[] = [
     name: 'United Nations Security Council (SC)',
     description:
       'The Security Council holds primary responsibility for maintaining international peace and security. Delegates respond to conflicts and threats with decisive measures such as sanctions, peacekeeping operations, and binding resolutions.',
+    closed: true,
   },
 ]
 
