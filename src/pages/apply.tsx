@@ -19,7 +19,13 @@ import {
   type Question,
   type Section,
 } from '@/components/apply/ic27ApplyForm'
-import { FIRST_WAVE, formatWaveDate, getWaveByName } from '@/lib/ic27Waves'
+import {
+  APPLICATIONS_CLOSED,
+  APPLICATIONS_CLOSED_REASON,
+  FIRST_WAVE,
+  formatWaveDate,
+  getWaveByName,
+} from '@/lib/ic27Waves'
 
 
 export default function Apply() {
@@ -31,11 +37,15 @@ export default function Apply() {
   const [isSubmitting, setIsSubmitting] = useState(false)
   const [submitted, setSubmitted] = useState(false)
 
-  const [isFormOpen, setIsFormOpen] = useState<boolean | null>(true)
+  const [isFormOpen, setIsFormOpen] = useState<boolean | null>(
+    !APPLICATIONS_CLOSED && process.env.NEXT_PUBLIC_FORM_IS_OPEN !== 'false'
+  )
   const [dynamicAmounts, setDynamicAmounts] = useState<string[]>([String(FIRST_WAVE.deposit), String(FIRST_WAVE.fullPayment)])
   const [dynamicPolicyImage, setDynamicPolicyImage] = useState<string>(FIRST_WAVE.policyImage)
   const [activeWaveName, setActiveWaveName] = useState<string>(FIRST_WAVE.name)
-  const [formCloseReason, setFormCloseReason] = useState<string>('')
+  const [formCloseReason, setFormCloseReason] = useState<string>(
+    APPLICATIONS_CLOSED ? APPLICATIONS_CLOSED_REASON : ''
+  )
   const [showClosedModal, setShowClosedModal] = useState(false)
   const [closedModalReason, setClosedModalReason] = useState('')
   const [dragOverKey, setDragOverKey] = useState<string | null>(null)
@@ -75,11 +85,11 @@ export default function Apply() {
             setActiveWaveName(data.activeWave)
           }
         } else {
-          setIsFormOpen(process.env.NEXT_PUBLIC_FORM_IS_OPEN !== 'false')
+          setIsFormOpen(!APPLICATIONS_CLOSED && process.env.NEXT_PUBLIC_FORM_IS_OPEN !== 'false')
         }
       } catch (error) {
         console.error('Error fetching form status:', error)
-        setIsFormOpen(process.env.NEXT_PUBLIC_FORM_IS_OPEN !== 'false')
+        setIsFormOpen(!APPLICATIONS_CLOSED && process.env.NEXT_PUBLIC_FORM_IS_OPEN !== 'false')
       }
     }
 

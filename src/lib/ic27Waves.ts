@@ -20,6 +20,9 @@ export type Ic27Wave = {
 
 const DOCS = '/image/png/IC27-form-docs'
 
+export const APPLICATIONS_CLOSED = true
+export const APPLICATIONS_CLOSED_REASON = "IC'27 delegate registration has closed. Thank you for your interest!"
+
 export const IC27_TERMS_IMAGE = `${DOCS}/Terms%20and%20Conditions.png`
 
 export const IC27_PAYMENT_METHODS = {

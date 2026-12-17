@@ -1,5 +1,5 @@
 import type { NextApiRequest, NextApiResponse } from 'next'
-import { getSeatLimit } from '@/lib/ic27Waves'
+import { APPLICATIONS_CLOSED, APPLICATIONS_CLOSED_REASON, getSeatLimit } from '@/lib/ic27Waves'
 import { getAlwaysRequiredAnswerKeys, getApplyAnswerKeys } from '@/components/apply/ic27ApplyForm'
 
 // Server-only secret. NEXT_PUBLIC_APPLY_WEBHOOK is the old name, still read as a fallback.
@@ -68,6 +68,10 @@ export default async function handler(
 ) {
   if (req.method !== 'POST') {
     return res.status(405).json({ ok: false, error: 'Method not allowed' })
+  }
+
+  if (APPLICATIONS_CLOSED) {
+    return res.status(403).json({ ok: false, error: APPLICATIONS_CLOSED_REASON })
   }
 
   if (!WEBHOOK_URL) {
