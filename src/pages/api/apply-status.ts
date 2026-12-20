@@ -1,5 +1,11 @@
 import type { NextApiRequest, NextApiResponse } from 'next'
-import { getActiveWave, getSeatLimit, waveStatusFields } from '@/lib/ic27Waves'
+import {
+  APPLICATIONS_CLOSED,
+  APPLICATIONS_CLOSED_REASON,
+  getActiveWave,
+  getSeatLimit,
+  waveStatusFields,
+} from '@/lib/ic27Waves'
 
 // Server-only secret. NEXT_PUBLIC_APPLY_WEBHOOK is the old name, still read as a fallback.
 const WEBHOOK_URL = process.env.APPLY_WEBHOOK_URL || process.env.NEXT_PUBLIC_APPLY_WEBHOOK
@@ -22,6 +28,15 @@ export default async function handler(
   res.setHeader('Pragma', 'no-cache')
   res.setHeader('Expires', '0')
 
+  if (APPLICATIONS_CLOSED) {
+    return res.status(200).json({
+      ok: true,
+      isOpen: false,
+      activeWave: 'Closed',
+      reason: APPLICATIONS_CLOSED_REASON,
+    })
+  }
+
   // IC'27 waves: pricing and policy image come from src/lib/ic27Waves.ts
   const wave = getActiveWave()
   if (!wave) {
@@ -29,7 +44,7 @@ export default async function handler(
       ok: true,
       isOpen: false,
       activeWave: 'Closed',
-      reason: "IC'27 delegate registration has closed. Thank you for your interest!",
+      reason: APPLICATIONS_CLOSED_REASON,
     })
   }
   const waveFields = waveStatusFields(wave)

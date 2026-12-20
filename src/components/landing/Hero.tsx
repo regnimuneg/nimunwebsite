@@ -3,8 +3,8 @@ import Image from 'next/image'
 import Link from 'next/link'
 import { useEffect, useState } from 'react'
 
-// IC'27 starts 24 January 2027 (midnight, Cairo time)
-const IC27_TARGET_DATE = new Date('2027-01-24T00:00:00+02:00').getTime()
+// IC'27 countdown target: 25 January 2027 (midnight, Cairo time)
+const IC27_TARGET_DATE = new Date('2027-01-25T00:00:00+02:00').getTime()
 
 const getCountdown = () => {
   const distance = Math.max(IC27_TARGET_DATE - Date.now(), 0)
