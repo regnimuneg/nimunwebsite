@@ -65,9 +65,6 @@ export default function Hero() {
             <Link href="/IC27" className={styles.secondaryButton}>
               IC&apos;27
             </Link>
-            <Link href="/payment" className={styles.secondaryButton}>
-              PAYMENT
-            </Link>
           </div>
         </div>
 

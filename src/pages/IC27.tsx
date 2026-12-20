@@ -177,9 +177,6 @@ const IC27: NextPage = () => {
               <Link href="/apply" className={styles.registerButton}>
                 REGISTER NOW
               </Link>
-              <Link href="/payment" className={styles.ghostButton}>
-                PAYMENT
-              </Link>
               <a href="#councils" className={styles.ghostButton}>
                 EXPLORE COUNCILS
               </a>

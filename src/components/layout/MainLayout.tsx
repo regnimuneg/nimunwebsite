@@ -14,7 +14,7 @@ export default function MainLayout({ children }: Props) {
   const router = useRouter()
   const isIC26Page = router.pathname === '/IC26'
   const isIC27Page = router.pathname === '/IC27'
-  const isApplyPage = router.pathname === '/apply' || router.pathname === '/payment'
+  const isApplyPage = router.pathname === '/apply'
   const isJNIMUNPage =
     router.pathname === '/JNIMUN' ||
     router.pathname.startsWith('/JNIMUN/') ||
