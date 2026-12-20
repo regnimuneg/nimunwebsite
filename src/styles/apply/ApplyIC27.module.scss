@@ -207,6 +207,12 @@ $mono: $font-secondary;
   z-index: 0;
 }
 
+// Payment page: the longer title needs the arc out of the way
+.cardArcSmall {
+  right: 24px;
+  width: clamp(110px, 15vw, 200px);
+}
+
 // FORM HEADER
 
 .formHeader {
@@ -726,6 +732,39 @@ $mono: $font-secondary;
 
 .fileInput {
   display: none;
+}
+
+// Payment page: invisible but still reachable with the keyboard
+.hiddenFileInput {
+  position: absolute;
+  width: 1px !important;
+  height: 1px;
+  padding: 0 !important;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.fileUploadArea:has(.hiddenFileInput:focus-visible) {
+  outline: 3px solid $blue;
+  outline-offset: 2px;
+}
+
+// Keeps the sticky header from covering a section we scroll to
+.scrollTarget {
+  scroll-margin-top: 100px;
+
+  a {
+    color: inherit;
+    overflow-wrap: anywhere;
+  }
+
+  .errorSummary {
+    margin-bottom: 18px;
+  }
+
+  .waveSummary:last-child {
+    margin-bottom: 0;
+  }
 }
 
 .fileUploadArea {
