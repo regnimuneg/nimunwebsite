@@ -150,20 +150,25 @@ export const getSeatLimit = (): number => {
 
 export type PaymentStatus =
   | { state: 'soon' }
-  | { state: 'open'; wave: Ic27Wave }
+  | { state: 'open'; wave: Ic27Wave; seatLimit: number }
   | { state: 'closed'; reason: 'full' | 'ended' }
 
 /**
  * The wave delegates pay for right now: the first one whose deadline hasn't passed and that
- * still has seats. A wave that sells out early hands over to the next one straight away.
- * `seatsTaken` is the number of payments recorded per wave name.
+ * still has seats. A wave that sells out early hands over to the next one straight away, and
+ * seats a wave didn't sell carry over to the next one. `seatsTaken` counts the payments of all
+ * waves together; `seatLimit` is the total at which the current wave is full.
  */
-export const getPaymentStatus = (seatsTaken: Record<string, number>, now: Date = new Date()): PaymentStatus => {
+export const getPaymentStatus = (seatsTaken: number, now: Date = new Date()): PaymentStatus => {
   if (now.getTime() < startOfDayCairo(PAYMENTS_OPEN_ON)) return { state: 'soon' }
 
-  const notEnded = IC27_WAVES.filter((wave) => now.getTime() <= endOfDayCairo(wave.deadline))
-  if (notEnded.length === 0) return { state: 'closed', reason: 'ended' }
-
-  const wave = notEnded.find(({ name, seats }) => (seatsTaken[name] ?? 0) < seats)
-  return wave ? { state: 'open', wave } : { state: 'closed', reason: 'full' }
+  let seatLimit = 0
+  let allEnded = true
+  for (const wave of IC27_WAVES) {
+    seatLimit += wave.seats
+    if (now.getTime() > endOfDayCairo(wave.deadline)) continue
+    allEnded = false
+    if (seatsTaken < seatLimit) return { state: 'open', wave, seatLimit }
+  }
+  return { state: 'closed', reason: allEnded ? 'ended' : 'full' }
 }

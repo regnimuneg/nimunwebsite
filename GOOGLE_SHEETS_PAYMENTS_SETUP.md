@@ -1,30 +1,37 @@
 # IC'27 Payments Sheet Setup
 
-The payment page (`/payment`) saves each confirmation to a Google Sheet and the uploaded files
-(National ID and proof of payment) to a Google Drive folder. It also counts the rows per wave to
-know when a wave's seats are taken. Prices, seats and deadlines are in `src/lib/ic27Waves.ts`.
+The payment page (`/payment`) saves each confirmation to the responses sheet of the "NIMUN IC'27
+Payment Confirmation" Google Form, and the uploaded files (National ID and proof of payment) to a
+private Google Drive folder. It also counts the saved payments to know when a wave's seats are taken. Prices, seats and deadlines are in `src/lib/ic27Waves.ts`.
 
-## 1. Create the sheet and the folder
+## 1. Open the responses sheet
 
-1. Create a Google Sheet called **IC'27 Payments**.
-2. Create a Drive folder called **IC'27 Payment Files**. It will hold National IDs, so keep it
-   private: share it only with the people who check payments, never "Anyone with the link".
-3. Copy the folder ID from its address: `https://drive.google.com/drive/folders/FOLDER_ID`.
+Use the account that owns the form. Open the form, go to **Responses** and choose **View in Sheets**
+(or **Link to Sheets → Create a new spreadsheet** if it has no sheet yet).
 
 ## 2. Add the script
 
-In the sheet, open **Extensions → Apps Script**, replace everything with this code and paste your
-folder ID in the first line:
+1. In the sheet, open **Extensions → Apps Script** and replace everything with the code below.
+2. Save, choose **setup** next to the Run button, click **Run** and approve the permissions. It adds
+   the missing columns and creates the Drive folder **IC'27 Payment Files**. The folder will hold
+   National IDs: share it only with the people who check payments, never "Anyone with the link".
 
 ```javascript
-const FOLDER_ID = 'PASTE_FOLDER_ID_HERE';
-const SHEET_NAME = 'Payments';
+const FOLDER_NAME = "IC'27 Payment Files";
+// The Google Form's question titles, then the columns only the website fills in
 const HEADERS = [
-  'Timestamp', 'Wave', 'First Name', 'Last Name', 'Phone Number', 'Email Address', 'Council',
-  'Payment Method', 'Payment Option', 'Amount (EGP)', 'National ID', 'Proof of Payment',
+  'Timestamp', 'First Name', 'Last Name', 'Phone Number', 'Email Address', 'Council',
+  'Kindly upload your National ID', 'Payment Method', 'Payment Option',
+  'Proof of Payment', 'Amount (EGP)', 'Wave',
 ];
 
-// How many seats are taken in each wave, e.g. { "Wave 1": 12 }
+// Run this once by hand before deploying
+function setup() {
+  getFolderId();
+  getSheet();
+}
+
+// How many seats are taken, all waves together
 function doGet() {
   return run(function () {
     return { ok: true, seatsTaken: countSeats(readRows(getSheet())) };
@@ -42,7 +49,7 @@ function doPost(e) {
 
 function saveFile(data) {
   const blob = Utilities.newBlob(Utilities.base64Decode(data.fileContent), data.fileType, data.fileName);
-  return { ok: true, fileId: DriveApp.getFolderById(FOLDER_ID).createFile(blob).getId() };
+  return { ok: true, fileId: DriveApp.getFolderById(getFolderId()).createFile(blob).getId() };
 }
 
 function savePayment(data) {
@@ -55,19 +62,23 @@ function savePayment(data) {
     const answers = data.answers;
 
     const isDuplicate = rows.some(function (row) {
-      return same(row['Email Address'], answers['Email Address']) || same(row['Phone Number'], answers['Phone Number']);
+      return same(row['email address'], answers['Email Address']) || same(row['phone number'], answers['Phone Number']);
     });
     if (isDuplicate) return { ok: false, error: 'DUPLICATE' };
-    if ((countSeats(rows)[data.wave] || 0) >= data.seats) return { ok: false, error: 'WAVE_FULL' };
+    if (countSeats(rows) >= data.seatLimit) return { ok: false, error: 'WAVE_FULL' };
 
     const values = Object.assign({}, answers, {
       'Timestamp': new Date(),
       'Wave': data.wave,
       'Phone Number': "'" + answers['Phone Number'], // keeps the leading zero
-      'National ID': fileLink(data.nationalIdFile),
+      'Kindly upload your National ID': fileLink(data.nationalIdFile),
       'Proof of Payment': fileLink(data.proofFile),
     });
-    sheet.appendRow(HEADERS.map(function (header) { return values[header]; }));
+    const byColumn = {};
+    Object.keys(values).forEach(function (header) { byColumn[clean(header)] = values[header]; });
+    sheet.appendRow(readHeaders(sheet).map(function (header) {
+      return header in byColumn ? byColumn[header] : '';
+    }));
     SpreadsheetApp.flush();
     return { ok: true };
   } finally {
@@ -80,37 +91,61 @@ function fileLink(fileId) {
   const file = DriveApp.getFileById(fileId);
   const parents = file.getParents();
   while (parents.hasNext()) {
-    if (parents.next().getId() === FOLDER_ID) return file.getUrl();
+    if (parents.next().getId() === getFolderId()) return file.getUrl();
   }
   throw new Error('File is not in the payments folder');
 }
 
+function getFolderId() {
+  const properties = PropertiesService.getScriptProperties();
+  let id = properties.getProperty('FOLDER_ID');
+  if (!id) {
+    id = DriveApp.createFolder(FOLDER_NAME).getId();
+    properties.setProperty('FOLDER_ID', id);
+  }
+  return id;
+}
+
+// The tab linked to the Google Form, with any missing columns added on the right
 function getSheet() {
-  const spreadsheet = SpreadsheetApp.getActiveSpreadsheet();
-  const sheet = spreadsheet.getSheetByName(SHEET_NAME) || spreadsheet.insertSheet(SHEET_NAME);
-  if (sheet.getLastRow() === 0) sheet.appendRow(HEADERS);
+  const sheets = SpreadsheetApp.getActiveSpreadsheet().getSheets();
+  const sheet = sheets.find(function (tab) { return tab.getFormUrl(); });
+  if (!sheet) throw new Error('No tab in this spreadsheet is linked to a Google Form');
+
+  const existing = readHeaders(sheet);
+  const missing = HEADERS.filter(function (header) { return existing.indexOf(clean(header)) === -1; });
+  if (missing.length) {
+    sheet.getRange(1, sheet.getLastColumn() + 1, 1, missing.length).setValues([missing]);
+    SpreadsheetApp.flush();
+  }
   return sheet;
+}
+
+function readHeaders(sheet) {
+  if (sheet.getLastColumn() === 0) return [];
+  return sheet.getRange(1, 1, 1, sheet.getLastColumn()).getValues()[0].map(clean);
 }
 
 function readRows(sheet) {
   const data = sheet.getDataRange().getValues();
   return data.slice(1).map(function (values) {
     const row = {};
-    data[0].forEach(function (header, index) { row[header] = values[index]; });
+    data[0].forEach(function (header, index) { row[clean(header)] = values[index]; });
     return row;
   });
 }
 
+// Only rows with a wave count, so test answers sent through the Google Form don't take seats
 function countSeats(rows) {
-  const counts = {};
-  rows.forEach(function (row) {
-    if (row['Wave']) counts[row['Wave']] = (counts[row['Wave']] || 0) + 1;
-  });
-  return counts;
+  return rows.filter(function (row) { return row['wave']; }).length;
+}
+
+function clean(value) {
+  return String(value).trim().toLowerCase();
 }
 
 function same(a, b) {
-  return String(a).trim().toLowerCase() === String(b).trim().toLowerCase();
+  return clean(a) === clean(b);
 }
 
 function run(action) {
@@ -127,7 +162,7 @@ function run(action) {
 ## 3. Deploy it
 
 1. **Deploy → New deployment → Web app**. Execute as: **Me**. Who has access: **Anyone**.
-2. Approve the permissions and copy the web app URL. Treat it like a password.
+2. Copy the web app URL. Treat it like a password.
 3. In Vercel, add it as `PAYMENT_WEBHOOK_URL`, then redeploy. To use it locally, put it in
    `.env.local`.
 
@@ -135,9 +170,11 @@ After changing the script, use **Deploy → Manage deployments → Edit → New 
 
 ## Good to know
 
-- Each row takes one seat in its wave. If a payment turns out to be invalid, delete its row to free
+- Keep the Google Form itself closed, so everyone pays through the website. Answers sent through the
+  form have no **Wave**, so they don't take a seat.
+- Each website payment takes one seat. Seats a wave doesn't sell carry over to the next wave. If a payment turns out to be invalid, delete its row to free
   the seat and let that person submit again.
-- Keep the column titles as they are. You can add your own columns to the right.
+- Don't rename the columns or the form's questions. You can add your own columns to the right.
 - If the sheet can't be reached, the page shows "Please try again" instead of risking a wrong price.
 - Without `PAYMENT_WEBHOOK_URL`, `npm run dev` runs the page as a preview that saves nothing. Open
   `/payment?date=2027-01-05` to see it on a given day.

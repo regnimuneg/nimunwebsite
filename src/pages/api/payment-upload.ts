@@ -16,7 +16,7 @@ const LABELS: Record<string, string> = { nationalId: 'National ID', proof: 'Paym
 
 export default async function handler(req: NextApiRequest, res: NextApiResponse) {
   if (req.method !== 'POST') return res.status(405).json({ ok: false, error: 'Method not allowed' })
-  if (!IS_PREVIEW && getPaymentStatus({}).state !== 'open') {
+  if (!IS_PREVIEW && getPaymentStatus(0).state !== 'open') {
     return res.status(403).json({ ok: false, error: 'Payments are not open right now.' })
   }
   if (isRateLimited(req, 'upload', 40)) {

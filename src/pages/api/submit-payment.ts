@@ -40,11 +40,11 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
     if (status.state !== 'open' || status.wave.name !== shownWave) return res.status(409).json(WAVE_CHANGED)
     if (IS_PREVIEW) return res.status(200).json({ ok: true })
 
-    const { wave } = status
+    const { wave, seatLimit } = status
     const data = await callPaymentWebhook({
       action: 'submit',
       wave: wave.name,
-      seats: wave.seats,
+      seatLimit,
       nationalIdFile,
       proofFile,
       answers: {

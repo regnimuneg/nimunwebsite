@@ -30,18 +30,18 @@ export async function callPaymentWebhook(payload?: Record<string, unknown>): Pro
 export async function readPaymentStatus(previewDate?: unknown): Promise<PaymentStatus> {
   if (IS_PREVIEW) {
     const date = typeof previewDate === 'string' ? new Date(`${previewDate}T12:00:00+02:00`) : new Date()
-    return getPaymentStatus({}, Number.isNaN(date.getTime()) ? new Date() : date)
+    return getPaymentStatus(0, Number.isNaN(date.getTime()) ? new Date() : date)
   }
 
   // No need to ask the sheet before opening day or after the last deadline
-  const byDate = getPaymentStatus({})
+  const byDate = getPaymentStatus(0)
   if (byDate.state !== 'open') return byDate
 
   const data = await callPaymentWebhook()
-  if (!data.ok || !data.seatsTaken || typeof data.seatsTaken !== 'object') {
-    throw new Error(data.error || 'Payment webhook sent no seat counts')
+  if (!data.ok || typeof data.seatsTaken !== 'number') {
+    throw new Error(data.error || 'Payment webhook sent no seat count')
   }
-  return getPaymentStatus(data.seatsTaken as Record<string, number>)
+  return getPaymentStatus(data.seatsTaken)
 }
 
 // Best-effort limit: serverless instances don't share memory. Kept loose because many
