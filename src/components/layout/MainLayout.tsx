@@ -13,7 +13,7 @@ export default function MainLayout({ children }: Props) {
   const main = useRef<HTMLDivElement>(null)
   const router = useRouter()
   const isIC26Page = router.pathname === '/IC26'
-  const isIC27Page = router.pathname === '/IC27'
+  const isIC27Page = router.pathname === '/IC27' || router.pathname.startsWith('/IC27/')
   const isApplyPage = router.pathname === '/apply' || router.pathname === '/payment'
   const isJNIMUNPage =
     router.pathname === '/JNIMUN' ||

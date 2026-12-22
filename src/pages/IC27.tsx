@@ -1,11 +1,12 @@
 import type { NextPage } from 'next'
 import Image from 'next/image'
 import Link from 'next/link'
-import { useEffect, useState } from 'react'
-import { FaEnvelope, FaFacebook, FaInstagram, FaLinkedin, FaMapMarkerAlt, FaPhoneAlt } from 'react-icons/fa'
+import { useState } from 'react'
+import IC27Footer from '@/components/ic27/IC27Footer'
+import IC27Header from '@/components/ic27/IC27Header'
 import CustomHead from '@/components/utils/CustomHead'
 import styles from '@/styles/IC27.module.scss'
-import { IC27_INTERNATIONAL_FORM_URL, TBA, ic27Contact, ic27Councils, ic27Faqs, ic27Packages } from '@/data/ic27'
+import { IC27_INTERNATIONAL_FORM_URL, ic27Contact, ic27Councils, ic27Faqs, ic27Packages } from '@/data/ic27'
 
 const SITE_URL = 'https://nimuneg.org'
 const PAGE_DESCRIPTION =
@@ -16,17 +17,6 @@ const IMG = "/image/png/IC'27"
 const STAR = `${IMG}/elements/star.png`
 const STAMP = `${IMG}/elements/blue stamp.png`
 const ARC = `${IMG}/elements/Layer 25 copy.png`
-
-const navLinks = [
-  { href: '/', label: 'HOME' },
-  { href: '/MissionHistory', label: 'ABOUT US' },
-  { href: '#councils', label: 'COUNCILS' },
-  { href: '#packages', label: 'PACKAGES' },
-  { href: '#faq', label: 'FAQ' },
-  { href: '#contact', label: 'CONTACT' },
-  { href: '/merch', label: 'MERCH' },
-  { href: 'https://portal.nimuneg.org', label: 'PORTAL', external: true },
-]
 
 const features = [
   {
@@ -70,19 +60,7 @@ const Highlighted = ({ text, highlight }: { text: string; highlight?: string }) 
 
 const IC27: NextPage = () => {
   const [selectedPackage, setSelectedPackage] = useState(ic27Packages[0]!.tab)
-  const [menuOpen, setMenuOpen] = useState(false)
   const [openFaq, setOpenFaq] = useState<number | null>(0)
-
-  useEffect(() => {
-    if (!menuOpen) return
-    const onKey = (event: KeyboardEvent) => event.key === 'Escape' && setMenuOpen(false)
-    document.body.style.overflow = 'hidden'
-    window.addEventListener('keydown', onKey)
-    return () => {
-      document.body.style.overflow = ''
-      window.removeEventListener('keydown', onKey)
-    }
-  }, [menuOpen])
 
   const packageCards = ic27Packages.find((group) => group.tab === selectedPackage)?.cards ?? []
 
@@ -97,62 +75,7 @@ const IC27: NextPage = () => {
 
       <main className={styles.page}>
         {/* Top navigation */}
-        <header className={styles.header}>
-          <Link href="/" className={styles.brand} aria-label="NIMUN home">
-            <span className={styles.brandCorner} aria-hidden="true" />
-            <span>NIMUN</span>
-            <b>27</b>
-          </Link>
-
-          <div className={styles.brandLine} aria-hidden="true" />
-
-          <nav
-            id="ic27-nav"
-            className={menuOpen ? `${styles.nav} ${styles.navOpen}` : styles.nav}
-            aria-label="Main navigation"
-          >
-            {navLinks.map((link, index) => {
-              const number = <small aria-hidden="true">{String(index + 1).padStart(2, '0')}</small>
-              return link.external ? (
-                <a
-                  key={link.label}
-                  href={link.href}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  onClick={() => setMenuOpen(false)}
-                >
-                  {number}
-                  {link.label}
-                </a>
-              ) : (
-                <Link key={link.label} href={link.href} onClick={() => setMenuOpen(false)}>
-                  {number}
-                  {link.label}
-                </Link>
-              )
-            })}
-            <Link href="/apply" className={styles.navApply} onClick={() => setMenuOpen(false)}>
-              APPLY NOW
-            </Link>
-          </nav>
-
-          <Link href="/apply" className={styles.applyTop}>
-            APPLY NOW
-          </Link>
-
-          <button
-            type="button"
-            className={menuOpen ? `${styles.menuButton} ${styles.menuButtonOpen}` : styles.menuButton}
-            aria-label={menuOpen ? 'Close menu' : 'Open menu'}
-            aria-expanded={menuOpen}
-            aria-controls="ic27-nav"
-            onClick={() => setMenuOpen((open) => !open)}
-          >
-            <span />
-            <span />
-            <span />
-          </button>
-        </header>
+        <IC27Header />
 
         {/* Hero */}
         <section className={styles.hero}>
@@ -297,28 +220,32 @@ const IC27: NextPage = () => {
                   </span>
                 </div>
 
-                {(council.topic !== TBA || council.chairs !== TBA) && (
-                <dl className={styles.councilInfo}>
-                  {council.topic !== TBA && (
-                    <div>
-                      <dt>TOPIC</dt>
-                      <dd>{council.topic}</dd>
-                    </div>
-                  )}
-                  {council.chairs !== TBA && (
-                    <div>
-                      <dt>CHAIRS</dt>
-                      <dd>{council.chairs}</dd>
-                    </div>
-                  )}
-                </dl>
+                {(council.topics.length > 0 || council.chairs.length > 0) && (
+                  <dl className={styles.councilInfo}>
+                    {council.topics.length > 0 && (
+                      <div>
+                        <dt>{council.topics.length > 1 ? 'TOPICS' : 'TOPIC'}</dt>
+                        {council.topics.map((topic) => (
+                          <dd key={topic}>{topic}</dd>
+                        ))}
+                      </div>
+                    )}
+                    {council.chairs.length > 0 && (
+                      <div>
+                        <dt>CHAIRS</dt>
+                        <dd>{council.chairs.map((chair) => chair.name).join(', ')}</dd>
+                      </div>
+                    )}
+                  </dl>
                 )}
 
-                {council.studyGuideUrl && (
-                  <a href={council.studyGuideUrl} target="_blank" rel="noopener noreferrer" className={styles.councilGuide}>
-                    STUDY GUIDE
-                  </a>
-                )}
+                <Link
+                  href={`/IC27/${council.slug}`}
+                  className={styles.councilGuide}
+                  aria-label={`View council: ${council.fullName}`}
+                >
+                  VIEW COUNCIL
+                </Link>
               </article>
             ))}
           </div>
@@ -459,57 +386,7 @@ const IC27: NextPage = () => {
         </section>
 
         {/* Footer */}
-        <footer id="contact" className={styles.footer}>
-          <div className={styles.footerGrid}>
-            <div className={styles.footerBrand}>
-              <Link href="/" className={styles.footerLogo}>
-                NIMUN<b>27</b>
-              </Link>
-              <p>NILE INTERNATIONAL MODEL UNITED NATIONS</p>
-              <div className={styles.footerSocials}>
-                <a href={ic27Contact.instagram} target="_blank" rel="noopener noreferrer" aria-label="NIMUN on Instagram">
-                  <FaInstagram />
-                </a>
-                <a href={ic27Contact.linkedin} target="_blank" rel="noopener noreferrer" aria-label="NIMUN on LinkedIn">
-                  <FaLinkedin />
-                </a>
-                <a href={ic27Contact.facebook} target="_blank" rel="noopener noreferrer" aria-label="NIMUN on Facebook">
-                  <FaFacebook />
-                </a>
-              </div>
-            </div>
-
-            <nav className={styles.footerLinks} aria-label="Footer">
-              <span>EXPLORE</span>
-              <Link href="/">HOME</Link>
-              <Link href="/MissionHistory">ABOUT US</Link>
-              <Link href="/hierarchy">OUR TEAM</Link>
-              <Link href="/Archives">ARCHIVES</Link>
-              <Link href="/merch">MERCH</Link>
-              <a href="https://portal.nimuneg.org" target="_blank" rel="noopener noreferrer">
-                PORTAL
-              </a>
-            </nav>
-
-            <address className={styles.footerContact}>
-              <span>CONTACT</span>
-              <a href={ic27Contact.phoneHref}>
-                <FaPhoneAlt aria-hidden="true" />
-                {ic27Contact.phone}
-              </a>
-              <a href={`mailto:${ic27Contact.email}`}>
-                <FaEnvelope aria-hidden="true" />
-                {ic27Contact.email}
-              </a>
-              <p>
-                <FaMapMarkerAlt aria-hidden="true" />
-                {ic27Contact.address}
-              </p>
-            </address>
-          </div>
-
-          <p className={styles.footerCopy}>© {new Date().getFullYear()} NIMUN. ALL RIGHTS RESERVED.</p>
-        </footer>
+        <IC27Footer />
       </main>
     </>
   )

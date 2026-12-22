@@ -26,7 +26,26 @@ export const ic27Details: IC27Detail[] = [
   },
 ]
 
+export interface IC27Chair {
+  name: string
+  /** e.g. 'CHAIR' or 'CO-CHAIR' */
+  role: string
+  /** Portrait under public/, e.g. "/image/png/IC'27/councils/chairs/name.jpg" */
+  photo?: string
+}
+
+export interface IC27Photo {
+  src: string
+  alt: string
+}
+
+/**
+ * One council: its card on the IC'27 page and its own page at /IC27/<slug>.
+ * An empty topics, chairs or photos list hides that section on the live site.
+ * In `npm run dev` the page shows a dashed box there instead, as a reminder.
+ */
 export interface IC27Council {
+  slug: string
   number: string
   /** Short mark shown large on the card */
   mark: string
@@ -37,48 +56,83 @@ export interface IC27Council {
   fullName: string
   /** Council emblem in brand blue, shown on the card instead of the outlined mark */
   logo?: string
-  topic: string
-  chairs: string
+  /** Same text as the /apply form */
+  description: string
+  /** Three words shown under the description */
+  keywords: string[]
+  /** e.g. 'BEGINNER', 'INTERMEDIATE' or 'ADVANCED' */
+  level?: string
+  topics: string[]
+  chairs: IC27Chair[]
+  photos: IC27Photo[]
   studyGuideUrl?: string
 }
 
 export const ic27Councils: IC27Council[] = [
   {
+    slug: 'press',
     number: '01',
     mark: 'PRESS',
     name: 'PRESS',
     fullName: 'Press Corps',
     logo: "/image/png/IC'27/councils/press.png",
-    topic: TBA, // PLACEHOLDER
-    chairs: TBA, // PLACEHOLDER
+    description:
+      'The Press Committee serves as the voice and lens of NIMUN. It holds the responsibility of documenting and covering every session, debate, and crisis through timely reporting on social media platforms and creative storytelling. Members of Press act as journalists, covering the conference from multiple perspectives while ensuring accuracy and professionalism through interviews, social media posts and more. Press is the committee that highlights the importance of diplomacy and captures the atmosphere of NIMUN for all delegates.',
+    keywords: ['REPORT', 'CAPTURE', 'WRITE'],
+    level: undefined, // PLACEHOLDER
+    topics: [], // PLACEHOLDER
+    chairs: [], // PLACEHOLDER
+    photos: [], // PLACEHOLDER
+    studyGuideUrl: undefined, // PLACEHOLDER
   },
   {
+    slug: 'unhcr',
     number: '02',
     mark: 'UNHCR',
     name: 'UNHCR',
     fullName: 'United Nations High Commissioner for Refugees',
     logo: "/image/png/IC'27/councils/unhcr.png",
-    topic: TBA, // PLACEHOLDER
-    chairs: TBA, // PLACEHOLDER
+    description:
+      'UNHCR protects and supports people forced to flee conflict, persecution, or disaster. Delegates work on life-saving aid and long-term solutions such as safe return, resettlement, and integration.',
+    keywords: ['AID', 'SHELTER', 'DIGNITY'],
+    level: undefined, // PLACEHOLDER
+    topics: [], // PLACEHOLDER
+    chairs: [], // PLACEHOLDER
+    photos: [], // PLACEHOLDER
+    studyGuideUrl: undefined, // PLACEHOLDER
   },
   {
+    slug: 'itu',
     number: '03',
     mark: 'ITU',
     name: 'ITU',
     fullName: 'International Telecommunication Union',
     logo: "/image/png/IC'27/councils/itu.png",
-    topic: TBA, // PLACEHOLDER
-    chairs: TBA, // PLACEHOLDER
+    description:
+      'The ITU is the UN agency for information and communication technologies. Delegates debate how the world connects: digital access, cybersecurity, emerging technologies, and the global rules that govern them.',
+    keywords: ['ACCESS', 'CYBERSECURITY', 'TECHNOLOGY'],
+    level: undefined, // PLACEHOLDER
+    topics: [], // PLACEHOLDER
+    chairs: [], // PLACEHOLDER
+    photos: [], // PLACEHOLDER
+    studyGuideUrl: undefined, // PLACEHOLDER
   },
   {
+    slug: 'security-council',
     number: '04',
     mark: 'SC',
     name: 'SECURITY COUNCIL',
     highlight: 'COUNCIL',
     fullName: 'United Nations Security Council',
     logo: "/image/png/IC'27/councils/security-council.png",
-    topic: TBA, // PLACEHOLDER
-    chairs: TBA, // PLACEHOLDER
+    description:
+      'The Security Council holds primary responsibility for maintaining international peace and security. Delegates respond to conflicts and threats with decisive measures such as sanctions, peacekeeping operations, and binding resolutions.',
+    keywords: ['PEACE', 'SECURITY', 'GLOBAL'],
+    level: undefined, // PLACEHOLDER
+    topics: [], // PLACEHOLDER
+    chairs: [], // PLACEHOLDER
+    photos: [], // PLACEHOLDER
+    studyGuideUrl: undefined, // PLACEHOLDER
   },
 ]
 
