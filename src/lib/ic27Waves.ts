@@ -1,6 +1,6 @@
 // IC'27 delegate payment waves, taken from the "IC'27 payment policy" Google Sheet.
 // The policy images/PDFs still show older, lower prices; the numbers below are the right ones.
-// Dates are in January 2027 and a deadline day is inclusive (it closes at the end of that day, Cairo time).
+// Dates run from December 2026 into January 2027. A deadline day is inclusive (it closes at the end of that day, Cairo time).
 // The payment page (/payment) moves to the next wave by itself when a deadline passes or a
 // wave's seats are taken, see getPaymentStatus below.
 // The application form (/apply) goes by date only. To force a wave there, set
@@ -41,9 +41,9 @@ export const IC27_WAVES: Ic27Wave[] = [
     fullPayment: 1100,
     deposit: 550,
     seats: 15,
-    deadline: '03/01/2027',
-    refunds: [{ percent: 25, until: '05/01/2027' }],
-    noRefundsFrom: '06/01/2027',
+    deadline: '25/12/2026',
+    refunds: [{ percent: 25, until: '27/12/2026' }],
+    noRefundsFrom: '28/12/2026',
     policyImage: `${DOCS}/Wave%201.png`,
   },
   {
@@ -51,13 +51,13 @@ export const IC27_WAVES: Ic27Wave[] = [
     fullPayment: 1300,
     deposit: 650,
     seats: 25,
-    deadline: '08/01/2027',
+    deadline: '30/12/2026',
     refunds: [
-      { percent: 75, until: '09/01/2027' },
-      { percent: 50, until: '11/01/2027' },
-      { percent: 25, until: '13/01/2027' },
+      { percent: 75, until: '31/12/2026' },
+      { percent: 50, until: '02/01/2027' },
+      { percent: 25, until: '04/01/2027' },
     ],
-    noRefundsFrom: '14/01/2027',
+    noRefundsFrom: '05/01/2027',
     policyImage: `${DOCS}/Wave%202.png`,
   },
   {
@@ -65,13 +65,13 @@ export const IC27_WAVES: Ic27Wave[] = [
     fullPayment: 1400,
     deposit: 750,
     seats: 20,
-    deadline: '15/01/2027',
+    deadline: '06/01/2027',
     refunds: [
-      { percent: 75, until: '16/01/2027' },
-      { percent: 50, until: '18/01/2027' },
-      { percent: 25, until: '20/01/2027' },
+      { percent: 75, until: '07/01/2027' },
+      { percent: 50, until: '09/01/2027' },
+      { percent: 25, until: '11/01/2027' },
     ],
-    noRefundsFrom: '21/01/2027',
+    noRefundsFrom: '12/01/2027',
     policyImage: `${DOCS}/Wave%203.png`,
   },
   {
@@ -79,9 +79,9 @@ export const IC27_WAVES: Ic27Wave[] = [
     fullPayment: 1600,
     deposit: 800,
     seats: 40,
-    deadline: '20/01/2027',
-    refunds: [{ percent: 25, until: '21/01/2027' }],
-    noRefundsFrom: '22/01/2027',
+    deadline: '11/01/2027',
+    refunds: [{ percent: 25, until: '12/01/2027' }],
+    noRefundsFrom: '13/01/2027',
     policyImage: `${DOCS}/Wave%204.png`,
   },
 ]
@@ -93,7 +93,7 @@ const WAITLIST_PRICING_WAVE: Ic27Wave = IC27_WAVES[IC27_WAVES.length - 1]!
 export const FIRST_WAVE: Ic27Wave = IC27_WAVES[0]!
 
 /** First day the payment page accepts submissions, dd/mm/yyyy (from midnight, Cairo time). */
-export const PAYMENTS_OPEN_ON = '01/01/2027'
+export const PAYMENTS_OPEN_ON = '23/12/2026'
 
 const parseDate = (ddmmyyyy: string): [number, number, number] => {
   const [dd = 1, mm = 1, yyyy = 2027] = ddmmyyyy.split('/').map(Number)
@@ -108,7 +108,7 @@ const endOfDayCairo = (ddmmyyyy: string) => {
 
 const startOfDayCairo = (ddmmyyyy: string) => endOfDayCairo(ddmmyyyy) + 1000 - 24 * 60 * 60 * 1000
 
-/** "03/01/2027" -> "3 January 2027" */
+/** "25/12/2026" -> "25 December 2026" */
 export const formatWaveDate = (ddmmyyyy: string) => {
   const [dd, mm, yyyy] = parseDate(ddmmyyyy)
   const month = new Date(Date.UTC(yyyy, mm - 1, 1)).toLocaleString('en-GB', { month: 'long', timeZone: 'UTC' })

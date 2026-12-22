@@ -177,4 +177,4 @@ After changing the script, use **Deploy → Manage deployments → Edit → New 
 - Don't rename the columns or the form's questions. You can add your own columns to the right.
 - If the sheet can't be reached, the page shows "Please try again" instead of risking a wrong price.
 - Without `PAYMENT_WEBHOOK_URL`, `npm run dev` runs the page as a preview that saves nothing. Open
-  `/payment?date=2027-01-05` to see it on a given day.
+  `/payment?date=2026-12-24` to see it on a given day.

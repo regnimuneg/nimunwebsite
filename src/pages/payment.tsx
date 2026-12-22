@@ -55,7 +55,7 @@ const CLOSED_SCREENS = {
   },
 }
 
-/** ?date=2027-01-05 previews that day. It only works with `npm run dev`. */
+/** ?date=2026-12-24 previews that day. It only works with `npm run dev`. */
 const previewDate = () => new URLSearchParams(window.location.search).get('date') ?? undefined
 
 const fetchStatus = async (): Promise<PaymentStatusResponse> => {

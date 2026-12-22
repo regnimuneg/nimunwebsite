@@ -5,7 +5,7 @@ import { getPaymentStatus, type PaymentStatus } from '@/lib/ic27Waves'
 const WEBHOOK_URL = process.env.PAYMENT_WEBHOOK_URL
 
 // With `npm run dev` and no webhook set, the page can be tried out without saving anything:
-// open /payment?date=2027-01-05 to see it as it will look on that day.
+// open /payment?date=2026-12-24 to see it as it will look on that day.
 export const IS_PREVIEW = process.env.NODE_ENV === 'development' && !WEBHOOK_URL
 
 type WebhookResult = { ok?: boolean; error?: string; [key: string]: unknown }
