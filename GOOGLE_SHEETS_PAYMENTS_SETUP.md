@@ -91,6 +91,12 @@ function savePayment(data) {
     FIELDS.forEach(function (field) {
       if (field[0] in values) row[columns[field[0]]] = values[field[0]];
     });
+    // The form has a proof of payment question for each payment method
+    const proofAt = proofColumn(sheet, answers['Payment Method'], columns['Proof of Payment']);
+    if (proofAt !== columns['Proof of Payment']) {
+      row[proofAt] = row[columns['Proof of Payment']];
+      row[columns['Proof of Payment']] = '';
+    }
     sheet.appendRow(row);
     SpreadsheetApp.flush();
     return { ok: true };
@@ -150,6 +156,18 @@ function findColumns(sheet) {
   return columns;
 }
 
+// With one proof column, that one. With several (one per payment method in the form), the one
+// whose title names the method, or else by order: the first for Telda, the second for Instapay.
+function proofColumn(sheet, method, fallback) {
+  const headers = sheet.getRange(1, 1, 1, sheet.getLastColumn()).getValues()[0].map(clean);
+  const proofs = [];
+  headers.forEach(function (header, i) { if ((' ' + header + ' ').indexOf(' proof ') !== -1) proofs.push(i); });
+  if (proofs.length < 2) return fallback;
+  const named = proofs.find(function (i) { return headers[i].indexOf(clean(method)) !== -1; });
+  if (named !== undefined) return named;
+  return clean(method) === 'instapay' ? proofs[1] : proofs[0];
+}
+
 function readRows(sheet, columns) {
   return sheet.getDataRange().getValues().slice(1).map(function (values) {
     const row = {};
@@ -194,6 +212,9 @@ After changing the script, use **Deploy → Manage deployments → Edit → New 
 
 ## Good to know
 
+- The form asks for proof of payment in a different section for each payment method, so the sheet
+  has a proof column for each. The script puts each receipt in its method's column: the column whose
+  title names the method, or else the first proof column for Telda and the second for Instapay.
 - Keep the Google Form itself closed, so everyone pays through the website. Answers sent through the
   form have no **Wave**, so they don't take a seat.
 - Each website payment takes one seat. Seats a wave doesn't sell carry over to the next wave. If a payment turns out to be invalid, delete its row to free

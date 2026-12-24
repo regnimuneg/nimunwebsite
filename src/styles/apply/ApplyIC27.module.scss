@@ -1103,6 +1103,20 @@ $mono: $font-secondary;
   }
 }
 
+.methodDetails {
+  margin-bottom: 0;
+}
+
+.instapayQr {
+  display: block;
+  width: 100%;
+  max-width: 220px;
+  height: auto;
+  margin: 14px auto 0;
+  border: 1.5px solid $ink;
+  background: #fff;
+}
+
 .waveName {
   margin: 0 !important;
   font-family: $display;

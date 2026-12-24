@@ -564,13 +564,42 @@ The deadline to submit this form is ${deadline}. Late submissions may affect the
               </h2>
               <div className={styles.fields}>
                 {renderChoices('paymentMethod', 'Payment Method', PAYMENT_METHODS)}
+                {fields.paymentMethod === 'Telda' && (
+                  <div className={`${styles.waveSummary} ${styles.methodDetails}`}>
+                    <p className={styles.waveName}>Pay with Telda</p>
+                    <p>
+                      Send the amount to <strong>{IC27_PAYMENT_METHODS.telda}</strong>, then upload a screenshot of the
+                      transfer below.
+                    </p>
+                  </div>
+                )}
+                {fields.paymentMethod === 'Instapay' && (
+                  <div className={`${styles.waveSummary} ${styles.methodDetails}`}>
+                    <p className={styles.waveName}>Pay with Instapay</p>
+                    <p>
+                      Send the amount to{' '}
+                      <a href={IC27_PAYMENT_METHODS.instapayUrl} target="_blank" rel="noopener noreferrer">
+                        <strong>{IC27_PAYMENT_METHODS.instapay}</strong>
+                      </a>{' '}
+                      or scan the code with the InstaPay app, then upload a screenshot of the transfer below.
+                    </p>
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    <img
+                      className={styles.instapayQr}
+                      src="/image/ic27/instapay-qr.png"
+                      alt={`InstaPay QR code for ${IC27_PAYMENT_METHODS.instapay}`}
+                      width={288}
+                      height={288}
+                    />
+                  </div>
+                )}
                 {renderChoices(
                   'paymentOption',
                   'Payment Option',
                   PAYMENT_OPTIONS,
                   (choice) => `${choice} (${choice === 'Deposit' ? wave.deposit : wave.fullPayment} EGP)`
                 )}
-                {renderFile('proof', 'Proof of Payment')}
+                {renderFile('proof', 'Kindly upload proof of payment')}
               </div>
             </section>
 
