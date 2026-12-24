@@ -169,7 +169,7 @@ function clean(value) {
 }
 
 function same(a, b) {
-  return clean(a) === clean(b);
+  return String(a).trim().toLowerCase() === String(b).trim().toLowerCase();
 }
 
 function run(action) {
