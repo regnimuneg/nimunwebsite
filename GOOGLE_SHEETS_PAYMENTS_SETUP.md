@@ -18,11 +18,22 @@ Use the account that owns the form. Open the form, go to **Responses** and choos
 
 ```javascript
 const FOLDER_NAME = "IC'27 Payment Files";
-// The Google Form's question titles, then the columns only the website fills in
-const HEADERS = [
-  'Timestamp', 'First Name', 'Last Name', 'Phone Number', 'Email Address', 'Council',
-  'Kindly upload your National ID', 'Payment Method', 'Payment Option',
-  'Proof of Payment', 'Amount (EGP)', 'Wave',
+// Each value the website saves, and words that find its column. A column whose title contains
+// those words is reused (so "Upload your proof of payment" still counts as Proof of Payment).
+// A column that isn't found is added on the right with the name shown here.
+const FIELDS = [
+  ['Timestamp', 'timestamp'],
+  ['First Name', 'first name'],
+  ['Last Name', 'last name'],
+  ['Phone Number', 'phone'],
+  ['Email Address', 'email'],
+  ['Council', 'council'],
+  ['Kindly upload your National ID', 'national id'],
+  ['Payment Method', 'payment method'],
+  ['Payment Option', 'payment option'],
+  ['Proof of Payment', 'proof'],
+  ['Amount (EGP)', 'amount'],
+  ['Wave', 'wave'],
 ];
 
 // Run this once by hand before deploying
@@ -34,7 +45,8 @@ function setup() {
 // How many seats are taken, all waves together
 function doGet() {
   return run(function () {
-    return { ok: true, seatsTaken: countSeats(readRows(getSheet())) };
+    const sheet = getSheet();
+    return { ok: true, seatsTaken: countSeats(readRows(sheet, findColumns(sheet))) };
   });
 }
 
@@ -58,11 +70,12 @@ function savePayment(data) {
   lock.waitLock(30000);
   try {
     const sheet = getSheet();
-    const rows = readRows(sheet);
+    const columns = findColumns(sheet);
+    const rows = readRows(sheet, columns);
     const answers = data.answers;
 
     const isDuplicate = rows.some(function (row) {
-      return same(row['email address'], answers['Email Address']) || same(row['phone number'], answers['Phone Number']);
+      return same(row['Email Address'], answers['Email Address']) || same(row['Phone Number'], answers['Phone Number']);
     });
     if (isDuplicate) return { ok: false, error: 'DUPLICATE' };
     if (countSeats(rows) >= data.seatLimit) return { ok: false, error: 'WAVE_FULL' };
@@ -74,11 +87,11 @@ function savePayment(data) {
       'Kindly upload your National ID': fileLink(data.nationalIdFile),
       'Proof of Payment': fileLink(data.proofFile),
     });
-    const byColumn = {};
-    Object.keys(values).forEach(function (header) { byColumn[clean(header)] = values[header]; });
-    sheet.appendRow(readHeaders(sheet).map(function (header) {
-      return header in byColumn ? byColumn[header] : '';
-    }));
+    const row = new Array(sheet.getLastColumn()).fill('');
+    FIELDS.forEach(function (field) {
+      if (field[0] in values) row[columns[field[0]]] = values[field[0]];
+    });
+    sheet.appendRow(row);
     SpreadsheetApp.flush();
     return { ok: true };
   } finally {
@@ -112,8 +125,9 @@ function getSheet() {
   const sheet = sheets.find(function (tab) { return tab.getFormUrl(); });
   if (!sheet) throw new Error('No tab in this spreadsheet is linked to a Google Form');
 
-  const existing = readHeaders(sheet);
-  const missing = HEADERS.filter(function (header) { return existing.indexOf(clean(header)) === -1; });
+  const found = findColumns(sheet);
+  const missing = FIELDS.filter(function (field) { return found[field[0]] === undefined; })
+    .map(function (field) { return field[0]; });
   if (missing.length) {
     sheet.getRange(1, sheet.getLastColumn() + 1, 1, missing.length).setValues([missing]);
     SpreadsheetApp.flush();
@@ -121,27 +135,37 @@ function getSheet() {
   return sheet;
 }
 
-function readHeaders(sheet) {
-  if (sheet.getLastColumn() === 0) return [];
-  return sheet.getRange(1, 1, 1, sheet.getLastColumn()).getValues()[0].map(clean);
+// Which column holds each value: the first column whose title contains its words
+function findColumns(sheet) {
+  const headers = sheet.getLastColumn() === 0 ? [] :
+    sheet.getRange(1, 1, 1, sheet.getLastColumn()).getValues()[0].map(clean);
+  const columns = {};
+  const used = [];
+  FIELDS.forEach(function (field) {
+    const index = headers.findIndex(function (header, i) {
+      return used.indexOf(i) === -1 && (' ' + header + ' ').indexOf(' ' + field[1] + ' ') !== -1;
+    });
+    if (index !== -1) { columns[field[0]] = index; used.push(index); }
+  });
+  return columns;
 }
 
-function readRows(sheet) {
-  const data = sheet.getDataRange().getValues();
-  return data.slice(1).map(function (values) {
+function readRows(sheet, columns) {
+  return sheet.getDataRange().getValues().slice(1).map(function (values) {
     const row = {};
-    data[0].forEach(function (header, index) { row[clean(header)] = values[index]; });
+    Object.keys(columns).forEach(function (name) { row[name] = values[columns[name]]; });
     return row;
   });
 }
 
 // Only rows with a wave count, so test answers sent through the Google Form don't take seats
 function countSeats(rows) {
-  return rows.filter(function (row) { return row['wave']; }).length;
+  return rows.filter(function (row) { return row['Wave']; }).length;
 }
 
+// Lower case, with punctuation and extra spaces taken out: "Proof of Payment *" -> "proof of payment"
 function clean(value) {
-  return String(value).trim().toLowerCase();
+  return String(value).toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
 }
 
 function same(a, b) {
@@ -174,7 +198,9 @@ After changing the script, use **Deploy → Manage deployments → Edit → New 
   form have no **Wave**, so they don't take a seat.
 - Each website payment takes one seat. Seats a wave doesn't sell carry over to the next wave. If a payment turns out to be invalid, delete its row to free
   the seat and let that person submit again.
-- Don't rename the columns or the form's questions. You can add your own columns to the right.
+- The script finds the form's columns by their words ("proof", "national id", "phone" and so on), so
+  small differences in a question's title are fine. Don't put those words in other questions. You can
+  add your own columns to the right.
 - If the sheet can't be reached, the page shows "Please try again" instead of risking a wrong price.
 - Without `PAYMENT_WEBHOOK_URL`, `npm run dev` runs the page as a preview that saves nothing. Open
   `/payment?date=2027-01-05` to see it on a given day.
