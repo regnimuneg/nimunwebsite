@@ -2,7 +2,7 @@ import Head from 'next/head'
 import { useEffect, useRef, useState } from 'react'
 import ApplyFormHeader from '@/components/apply/ApplyFormHeader'
 import { ic27Contact } from '@/data/ic27'
-import { IC27_PAYMENT_METHODS, PAYMENTS_OPEN_ON, formatWaveDate } from '@/lib/ic27Waves'
+import { IC27_PAYMENT_METHODS, IC27_WAVES, PAYMENTS_OPEN_ON, formatWaveDate } from '@/lib/ic27Waves'
 import {
   EMPTY_PAYMENT_FIELDS,
   MAX_FILE_MB,
@@ -16,6 +16,22 @@ import {
   type PaymentStatusResponse,
 } from '@/lib/ic27Payment'
 import styles from '@/styles/apply/ApplyIC27.module.scss'
+
+/** "03/01/2027" -> "3 Jan" */
+const shortDate = (ddmmyyyy: string) => formatWaveDate(ddmmyyyy).replace(/ (\w{3})\w* \d{4}$/, ' $1')
+
+/** The day after a dd/mm/yyyy date, in the same format */
+const nextDay = (ddmmyyyy: string) => {
+  const [dd = 1, mm = 1, yyyy = 2027] = ddmmyyyy.split('/').map(Number)
+  const date = new Date(Date.UTC(yyyy, mm - 1, dd + 1))
+  return `${date.getUTCDate()}/${date.getUTCMonth() + 1}/${date.getUTCFullYear()}`
+}
+
+/** Each wave with the day it starts, if the waves before it don't sell out early */
+const WAVE_POLICY = IC27_WAVES.map((wave, index) => ({
+  ...wave,
+  startsOn: index === 0 ? PAYMENTS_OPEN_ON : nextDay(IC27_WAVES[index - 1]?.deadline ?? PAYMENTS_OPEN_ON),
+}))
 
 // IC'27 payment confirmation form, the website version of the "NIMUN IC'27 Payment
 // Confirmation" Google Form. Amounts and deadline follow the current wave (src/lib/ic27Waves.ts).
@@ -531,6 +547,54 @@ The deadline to submit this form is ${deadline}. Late submissions may affect the
                     </dd>
                   </div>
                 </dl>
+              </div>
+              <div className={`${styles.waveSummary} ${styles.wavePolicy}`}>
+                <p className={styles.waveName}>Wave policy</p>
+                <div className={styles.policyTableWrap}>
+                  <table className={styles.policyTable}>
+                    <thead>
+                      <tr>
+                        <th scope="col">Wave</th>
+                        <th scope="col">Dates</th>
+                        <th scope="col">Full payment</th>
+                        <th scope="col">Deposit</th>
+                        <th scope="col">Seats</th>
+                        <th scope="col">Refunds</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {WAVE_POLICY.map((policy) => (
+                        <tr key={policy.name} className={policy.name === wave.name ? styles.currentWave : undefined}>
+                          <th scope="row">
+                            {policy.name}
+                            {policy.name === wave.name && <small> (now)</small>}
+                          </th>
+                          <td data-label="Dates">
+                            {shortDate(policy.startsOn)} to {shortDate(policy.deadline)}
+                          </td>
+                          <td data-label="Full payment">{policy.fullPayment} EGP</td>
+                          <td data-label="Deposit">{policy.deposit} EGP</td>
+                          <td data-label="Seats">{policy.seats}</td>
+                          <td data-label="Refunds">
+                            <span>
+                              {policy.refunds.map((step) => (
+                                <span key={step.until} className={styles.refundStep}>
+                                  {step.percent}% until {shortDate(step.until).replace(' ', '\u00a0')}
+                                </span>
+                              ))}
+                              <span className={styles.refundStep}>No refunds from {shortDate(policy.noRefundsFrom).replace(' ', '\u00a0')}</span>
+                            </span>
+                          </td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+                <p>
+                  Each wave ends at 11:59 PM Cairo time on its last day, or earlier if its seats are filled. When a
+                  wave fills up, the next wave&apos;s price starts right away. Seats a wave doesn&apos;t sell move on
+                  to the next wave.
+                </p>
               </div>
             </section>
 
