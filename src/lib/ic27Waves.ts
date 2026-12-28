@@ -1,6 +1,6 @@
 // IC'27 delegate payment waves, taken from the "IC'27 payment policy" Google Sheet.
 // The policy images/PDFs still show older, lower prices; the numbers below are the right ones.
-// Dates are in January 2027 and a deadline day is inclusive (it closes at the end of that day, Cairo time).
+// Payments open 29 December 2026; the wave dates are in January 2027. A deadline day is inclusive (it closes at the end of that day, Cairo time).
 // The payment page (/payment) moves to the next wave by itself when a deadline passes or a
 // wave's seats are taken, see getPaymentStatus below.
 // The application form (/apply) goes by date only. To force a wave there, set
@@ -93,7 +93,7 @@ const WAITLIST_PRICING_WAVE: Ic27Wave = IC27_WAVES[IC27_WAVES.length - 1]!
 export const FIRST_WAVE: Ic27Wave = IC27_WAVES[0]!
 
 /** First day the payment page accepts submissions, dd/mm/yyyy (from midnight, Cairo time). */
-export const PAYMENTS_OPEN_ON = '01/01/2027'
+export const PAYMENTS_OPEN_ON = '29/12/2026'
 
 const parseDate = (ddmmyyyy: string): [number, number, number] => {
   const [dd = 1, mm = 1, yyyy = 2027] = ddmmyyyy.split('/').map(Number)
