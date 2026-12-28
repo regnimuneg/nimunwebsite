@@ -1,5 +1,5 @@
 import type { NextApiRequest, NextApiResponse } from 'next'
-import { EMPTY_PAYMENT_FIELDS, validatePaymentFields, type PaymentFields } from '@/lib/ic27Payment'
+import { EMPTY_PAYMENT_FIELDS, normalizePhone, validatePaymentFields, type PaymentFields } from '@/lib/ic27Payment'
 import { IS_PREVIEW, callPaymentWebhook, isRateLimited, readPaymentStatus } from '@/lib/server/payment'
 
 export const maxDuration = 60
@@ -50,7 +50,7 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
       answers: {
         'First Name': plainText(fields.firstName),
         'Last Name': plainText(fields.lastName),
-        'Phone Number': fields.phone,
+        'Phone Number': normalizePhone(fields.phone),
         'Email Address': plainText(fields.email.toLowerCase()),
         Council: fields.council,
         'Payment Method': fields.paymentMethod,

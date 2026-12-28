@@ -168,6 +168,13 @@ export default function Payment() {
     clearError(key)
   }
 
+  // Check a typed answer as soon as the person leaves the field, not only on submit
+  const checkField = (key: keyof PaymentFields) => {
+    if (!fields[key].trim()) return
+    const problem = validatePaymentFields(fields)[key]
+    if (problem) setErrors((previous) => ({ ...previous, [key]: problem }))
+  }
+
   const chooseFile = (kind: PaymentFileKind, file: File | undefined) => {
     if (!file) return
     const problem = fileProblem(file)
@@ -335,6 +342,7 @@ export default function Payment() {
         {...input}
         value={fields[key]}
         onChange={(event) => setField(key, event.target.value)}
+        onBlur={() => checkField(key)}
         aria-invalid={!!errors[key]}
         aria-describedby={errors[key] ? `${key}-error` : undefined}
       />
