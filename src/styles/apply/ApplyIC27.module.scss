@@ -1445,3 +1445,8 @@ $mono: $font-secondary;
   height: 1px;
   overflow: hidden;
 }
+
+// "Pay now" button under the payment methods, down to the form
+.payNowBtn {
+  margin-top: 24px;
+}
