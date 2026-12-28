@@ -174,10 +174,7 @@ const IC27: NextPage = () => {
               WHERE DIPLOMACY MEETS THE NEXT GENERATION OF GLOBAL LEADERS.
             </p>
             <div className={styles.heroActions}>
-              <Link href="/apply" className={styles.registerButton}>
-                REGISTER NOW
-              </Link>
-              <Link href="/payment" className={styles.ghostButton}>
+              <Link href="/payment" className={styles.registerButton}>
                 PAYMENT
               </Link>
               <a href="#councils" className={styles.ghostButton}>
