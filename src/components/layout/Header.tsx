@@ -11,8 +11,8 @@ import Link from 'next/link'
 function RightSideElements() {
   return (
     <div className={styles.rightSideContainer}>
-      <Link href="/apply" className={styles.applyButton}>
-        APPLY NOW
+      <Link href="/payment" className={styles.applyButton}>
+        PAYMENT
       </Link>
     </div>
   )

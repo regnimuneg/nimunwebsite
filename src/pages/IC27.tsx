@@ -131,13 +131,13 @@ const IC27: NextPage = () => {
                 </Link>
               )
             })}
-            <Link href="/apply" className={styles.navApply} onClick={() => setMenuOpen(false)}>
-              APPLY NOW
+            <Link href="/payment" className={styles.navApply} onClick={() => setMenuOpen(false)}>
+              PAYMENT
             </Link>
           </nav>
 
-          <Link href="/apply" className={styles.applyTop}>
-            APPLY NOW
+          <Link href="/payment" className={styles.applyTop}>
+            PAYMENT
           </Link>
 
           <button
@@ -446,8 +446,8 @@ const IC27: NextPage = () => {
               READY TO MAKE AN <b>IMPACT?</b>
             </h2>
             <p className={styles.impactLead}>JOIN A DIVERSE COMMUNITY OF STUDENTS, LEADERS AND CHANGE-MAKERS.</p>
-            <Link href="/apply" className={styles.registerButton}>
-              APPLY NOW
+            <Link href="/payment" className={styles.registerButton}>
+              PAYMENT
             </Link>
             <span className={styles.blueSwish} aria-hidden="true">
               <Image src={ARC} alt="" fill sizes="200px" />

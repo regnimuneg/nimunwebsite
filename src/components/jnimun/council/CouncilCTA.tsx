@@ -58,8 +58,8 @@ export default function CouncilCTA({ council }: CouncilCTAProps) {
           <Link href="/JNIMUN#councils" className={styles.ctaBackBtn}>
             Back to Councils
           </Link>
-          <Link href="/apply" className={styles.ctaApplyBtn}>
-            Apply Now
+          <Link href="/payment" className={styles.ctaApplyBtn}>
+            Payment
           </Link>
         </div>
       </div>

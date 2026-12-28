@@ -309,8 +309,8 @@ const JNIMUN: NextPage = () => {
 
           {/* APPLY NOW Button - positioned near bottom of hero */}
           <div className={styles.learnMoreWrapper}>
-            <Link href="/apply" className={styles.learnMoreBtn}>
-              <span className={styles.learnMoreText}>APPLY NOW</span>
+            <Link href="/payment" className={styles.learnMoreBtn}>
+              <span className={styles.learnMoreText}>PAYMENT</span>
             </Link>
           </div>
 
