@@ -4,6 +4,7 @@ import {
   APPLICATIONS_CLOSED_REASON,
   getActiveWave,
   getSeatLimit,
+  getWaveByName,
   waveStatusFields,
 } from '@/lib/ic27Waves'
 
@@ -81,12 +82,14 @@ export default async function handler(
     if (data && data.ok) {
       const totalCount = typeof data.totalCount === 'number' ? data.totalCount : 0
       const isLimitReached = totalCount >= getSeatLimit()
-      const isOpen = !isLimitReached && process.env.NEXT_PUBLIC_FORM_IS_OPEN !== 'false'
+      const webhookWave = typeof data.activeWave === 'string' ? getWaveByName(data.activeWave) : undefined
+      const activeWaveFields = webhookWave ? waveStatusFields(webhookWave) : waveFields
+      const isOpen = data.isOpen !== false && !isLimitReached && process.env.NEXT_PUBLIC_FORM_IS_OPEN !== 'false'
 
       return res.status(200).json({
         ok: true,
         isOpen,
-        ...waveFields,
+        ...activeWaveFields,
         limit: getSeatLimit(),
         totalCount,
         reason: isLimitReached ? 'Applications have closed as we have reached the maximum limit of responses. Thank you for your interest!' : undefined

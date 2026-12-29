@@ -173,11 +173,32 @@ export default async function handler(
         return res.status(400).json({ ok: false, error: webhookError })
       }
       // apply.tsx reloads the form with the new prices when it sees this code
-      if (webhookError === 'WAVE_MISMATCH') {
+      const waveErrorText = [webhookError, data?.message, data?.data?.message]
+        .filter((value): value is string => typeof value === 'string')
+        .join(' ')
+      const waveFromMessage = waveErrorText.match(
+        /(?:currently\s+in|(?:we are|we're)\s+in|current(?:ly)?\s+wave(?:\s+is)?|active\s+wave(?:\s+is)?)\s*[:=-]?\s*(wave\s*\d+|waitlist)/i
+      )?.[1]
+      const expectedWave = [
+        data?.expectedWave,
+        data?.currentWave,
+        data?.activeWave,
+        data?.data?.expectedWave,
+        data?.data?.currentWave,
+        data?.data?.activeWave,
+        waveFromMessage,
+      ].find((value) => typeof value === 'string' && value.trim())
+      const waveMismatch =
+        webhookError.trim().toUpperCase() === 'WAVE_MISMATCH' ||
+        (typeof sessionWave === 'string' &&
+          typeof expectedWave === 'string' &&
+          sessionWave.trim().replace(/\s+/g, '').toLowerCase() !== expectedWave.trim().replace(/\s+/g, '').toLowerCase()) ||
+        (/\bwave\b/i.test(waveErrorText) && /\b(over|closed|ended|mismatch|full)\b/i.test(waveErrorText))
+      if (waveMismatch) {
         return res.status(400).json({
           ok: false,
           error: 'WAVE_MISMATCH',
-          data: { expectedWave: typeof data?.expectedWave === 'string' ? data.expectedWave : data?.data?.expectedWave },
+          data: { expectedWave },
         })
       }
       return res.status(response.ok ? 400 : 502).json({ ok: false, error: GENERIC_ERROR })

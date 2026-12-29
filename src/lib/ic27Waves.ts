@@ -103,7 +103,8 @@ export const formatWaveDate = (ddmmyyyy: string) => {
 
 export const getWaveByName = (name: string): Ic27Wave | undefined => {
   if (name === 'Waitlist') return { ...WAITLIST_PRICING_WAVE, name: 'Waitlist' }
-  return IC27_WAVES.find((wave) => wave.name.toLowerCase() === name.trim().toLowerCase())
+  const normalize = (value: string) => value.replace(/\s+/g, '').toLowerCase()
+  return IC27_WAVES.find((wave) => normalize(wave.name) === normalize(name))
 }
 
 /** The wave whose deadline hasn't passed yet, or null once every wave has closed. */

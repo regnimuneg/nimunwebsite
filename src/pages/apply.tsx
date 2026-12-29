@@ -445,8 +445,20 @@ export default function Apply() {
       if (!response.ok) {
         // Handle wave mismatch — force reload to get fresh wave details
         if (result.error === 'WAVE_MISMATCH') {
+          let currentWave = result.data?.expectedWave
+          if (!currentWave) {
+            try {
+              const statusResponse = await fetch(`/api/apply-status?t=${Date.now()}`, {
+                headers: { 'Cache-Control': 'no-cache', Pragma: 'no-cache' },
+              })
+              const status = await statusResponse.json()
+              if (typeof status.activeWave === 'string') currentWave = status.activeWave
+            } catch (error) {
+              console.error('Error fetching the current wave after a wave mismatch:', error)
+            }
+          }
           alert(
-            `Pricing has been updated! The form will now reload with the latest ${result.data?.expectedWave || 'wave'} details. You will need to fill out the form again with the updated information.`
+            `${activeWaveName} is over. We are currently in ${currentWave || 'the current wave'}. Please pay the difference and include both payments in one PDF.`
           )
           reloadPage()
           return
