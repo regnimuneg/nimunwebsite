@@ -1097,6 +1097,13 @@ $mono: $font-secondary;
     grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
     gap: 10px;
     margin: 12px 0 0;
+
+    > div {
+      min-width: 0;
+      padding: 12px 14px;
+      border: 1.5px solid $ink;
+      overflow-wrap: anywhere;
+    }
   }
 
   dt {
