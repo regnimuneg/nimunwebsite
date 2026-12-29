@@ -305,15 +305,13 @@ export default function Payment() {
 
     isSending.current = true
     try {
-      const total = 1 + files.proof.length
-      setProgress(`Uploading 1 of ${total}...`)
+      // Shown while the files upload too; submit-payment makes the actual seat check
+      setProgress('Checking seat availability...')
       const nationalIdFile = await saveFile('nationalId', nationalId)
       const proofFiles: string[] = []
       for (const file of files.proof) {
-        setProgress(`Uploading ${proofFiles.length + 2} of ${total}...`)
         proofFiles.push(await saveFile('proof', file))
       }
-      setProgress('Submitting...')
       await postJson('/api/submit-payment/', {
         fields,
         nationalIdFile,
