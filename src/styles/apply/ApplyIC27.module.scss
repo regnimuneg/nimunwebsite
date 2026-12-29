@@ -629,6 +629,7 @@ $mono: $font-secondary;
   }
 
   input {
+    flex: 0 0 auto;
     width: 18px;
     height: 18px;
     margin: 0;
@@ -856,6 +857,7 @@ $mono: $font-secondary;
   flex-direction: column;
   align-items: center;
   gap: 8px;
+  max-width: 100%;
   font-family: $mono;
   font-weight: 700;
   color: $green;
@@ -883,7 +885,7 @@ $mono: $font-secondary;
 }
 
 .fileName {
-  max-width: 300px;
+  max-width: min(100%, 300px);
   margin: 0;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -1289,8 +1291,9 @@ $mono: $font-secondary;
     margin-left: auto;
   }
 
+  // minmax(0, …): a plain 1fr grows to fit a long file name and leaves the card
   .fields {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
 
     > .fieldHalf {
       grid-column: 1 / -1;
@@ -1341,7 +1344,7 @@ $mono: $font-secondary;
 
   .preferenceRow,
   .choiceGroup {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
   }
 
   .fileUploadArea {
