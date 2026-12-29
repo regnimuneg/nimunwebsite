@@ -178,7 +178,7 @@ function savePayment(data) {
       'Wave': wave.name,
       'Phone Number': "'" + answers['Phone Number'], // keeps the leading zero
       'Kindly upload your National ID': fileLink(data.nationalIdFile),
-      'Proof of Payment': fileLink(data.proofFile),
+      'Proof of Payment': [].concat(data.proofFile).map(fileLink).join('\n'), // one link per receipt
     });
     const row = new Array(sheet.getLastColumn()).fill('');
     FIELDS.forEach(function (field) {

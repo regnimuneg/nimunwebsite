@@ -28,6 +28,9 @@ export const EMPTY_PAYMENT_FIELDS: PaymentFields = {
 
 export type PaymentFileKind = 'nationalId' | 'proof'
 
+// Someone who pays the difference after a wave change uploads both receipts
+export const MAX_FILES: Record<PaymentFileKind, number> = { nationalId: 1, proof: 5 }
+
 export const MAX_FILE_MB = 10
 // Photos are shrunk in the browser before upload, PDFs can't be. Vercel rejects requests over
 // 4.5 MB and a file grows by a third on the way, so a PDF has to stay under this.

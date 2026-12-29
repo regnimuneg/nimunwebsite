@@ -5,6 +5,7 @@ import { ic27Contact } from '@/data/ic27'
 import { IC27_PAYMENT_METHODS, IC27_TERMS_IMAGE, formatWaveDate } from '@/lib/ic27Waves'
 import {
   EMPTY_PAYMENT_FIELDS,
+  MAX_FILES,
   MAX_FILE_MB,
   MAX_PDF_MB,
   PAYMENT_COUNCILS,
@@ -15,6 +16,7 @@ import {
   type PaymentFields,
   type PaymentFileKind,
   type PaymentStatusResponse,
+  type PaymentWave,
 } from '@/lib/ic27Payment'
 import styles from '@/styles/apply/ApplyIC27.module.scss'
 
@@ -104,6 +106,15 @@ const shrinkImage = async (file: File) => {
   }
 }
 
+/** What someone who already paid for the old wave still owes, or '' if the price didn't go up. */
+const differenceText = (oldWave: PaymentWave, wave: PaymentWave) =>
+  PAYMENT_OPTIONS.map((option) => ({ option, amount: paymentAmount(wave, option) - paymentAmount(oldWave, option) }))
+    .filter(({ amount }) => amount > 0)
+    .map(({ option, amount }) => `${amount} EGP for the ${option.toLowerCase()}`)
+    .join(', or ')
+
+const NO_FILES: Record<PaymentFileKind, File[]> = { nationalId: [], proof: [] }
+
 const isPdf = (file: File) => file.type === 'application/pdf'
 
 const fileProblem = (file: File) => {
@@ -131,11 +142,14 @@ async function postJson(url: string, body: unknown) {
 export default function Payment() {
   const [status, setStatus] = useState<PaymentStatusResponse | null>(null)
   const [fields, setFields] = useState<PaymentFields>(EMPTY_PAYMENT_FIELDS)
-  const [files, setFiles] = useState<Partial<Record<PaymentFileKind, File>>>({})
+  const [files, setFiles] = useState(NO_FILES)
   const [errors, setErrors] = useState<Errors>({})
   const [submitError, setSubmitError] = useState('')
   // The wave the person was filling the form for, if it has changed since
-  const [closedWave, setClosedWave] = useState('')
+  const [oldWave, setOldWave] = useState<PaymentWave | null>(null)
+  // Receipts that were already added when the price went up: they need one for the difference too
+  const [oldProofs, setOldProofs] = useState<File[]>([])
+  const [popup, setPopup] = useState<'wave' | 'error' | null>(null)
   const [progress, setProgress] = useState('')
   const [submitted, setSubmitted] = useState(false)
   const [dragOver, setDragOver] = useState<PaymentFileKind | null>(null)
@@ -144,7 +158,26 @@ export default function Payment() {
   const savedFiles = useRef(new Map<File, string>())
 
   const shownStatus = useRef<PaymentStatusResponse | null>(null)
+  const shownProofs = useRef<File[]>([])
   const isSending = useRef(false)
+
+  useEffect(() => {
+    shownProofs.current = files.proof
+  }, [files.proof])
+
+  useEffect(() => {
+    if (!popup) return
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') setPopup(null)
+    }
+    window.addEventListener('keydown', onKeyDown)
+    return () => window.removeEventListener('keydown', onKeyDown)
+  }, [popup])
+
+  const showError = (message: string) => {
+    setSubmitError(message)
+    setPopup('error')
+  }
 
   /** Shows a new status. Answers whether the wave or its amounts changed. */
   const showStatus = (next: PaymentStatusResponse) => {
@@ -163,10 +196,10 @@ export default function Payment() {
       next.wave.deposit !== previous.wave.deposit
     if (!changed) return false
 
-    // The receipt and the chosen amount belong to the old price
-    setClosedWave(previous.wave.name)
+    setOldWave(previous.wave)
     setFields((current) => ({ ...current, paymentOption: '' }))
-    setFiles(({ nationalId }) => (nationalId ? { nationalId } : {}))
+    setOldProofs(next.state === 'open' && differenceText(previous.wave, next.wave) ? shownProofs.current : [])
+    setPopup('wave')
     setSubmitError('')
     document.getElementById('payment-details')?.scrollIntoView({ behavior: 'smooth', block: 'start' })
     return true
@@ -188,7 +221,7 @@ export default function Payment() {
     }
   }, [submitted])
 
-  const isDirty = Object.values(fields).some(Boolean) || Object.keys(files).length > 0
+  const isDirty = Object.values(fields).some(Boolean) || files.nationalId.length + files.proof.length > 0
   useEffect(() => {
     if (!isDirty || submitted) return
     const onBeforeUnload = (event: BeforeUnloadEvent) => {
@@ -218,28 +251,28 @@ export default function Payment() {
     if (problem) setErrors((previous) => ({ ...previous, [key]: problem }))
   }
 
-  const chooseFile = (kind: PaymentFileKind, file: File | undefined) => {
-    if (!file) return
-    const problem = fileProblem(file)
+  const chooseFiles = (kind: PaymentFileKind, chosen: File[]) => {
+    if (chosen.length === 0) return
+    const room = MAX_FILES[kind] - files[kind].length
+    const problem = chosen.map(fileProblem).find(Boolean) || (chosen.length > room ? `You can upload up to ${MAX_FILES[kind]} files here` : '')
     if (problem) {
       setErrors((previous) => ({ ...previous, [kind]: problem }))
       return
     }
-    setFiles((previous) => ({ ...previous, [kind]: file }))
+    setFiles((previous) => ({ ...previous, [kind]: [...previous[kind], ...chosen] }))
     clearError(kind)
   }
 
-  const removeFile = (kind: PaymentFileKind) =>
-    setFiles((previous) => {
-      const next = { ...previous }
-      delete next[kind]
-      return next
-    })
+  const removeFile = (kind: PaymentFileKind, file: File) =>
+    setFiles((previous) => ({ ...previous, [kind]: previous[kind].filter((other) => other !== file) }))
 
   const validate = () => {
     const next: Errors = validatePaymentFields(fields)
-    if (!files.nationalId) next.nationalId = 'This upload is required'
-    if (!files.proof) next.proof = 'This upload is required'
+    if (files.nationalId.length === 0) next.nationalId = 'This upload is required'
+    if (files.proof.length === 0) next.proof = 'This upload is required'
+    else if (files.proof.every((file) => oldProofs.includes(file))) {
+      next.proof = 'The price has changed. Please also add the receipt for the difference.'
+    }
     setErrors(next)
 
     const first = FIELD_ORDER.find((key) => next[key])
@@ -267,19 +300,24 @@ export default function Payment() {
   const submit = async () => {
     if (status?.state !== 'open' || progress) return
     setSubmitError('')
-    if (!validate() || !files.nationalId || !files.proof) return
+    const [nationalId] = files.nationalId
+    if (!validate() || !nationalId) return
 
     isSending.current = true
     try {
-      setProgress('Uploading 1 of 2...')
-      const nationalIdFile = await saveFile('nationalId', files.nationalId)
-      setProgress('Uploading 2 of 2...')
-      const proofFile = await saveFile('proof', files.proof)
+      const total = 1 + files.proof.length
+      setProgress(`Uploading 1 of ${total}...`)
+      const nationalIdFile = await saveFile('nationalId', nationalId)
+      const proofFiles: string[] = []
+      for (const file of files.proof) {
+        setProgress(`Uploading ${proofFiles.length + 2} of ${total}...`)
+        proofFiles.push(await saveFile('proof', file))
+      }
       setProgress('Submitting...')
       await postJson('/api/submit-payment/', {
         fields,
         nationalIdFile,
-        proofFile,
+        proofFiles,
         wave: status.wave.name,
         amount: paymentAmount(status.wave, fields.paymentOption),
         hp: honeypot,
@@ -291,10 +329,10 @@ export default function Payment() {
       const message = error instanceof Error ? error.message : ''
       if (message === 'WAVE_CHANGED') {
         if (!showStatus(await fetchStatus())) {
-          setSubmitError('The wave may have just changed, so your form was not sent. Please try again in a minute.')
+          showError('The wave may have just changed, so your form was not sent. Please try again in a minute.')
         }
       } else {
-        setSubmitError(message)
+        showError(message)
       }
     } finally {
       isSending.current = false
@@ -326,7 +364,7 @@ export default function Payment() {
             {title[0]} <span className={styles.accent}>{title[1]}</span>
           </h1>
           <p className={styles.subtitle}>{text}</p>
-          {closedWave && !done && (
+          {oldWave && !done && (
             <p className={styles.subtitle}>
               Already paid? Email <a href={`mailto:${ic27Contact.email}`}>{ic27Contact.email}</a> with your proof of payment.
             </p>
@@ -428,27 +466,28 @@ export default function Payment() {
   )
 
   const renderFile = (kind: PaymentFileKind, label: string) => {
-    const file = files[kind]
+    const added = files[kind]
+    const hasRoom = added.length < MAX_FILES[kind]
     return (
       <div className={fieldClass(kind)} id={`${kind}-field`}>
         <span>{label} *</span>
         <div
-          className={`${styles.fileUploadArea} ${file ? styles.uploaded : ''} ${errors[kind] ? styles.fieldError : ''} ${
+          className={`${styles.fileUploadArea} ${hasRoom ? '' : styles.uploaded} ${errors[kind] ? styles.fieldError : ''} ${
             dragOver === kind ? styles.dragOver : ''
           }`}
           onDragOver={(event) => {
             event.preventDefault()
-            if (!file) setDragOver(kind)
+            if (hasRoom) setDragOver(kind)
           }}
           onDragLeave={() => setDragOver(null)}
           onDrop={(event) => {
             event.preventDefault()
             setDragOver(null)
-            if (!file) chooseFile(kind, event.dataTransfer.files[0])
+            if (hasRoom) chooseFiles(kind, Array.from(event.dataTransfer.files))
           }}
         >
-          {file ? (
-            <div className={styles.uploadStatus}>
+          {added.map((file, index) => (
+            <div className={styles.uploadStatus} key={`${index}-${file.name}`}>
               <svg className={styles.checkmark} fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={3} d="M5 13l4 4L19 7" />
               </svg>
@@ -457,14 +496,15 @@ export default function Payment() {
               <button
                 type="button"
                 className={styles.removeFileBtn}
-                onClick={() => removeFile(kind)}
+                onClick={() => removeFile(kind, file)}
                 disabled={!!progress}
                 aria-label={`Remove ${file.name}`}
               >
                 Remove
               </button>
             </div>
-          ) : (
+          ))}
+          {hasRoom && (
             <>
               <label htmlFor={kind} className={styles.uploadPrompt}>
                 <svg className={styles.uploadIcon} fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
@@ -475,7 +515,7 @@ export default function Payment() {
                     d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12"
                   />
                 </svg>
-                <p>Click or drop a file here</p>
+                <p>{added.length > 0 ? 'Add another file' : 'Click or drop a file here'}</p>
                 <p className={styles.fileTypes}>
                   Image (max {MAX_FILE_MB} MB) or PDF (max {MAX_PDF_MB} MB)
                 </p>
@@ -484,10 +524,12 @@ export default function Payment() {
                 id={kind}
                 className={styles.hiddenFileInput}
                 type="file"
+                multiple={MAX_FILES[kind] > 1}
+                disabled={!!progress}
                 accept="image/*,.pdf"
                 aria-label={label}
                 onChange={(event) => {
-                  chooseFile(kind, event.target.files?.[0])
+                  chooseFiles(kind, Array.from(event.target.files ?? []))
                   event.target.value = ''
                 }}
               />
@@ -499,10 +541,46 @@ export default function Payment() {
     )
   }
 
+  const changeTitle = (old: PaymentWave) =>
+    old.name === wave.name ? `${wave.name} prices have changed` : `${old.name} has closed`
+
+  const changeText = (old: PaymentWave) => {
+    const difference = differenceText(old, wave)
+    return `Your form was not sent yet. ${wave.name} is open now: ${wave.fullPayment} EGP for the full payment, or ${wave.deposit} EGP for the deposit. ${
+      difference
+        ? `If you already paid the ${old.name === wave.name ? 'old' : old.name} price, pay only the difference (${difference}), then upload both receipts.`
+        : "If you already paid, you don't need to pay again."
+    } Your answers are still here: choose your payment option again, then submit.`
+  }
+
+  const popupContent =
+    popup === 'wave' && oldWave
+      ? { title: changeTitle(oldWave), text: changeText(oldWave) }
+      : popup === 'error' && submitError
+        ? { title: 'Form not sent', text: submitError }
+        : null
+
   return (
     <div className={styles.pageShell}>
       {head("IC'27 Payment Confirmation")}
       <ApplyFormHeader />
+      {popupContent && (
+        <div className={styles.modalOverlay}>
+          <div
+            className={styles.modalContent}
+            role="alertdialog"
+            aria-modal="true"
+            aria-labelledby="popup-title"
+            aria-describedby="popup-text"
+          >
+            <h2 id="popup-title">{popupContent.title}</h2>
+            <p id="popup-text">{popupContent.text}</p>
+            <button type="button" className={styles.modalBtn} onClick={() => setPopup(null)} autoFocus>
+              OK
+            </button>
+          </div>
+        </div>
+      )}
       <div className={styles.container}>
         <div className={styles.card}>
           <span className={styles.cardStar} aria-hidden="true" />
@@ -550,15 +628,12 @@ The deadline to submit this form is ${deadline}. Late submissions may affect the
                 <small>01</small>
                 How to pay
               </h2>
-              {closedWave && (
-                <p className={styles.errorSummary} role="alert">
-                  {closedWave === wave.name
-                    ? `The ${wave.name} amounts have just changed`
-                    : `${closedWave} has just closed. The amounts below are for ${wave.name}`}
-                  , and your form was not sent yet. Please choose your payment option and upload your proof of payment
-                  again. If you already paid the old amount, don&apos;t pay again: email{' '}
-                  <a href={`mailto:${ic27Contact.email}`}>{ic27Contact.email}</a> with your proof of payment.
-                </p>
+              {oldWave && (
+                <div className={styles.errorSummary}>
+                  <strong>{changeTitle(oldWave)}</strong>
+                  <br />
+                  {changeText(oldWave)}
+                </div>
               )}
               <div className={styles.waveSummary}>
                 <p className={styles.waveName}>{wave.name} payment</p>
@@ -692,7 +767,7 @@ The deadline to submit this form is ${deadline}. Late submissions may affect the
                   PAYMENT_OPTIONS,
                   (choice) => `${choice} (${paymentAmount(wave, choice)} EGP)`
                 )}
-                {renderFile('proof', 'Kindly upload proof of payment')}
+                {renderFile('proof', 'Kindly upload proof of payment (you can add more than one)')}
               </div>
             </section>
 

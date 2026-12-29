@@ -1,5 +1,5 @@
 import type { NextApiRequest, NextApiResponse } from 'next'
-import { EMPTY_PAYMENT_FIELDS, normalizePhone, validatePaymentFields, type PaymentFields } from '@/lib/ic27Payment'
+import { EMPTY_PAYMENT_FIELDS, MAX_FILES, normalizePhone, validatePaymentFields, type PaymentFields } from '@/lib/ic27Payment'
 import { IS_PREVIEW, callPaymentWebhook, isRateLimited, readPaymentStatus } from '@/lib/server/payment'
 
 export const maxDuration = 60
@@ -14,7 +14,7 @@ const plainText = (value: string) => (/^[=+\-@\t\r]/.test(value) ? `'${value}` :
 export default async function handler(req: NextApiRequest, res: NextApiResponse) {
   if (req.method !== 'POST') return res.status(405).json({ ok: false, error: 'Method not allowed' })
 
-  const { fields: rawFields, nationalIdFile, proofFile, wave: shownWave, amount: shownAmount, hp, date } = req.body ?? {}
+  const { fields: rawFields, nationalIdFile, proofFiles, wave: shownWave, amount: shownAmount, hp, date } = req.body ?? {}
 
   // Hidden field only bots fill in. Answer with an error, not a fake success: a real delegate
   // whose browser autofilled it must not think the payment was recorded.
@@ -31,7 +31,9 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
   if (Object.keys(validatePaymentFields(fields)).length > 0) {
     return res.status(400).json({ ok: false, error: 'Some answers are missing or not valid. Please check the form.' })
   }
-  if (typeof nationalIdFile !== 'string' || typeof proofFile !== 'string' || !nationalIdFile || !proofFile) {
+  const isFileId = (value: unknown) => typeof value === 'string' && value !== ''
+  const hasProofs = Array.isArray(proofFiles) && proofFiles.length > 0 && proofFiles.length <= MAX_FILES.proof
+  if (!isFileId(nationalIdFile) || !hasProofs || !proofFiles.every(isFileId)) {
     return res.status(400).json({ ok: false, error: 'Please upload your National ID and proof of payment.' })
   }
 
@@ -47,7 +49,8 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
       action: 'submit',
       wave: String(shownWave ?? ''),
       nationalIdFile,
-      proofFile,
+      // The older script only knows a single receipt
+      proofFile: proofFiles.length === 1 ? proofFiles[0] : proofFiles,
       answers: {
         'First Name': plainText(fields.firstName),
         'Last Name': plainText(fields.lastName),

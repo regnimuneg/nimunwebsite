@@ -770,6 +770,7 @@ $mono: $font-secondary;
 .fileUploadArea {
   position: relative;
   display: flex;
+  flex-direction: column;
   align-items: center;
   justify-content: center;
   min-height: 150px;
@@ -841,6 +842,13 @@ $mono: $font-secondary;
   height: 44px;
   margin-bottom: 6px;
   color: $blue;
+}
+
+.uploadStatus + .uploadStatus,
+.uploadStatus + .uploadPrompt {
+  margin-top: 16px;
+  padding-top: 16px;
+  border-top: 1.5px solid rgba($ink, 0.2);
 }
 
 .uploadStatus {
