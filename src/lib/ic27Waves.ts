@@ -1,10 +1,11 @@
-// IC'27 delegate payment waves, taken from the "IC'27 payment policy" Google Sheet.
-// The policy images/PDFs still show older, lower prices; the numbers below are the right ones.
-// Payments open 29 December 2026; the wave dates are in January 2027. A deadline day is inclusive (it closes at the end of that day, Cairo time).
-// The payment page (/payment) moves to the next wave by itself when a deadline passes or a
-// wave's seats are taken, see getPaymentStatus below.
-// The application form (/apply) goes by date only. To force a wave there, set
-// NEXT_PUBLIC_ACTIVE_WAVE to "Wave 1" ... "Wave 4" or "Waitlist".
+// IC'27 delegate payment waves.
+// The live payment page (/payment) does NOT use these numbers: its waves, prices, seats, dates and
+// policy images come from the "Waves" and "Payment Settings" tabs of the payments spreadsheet, see
+// GOOGLE_SHEETS_PAYMENTS_SETUP.md. The copy below is for the application form (/apply), the last
+// payment date on the IC'27 page, and trying the payment page out with `npm run dev`.
+// The application form goes by date only. To force a wave there, set NEXT_PUBLIC_ACTIVE_WAVE to
+// "Wave 1" ... "Wave 4" or "Waitlist". Its policy images still show older, lower prices.
+// A deadline day is inclusive (it closes at the end of that day, Cairo time).
 
 export type RefundStep = {
   percent: number
@@ -38,40 +39,40 @@ export const IC27_PAYMENT_METHODS = {
 export const IC27_WAVES: Ic27Wave[] = [
   {
     name: 'Wave 1',
-    fullPayment: 1100,
-    deposit: 550,
+    fullPayment: 1200,
+    deposit: 600,
     seats: 15,
-    deadline: '03/01/2027',
+    deadline: '01/01/2027',
     refunds: [{ percent: 25, until: '05/01/2027' }],
     noRefundsFrom: '06/01/2027',
     policyImage: `${DOCS}/Wave%201.png`,
   },
   {
     name: 'Wave 2',
-    fullPayment: 1300,
-    deposit: 650,
-    seats: 25,
-    deadline: '08/01/2027',
+    fullPayment: 1400,
+    deposit: 700,
+    seats: 15,
+    deadline: '05/01/2027',
     refunds: [
-      { percent: 75, until: '09/01/2027' },
-      { percent: 50, until: '11/01/2027' },
-      { percent: 25, until: '13/01/2027' },
+      { percent: 75, until: '06/01/2027' },
+      { percent: 50, until: '08/01/2027' },
+      { percent: 25, until: '10/01/2027' },
     ],
-    noRefundsFrom: '14/01/2027',
+    noRefundsFrom: '11/01/2027',
     policyImage: `${DOCS}/Wave%202.png`,
   },
   {
     name: 'Wave 3',
-    fullPayment: 1400,
+    fullPayment: 1500,
     deposit: 750,
     seats: 20,
-    deadline: '15/01/2027',
+    deadline: '10/01/2027',
     refunds: [
-      { percent: 75, until: '16/01/2027' },
-      { percent: 50, until: '18/01/2027' },
-      { percent: 25, until: '20/01/2027' },
+      { percent: 75, until: '11/01/2027' },
+      { percent: 50, until: '13/01/2027' },
+      { percent: 25, until: '15/01/2027' },
     ],
-    noRefundsFrom: '21/01/2027',
+    noRefundsFrom: '16/01/2027',
     policyImage: `${DOCS}/Wave%203.png`,
   },
   {
@@ -80,8 +81,8 @@ export const IC27_WAVES: Ic27Wave[] = [
     deposit: 800,
     seats: 40,
     deadline: '20/01/2027',
-    refunds: [{ percent: 25, until: '21/01/2027' }],
-    noRefundsFrom: '22/01/2027',
+    refunds: [{ percent: 25, until: '23/01/2027' }],
+    noRefundsFrom: '24/01/2027',
     policyImage: `${DOCS}/Wave%204.png`,
   },
 ]
@@ -151,14 +152,13 @@ export const getSeatLimit = (): number => {
 
 export type PaymentStatus =
   | { state: 'soon' }
-  | { state: 'open'; wave: Ic27Wave; seatLimit: number }
+  | { state: 'open'; wave: Ic27Wave }
   | { state: 'closed'; reason: 'full' | 'ended' }
 
 /**
- * The wave delegates pay for right now: the first one whose deadline hasn't passed and that
- * still has seats. A wave that sells out early hands over to the next one straight away, and
- * seats a wave didn't sell carry over to the next one. `seatsTaken` counts the payments of all
- * waves together; `seatLimit` is the total at which the current wave is full.
+ * Only for trying the payment page out with `npm run dev`; the live page asks the payments
+ * script, which follows the same rules. The current wave is the first one whose deadline hasn't
+ * passed and that still has seats, counting the seats earlier waves didn't sell.
  */
 export const getPaymentStatus = (seatsTaken: number, now: Date = new Date()): PaymentStatus => {
   if (now.getTime() < startOfDayCairo(PAYMENTS_OPEN_ON)) return { state: 'soon' }
@@ -169,7 +169,7 @@ export const getPaymentStatus = (seatsTaken: number, now: Date = new Date()): Pa
     seatLimit += wave.seats
     if (now.getTime() > endOfDayCairo(wave.deadline)) continue
     allEnded = false
-    if (seatsTaken < seatLimit) return { state: 'open', wave, seatLimit }
+    if (seatsTaken < seatLimit) return { state: 'open', wave }
   }
   return { state: 'closed', reason: allEnded ? 'ended' : 'full' }
 }

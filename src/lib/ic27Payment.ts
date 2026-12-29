@@ -1,5 +1,6 @@
 // IC'27 payment confirmation form: choices and checks shared by the page (src/pages/payment.tsx)
-// and its API routes. Prices, seats and dates live in src/lib/ic27Waves.ts.
+// and its API routes. Prices, seats, dates and policy images come from the payments spreadsheet,
+// see GOOGLE_SHEETS_PAYMENTS_SETUP.md.
 
 export const PAYMENT_COUNCILS = ['PRESS', 'UNHCR', 'ITU', 'UNSC']
 export const PAYMENT_METHODS = ['Telda', 'Instapay']
@@ -32,10 +33,23 @@ export const MAX_FILE_MB = 10
 // 4.5 MB and a file grows by a third on the way, so a PDF has to stay under this.
 export const MAX_PDF_MB = 3
 
+/** The wave people pay for now. Dates are dd/mm/yyyy, images are links. */
+export type PaymentWave = {
+  name: string
+  fullPayment: number
+  deposit: number
+  deadline: string
+  refunds: { percent: number; until: string }[]
+  policyImages: string[]
+}
+
 /** What /api/payment-status answers. */
 export type PaymentStatusResponse =
-  | { state: 'soon' | 'full' | 'ended' | 'unavailable' }
-  | { state: 'open'; wave: { name: string; fullPayment: number; deposit: number; deadline: string } }
+  | { state: 'soon'; opensOn: string }
+  | { state: 'full' | 'ended' | 'unavailable' }
+  | { state: 'open'; wave: PaymentWave; termsImages: string[] }
+
+export const paymentAmount = (wave: PaymentWave, option: string) => (option === 'Deposit' ? wave.deposit : wave.fullPayment)
 
 // name@domain.tld: no spaces, commas or doubled dots, and a real-looking ending such as .com or .edu.eg
 export const EMAIL_PATTERN = /^[A-Za-z0-9._%+'-]+@[A-Za-z0-9-]+(\.[A-Za-z0-9-]+)*\.[A-Za-z]{2,}$/

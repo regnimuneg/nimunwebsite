@@ -14,7 +14,7 @@ const plainText = (value: string) => (/^[=+\-@\t\r]/.test(value) ? `'${value}` :
 export default async function handler(req: NextApiRequest, res: NextApiResponse) {
   if (req.method !== 'POST') return res.status(405).json({ ok: false, error: 'Method not allowed' })
 
-  const { fields: rawFields, nationalIdFile, proofFile, wave: shownWave, hp, date } = req.body ?? {}
+  const { fields: rawFields, nationalIdFile, proofFile, wave: shownWave, amount: shownAmount, hp, date } = req.body ?? {}
 
   // Hidden field only bots fill in. Answer with an error, not a fake success: a real delegate
   // whose browser autofilled it must not think the payment was recorded.
@@ -36,15 +36,16 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
   }
 
   try {
-    const status = await readPaymentStatus(date)
-    if (status.state !== 'open' || status.wave.name !== shownWave) return res.status(409).json(WAVE_CHANGED)
-    if (IS_PREVIEW) return res.status(200).json({ ok: true })
+    if (IS_PREVIEW) {
+      const status = await readPaymentStatus(date)
+      if (status.state !== 'open' || status.wave.name !== shownWave) return res.status(409).json(WAVE_CHANGED)
+      return res.status(200).json({ ok: true })
+    }
 
-    const { wave, seatLimit } = status
+    // The script only saves it if this is still the current wave and its price
     const data = await callPaymentWebhook({
       action: 'submit',
-      wave: wave.name,
-      seatLimit,
+      wave: String(shownWave ?? ''),
       nationalIdFile,
       proofFile,
       answers: {
@@ -55,12 +56,12 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
         Council: fields.council,
         'Payment Method': fields.paymentMethod,
         'Payment Option': fields.paymentOption,
-        'Amount (EGP)': fields.paymentOption === 'Deposit' ? wave.deposit : wave.fullPayment,
+        'Amount (EGP)': Number(shownAmount) || 0,
       },
     })
 
     if (data.ok) return res.status(200).json({ ok: true })
-    // The last seat went to someone else a moment ago
+    // The wave closed, its last seat was just taken or its price was changed
     if (data.error === 'WAVE_FULL') return res.status(409).json(WAVE_CHANGED)
     if (data.error === 'DUPLICATE') {
       return res.status(400).json({

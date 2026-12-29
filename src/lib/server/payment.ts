@@ -1,6 +1,7 @@
 // Server-only helpers for the IC'27 payment API routes.
 import type { NextApiRequest } from 'next'
-import { getPaymentStatus, type PaymentStatus } from '@/lib/ic27Waves'
+import type { PaymentStatusResponse, PaymentWave } from '@/lib/ic27Payment'
+import { PAYMENTS_OPEN_ON, getPaymentStatus } from '@/lib/ic27Waves'
 
 const WEBHOOK_URL = process.env.PAYMENT_WEBHOOK_URL
 
@@ -23,25 +24,46 @@ export async function callPaymentWebhook(payload?: Record<string, unknown>): Pro
   return response.json()
 }
 
-/**
- * Current wave from today's date and the seats recorded in the sheet. Throws when the sheet
- * can't be read: guessing could show delegates the price of a wave that is already full.
- */
-export async function readPaymentStatus(previewDate?: unknown): Promise<PaymentStatus> {
-  if (IS_PREVIEW) {
-    const date = typeof previewDate === 'string' ? new Date(`${previewDate}T12:00:00+02:00`) : new Date()
-    return getPaymentStatus(0, Number.isNaN(date.getTime()) ? new Date() : date)
-  }
+const isWave = (value: unknown): value is PaymentWave => {
+  const wave = value as Partial<PaymentWave> | null | undefined
+  return (
+    typeof wave?.name === 'string' &&
+    typeof wave.fullPayment === 'number' &&
+    typeof wave.deposit === 'number' &&
+    typeof wave.deadline === 'string' &&
+    Array.isArray(wave.refunds) &&
+    Array.isArray(wave.policyImages)
+  )
+}
 
-  // No need to ask the sheet before opening day or after the last deadline
-  const byDate = getPaymentStatus(0)
-  if (byDate.state !== 'open') return byDate
+const previewStatus = (previewDate: unknown): PaymentStatusResponse => {
+  const date = typeof previewDate === 'string' ? new Date(`${previewDate}T12:00:00+02:00`) : new Date()
+  const status = getPaymentStatus(0, Number.isNaN(date.getTime()) ? new Date() : date)
+  if (status.state === 'soon') return { state: 'soon', opensOn: PAYMENTS_OPEN_ON }
+  if (status.state === 'closed') return { state: status.reason }
+  const { name, fullPayment, deposit, deadline, refunds, policyImage } = status.wave
+  return {
+    state: 'open',
+    wave: { name, fullPayment, deposit, deadline, refunds, policyImages: [policyImage] },
+    termsImages: [],
+  }
+}
+
+/**
+ * The current wave, as worked out by the payments script from its spreadsheet. Throws when the
+ * script can't be reached or has a mistake in its settings: guessing could show a wrong price.
+ */
+export async function readPaymentStatus(previewDate?: unknown): Promise<PaymentStatusResponse> {
+  if (IS_PREVIEW) return previewStatus(previewDate)
 
   const data = await callPaymentWebhook()
-  if (!data.ok || typeof data.seatsTaken !== 'number') {
-    throw new Error(data.error || 'Payment webhook sent no seat count')
+  if (!data.ok) throw new Error(data.error || 'Payment webhook sent no status')
+  if (data.state === 'full' || data.state === 'ended') return { state: data.state }
+  if (data.state === 'soon' && typeof data.opensOn === 'string') return { state: 'soon', opensOn: data.opensOn }
+  if (data.state === 'open' && isWave(data.wave)) {
+    return { state: 'open', wave: data.wave, termsImages: Array.isArray(data.termsImages) ? data.termsImages : [] }
   }
-  return getPaymentStatus(data.seatsTaken)
+  throw new Error('The payments script is an older version. Deploy the one in GOOGLE_SHEETS_PAYMENTS_SETUP.md')
 }
 
 // Best-effort limit: serverless instances don't share memory. Kept loose because many

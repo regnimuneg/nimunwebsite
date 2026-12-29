@@ -9,11 +9,7 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse<
   res.setHeader('Cache-Control', 'no-store, max-age=0')
 
   try {
-    const status = await readPaymentStatus(req.query.date)
-    if (status.state === 'soon') return res.status(200).json({ state: 'soon' })
-    if (status.state === 'closed') return res.status(200).json({ state: status.reason })
-    const { name, fullPayment, deposit, deadline } = status.wave
-    return res.status(200).json({ state: 'open', wave: { name, fullPayment, deposit, deadline } })
+    return res.status(200).json(await readPaymentStatus(req.query.date))
   } catch (error) {
     console.error('Error reading payment status:', error)
     return res.status(200).json({ state: 'unavailable' })

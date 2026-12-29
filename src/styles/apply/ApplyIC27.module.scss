@@ -1103,108 +1103,25 @@ $mono: $font-secondary;
   }
 }
 
-.policyTableWrap {
+.policyImages {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 220px), 1fr));
+  gap: 14px;
   margin-top: 12px;
-  overflow-x: auto;
-}
 
-.policyTable {
-  width: 100%;
-  min-width: 620px;
-  border-collapse: collapse;
-  font-size: 0.85rem;
-  line-height: 1.45;
-
-  th,
-  td {
-    padding: 8px 10px;
-    border-top: 1px solid rgba($ink, 0.2);
-    text-align: left;
-    vertical-align: top;
-  }
-
-  thead th {
-    border-top: 0;
-    font-size: 0.72rem;
-    letter-spacing: 0.08em;
-    text-transform: uppercase;
-    opacity: 0.7;
-  }
-
-  tbody th {
-    white-space: nowrap;
-    color: $blue;
-  }
-
-  small {
-    font-weight: 400;
-    color: $ink;
-  }
-}
-
-@media (max-width: 640px) {
-  .policyTableWrap {
-    overflow-x: visible;
-  }
-
-  .policyTable {
+  img {
     display: block;
-    min-width: 0;
-
-    thead {
-      display: none;
-    }
-
-    tr,
-    th,
-    td {
-      display: block;
-    }
-
-    tr {
-      padding: 6px 0;
-      border-top: 1px solid rgba($ink, 0.2);
-    }
-
-    tbody th,
-    td {
-      border-top: 0;
-      padding: 3px 10px;
-    }
-
-    tbody,
-    tr {
-      width: 100%;
-    }
-
-    td {
-      display: grid;
-      grid-template-columns: 88px minmax(0, 1fr);
-      gap: 8px;
-    }
-
-    .refundStep {
-      white-space: normal;
-    }
-
-    td::before {
-      content: attr(data-label);
-      font-size: 0.72rem;
-      letter-spacing: 0.06em;
-      text-transform: uppercase;
-      opacity: 0.7;
-    }
+    width: 100%;
+    height: auto;
+    border: 1.5px solid $ink;
   }
-}
 
-.currentWave {
-  background: rgba($blue, 0.08);
-  font-weight: 700;
-}
-
-.refundStep {
-  display: block;
-  white-space: nowrap;
+  span {
+    display: block;
+    margin-top: 6px;
+    font-size: 0.85rem;
+    text-decoration: underline;
+  }
 }
 
 .methodDetails {

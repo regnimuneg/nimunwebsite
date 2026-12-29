@@ -2,7 +2,7 @@ import Head from 'next/head'
 import { useEffect, useRef, useState } from 'react'
 import ApplyFormHeader from '@/components/apply/ApplyFormHeader'
 import { ic27Contact } from '@/data/ic27'
-import { IC27_PAYMENT_METHODS, PAYMENTS_OPEN_ON, formatWaveDate } from '@/lib/ic27Waves'
+import { IC27_PAYMENT_METHODS, IC27_TERMS_IMAGE, formatWaveDate } from '@/lib/ic27Waves'
 import {
   EMPTY_PAYMENT_FIELDS,
   MAX_FILE_MB,
@@ -10,6 +10,7 @@ import {
   PAYMENT_COUNCILS,
   PAYMENT_METHODS,
   PAYMENT_OPTIONS,
+  paymentAmount,
   validatePaymentFields,
   type PaymentFields,
   type PaymentFileKind,
@@ -18,7 +19,8 @@ import {
 import styles from '@/styles/apply/ApplyIC27.module.scss'
 
 // IC'27 payment confirmation form, the website version of the "NIMUN IC'27 Payment
-// Confirmation" Google Form. Amounts and deadline follow the current wave (src/lib/ic27Waves.ts).
+// Confirmation" Google Form. Amounts, dates and policy images follow the
+// current wave in the payments spreadsheet (GOOGLE_SHEETS_PAYMENTS_SETUP.md).
 
 type ErrorKey = keyof PaymentFields | PaymentFileKind
 type Errors = Partial<Record<ErrorKey, string>>
@@ -37,10 +39,6 @@ const FIELD_ORDER: ErrorKey[] = [
 ]
 
 const CLOSED_SCREENS = {
-  soon: {
-    title: ['Payments', 'Open Soon'],
-    text: `The payment form opens on ${formatWaveDate(PAYMENTS_OPEN_ON)}.`,
-  },
   full: {
     title: ['Seats', 'Filled'],
     text: "All IC'27 delegate seats have been taken. Thank you for your interest!",
@@ -57,6 +55,9 @@ const CLOSED_SCREENS = {
 
 /** ?date=2027-01-05 previews that day. It only works with `npm run dev`. */
 const previewDate = () => new URLSearchParams(window.location.search).get('date') ?? undefined
+
+// How often an open page checks for a new wave
+const REFRESH_MS = 60 * 1000
 
 const fetchStatus = async (): Promise<PaymentStatusResponse> => {
   try {
@@ -133,6 +134,7 @@ export default function Payment() {
   const [files, setFiles] = useState<Partial<Record<PaymentFileKind, File>>>({})
   const [errors, setErrors] = useState<Errors>({})
   const [submitError, setSubmitError] = useState('')
+  // The wave the person was filling the form for, if it has changed since
   const [closedWave, setClosedWave] = useState('')
   const [progress, setProgress] = useState('')
   const [submitted, setSubmitted] = useState(false)
@@ -141,9 +143,50 @@ export default function Payment() {
   // Files already saved to Drive, so trying again doesn't upload them twice
   const savedFiles = useRef(new Map<File, string>())
 
+  const shownStatus = useRef<PaymentStatusResponse | null>(null)
+  const isSending = useRef(false)
+
+  /** Shows a new status. Answers whether the wave or its amounts changed. */
+  const showStatus = (next: PaymentStatusResponse) => {
+    const previous = shownStatus.current
+    const wasOpen = previous?.state === 'open'
+    // A failed check must not take the form away from someone filling it in
+    if (wasOpen && next.state === 'unavailable') return false
+
+    shownStatus.current = next
+    setStatus(next)
+    if (!wasOpen) return false
+    const changed =
+      next.state !== 'open' ||
+      next.wave.name !== previous.wave.name ||
+      next.wave.fullPayment !== previous.wave.fullPayment ||
+      next.wave.deposit !== previous.wave.deposit
+    if (!changed) return false
+
+    // The receipt and the chosen amount belong to the old price
+    setClosedWave(previous.wave.name)
+    setFields((current) => ({ ...current, paymentOption: '' }))
+    setFiles(({ nationalId }) => (nationalId ? { nationalId } : {}))
+    setSubmitError('')
+    document.getElementById('payment-details')?.scrollIntoView({ behavior: 'smooth', block: 'start' })
+    return true
+  }
+
   useEffect(() => {
-    fetchStatus().then(setStatus)
-  }, [])
+    if (submitted) return
+    const refresh = async () => {
+      if (document.hidden || isSending.current) return
+      const next = await fetchStatus()
+      if (!isSending.current) showStatus(next)
+    }
+    if (!shownStatus.current) fetchStatus().then(showStatus)
+    const timer = window.setInterval(refresh, REFRESH_MS)
+    document.addEventListener('visibilitychange', refresh)
+    return () => {
+      window.clearInterval(timer)
+      document.removeEventListener('visibilitychange', refresh)
+    }
+  }, [submitted])
 
   const isDirty = Object.values(fields).some(Boolean) || Object.keys(files).length > 0
   useEffect(() => {
@@ -226,6 +269,7 @@ export default function Payment() {
     setSubmitError('')
     if (!validate() || !files.nationalId || !files.proof) return
 
+    isSending.current = true
     try {
       setProgress('Uploading 1 of 2...')
       const nationalIdFile = await saveFile('nationalId', files.nationalId)
@@ -237,6 +281,7 @@ export default function Payment() {
         nationalIdFile,
         proofFile,
         wave: status.wave.name,
+        amount: paymentAmount(status.wave, fields.paymentOption),
         hp: honeypot,
         date: previewDate(),
       })
@@ -245,13 +290,14 @@ export default function Payment() {
     } catch (error) {
       const message = error instanceof Error ? error.message : ''
       if (message === 'WAVE_CHANGED') {
-        setClosedWave(status.wave.name)
-        setStatus(await fetchStatus())
-        document.getElementById('payment-details')?.scrollIntoView({ behavior: 'smooth', block: 'start' })
+        if (!showStatus(await fetchStatus())) {
+          setSubmitError('The wave may have just changed, so your form was not sent. Please try again in a minute.')
+        }
       } else {
         setSubmitError(message)
       }
     } finally {
+      isSending.current = false
       setProgress('')
     }
   }
@@ -310,12 +356,17 @@ export default function Payment() {
     )
   }
 
+  if (status.state === 'soon') {
+    return renderMessage(['Payments', 'Open Soon'], `The payment form opens on ${formatWaveDate(status.opensOn)}.`)
+  }
+
   if (status.state !== 'open') {
     const screen = CLOSED_SCREENS[status.state]
     return renderMessage(screen.title, screen.text)
   }
 
   const { wave } = status
+  const termsImages = status.termsImages.length > 0 ? status.termsImages : [IC27_TERMS_IMAGE]
   const deadline = formatWaveDate(wave.deadline)
   const errorCount = Object.keys(errors).length
 
@@ -499,10 +550,13 @@ The deadline to submit this form is ${deadline}. Late submissions may affect the
                 <small>01</small>
                 How to pay
               </h2>
-              {closedWave && closedWave !== wave.name && (
+              {closedWave && (
                 <p className={styles.errorSummary} role="alert">
-                  {closedWave} has just closed, so your form was not sent. The amounts below are for {wave.name}. If you
-                  already paid the {closedWave} amount, don&apos;t pay again: email{' '}
+                  {closedWave === wave.name
+                    ? `The ${wave.name} amounts have just changed`
+                    : `${closedWave} has just closed. The amounts below are for ${wave.name}`}
+                  , and your form was not sent yet. Please choose your payment option and upload your proof of payment
+                  again. If you already paid the old amount, don&apos;t pay again: email{' '}
                   <a href={`mailto:${ic27Contact.email}`}>{ic27Contact.email}</a> with your proof of payment.
                 </p>
               )}
@@ -520,6 +574,15 @@ The deadline to submit this form is ${deadline}. Late submissions may affect the
                   <div>
                     <dt>Deadline</dt>
                     <dd>{deadline}, 11:59 PM, or until the seats are filled</dd>
+                  </div>
+                  <div>
+                    <dt>Refunds</dt>
+                    {wave.refunds.map((step) => (
+                      <dd key={step.percent}>
+                        {step.percent}% until {formatWaveDate(step.until)}
+                      </dd>
+                    ))}
+                    <dd>{wave.refunds.length > 0 ? 'No refunds after that' : 'No refunds'}</dd>
                   </div>
                 </dl>
               </div>
@@ -539,6 +602,21 @@ The deadline to submit this form is ${deadline}. Late submissions may affect the
                     </dd>
                   </div>
                 </dl>
+              </div>
+              <div className={styles.waveSummary}>
+                <p className={styles.waveName}>Payment policy</p>
+                <div className={styles.policyImages}>
+                  {[
+                    ...wave.policyImages.map((src) => ({ src, label: `${wave.name} payment policy` })),
+                    ...termsImages.map((src) => ({ src, label: 'Terms & Conditions' })),
+                  ].map(({ src, label }) => (
+                    <a key={src} href={src} target="_blank" rel="noopener noreferrer">
+                      {/* eslint-disable-next-line @next/next/no-img-element */}
+                      <img src={src} alt={label} referrerPolicy="no-referrer" />
+                      <span>{label}</span>
+                    </a>
+                  ))}
+                </div>
               </div>
               <button
                 type="button"
@@ -612,7 +690,7 @@ The deadline to submit this form is ${deadline}. Late submissions may affect the
                   'paymentOption',
                   'Payment Option',
                   PAYMENT_OPTIONS,
-                  (choice) => `${choice} (${choice === 'Deposit' ? wave.deposit : wave.fullPayment} EGP)`
+                  (choice) => `${choice} (${paymentAmount(wave, choice)} EGP)`
                 )}
                 {renderFile('proof', 'Kindly upload proof of payment')}
               </div>

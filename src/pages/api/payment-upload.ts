@@ -1,6 +1,5 @@
 import type { NextApiRequest, NextApiResponse } from 'next'
 import { MAX_PDF_MB } from '@/lib/ic27Payment'
-import { getPaymentStatus } from '@/lib/ic27Waves'
 import { IS_PREVIEW, callPaymentWebhook, isRateLimited } from '@/lib/server/payment'
 
 // Saves one file (National ID or proof of payment) to the private payments folder and answers
@@ -16,9 +15,6 @@ const LABELS: Record<string, string> = { nationalId: 'National ID', proof: 'Paym
 
 export default async function handler(req: NextApiRequest, res: NextApiResponse) {
   if (req.method !== 'POST') return res.status(405).json({ ok: false, error: 'Method not allowed' })
-  if (!IS_PREVIEW && getPaymentStatus(0).state !== 'open') {
-    return res.status(403).json({ ok: false, error: 'Payments are not open right now.' })
-  }
   if (isRateLimited(req, 'upload', 40)) {
     return res.status(429).json({ ok: false, error: 'Too many uploads. Please wait a few minutes and try again.' })
   }
@@ -46,6 +42,7 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
       fileType,
       fileContent,
     })
+    if (data.error === 'CLOSED') return res.status(403).json({ ok: false, error: 'Payments are not open right now.' })
     if (!data.ok || typeof data.fileId !== 'string') throw new Error(data.error || 'No file id')
     return res.status(200).json({ ok: true, fileId: data.fileId })
   } catch (error) {
