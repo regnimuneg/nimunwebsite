@@ -207,6 +207,12 @@ $mono: $font-secondary;
   z-index: 0;
 }
 
+// Payment page: the longer title needs the arc out of the way
+.cardArcSmall {
+  right: 24px;
+  width: clamp(110px, 15vw, 200px);
+}
+
 // FORM HEADER
 
 .formHeader {
@@ -286,6 +292,64 @@ $mono: $font-secondary;
   letter-spacing: 0.03em;
   white-space: pre-line;
   color: $ink;
+}
+
+// Council names and descriptions under the intro
+.councilList {
+  max-width: 1120px;
+  margin-top: 1.6em;
+  display: grid;
+  gap: 1.6em;
+  font-family: $mono;
+  font-size: clamp(0.95rem, 1.3vw, 1.15rem);
+  font-weight: 700;
+  line-height: 1.6;
+  letter-spacing: 0.03em;
+
+  h2 {
+    margin: 0;
+    font: inherit;
+    letter-spacing: inherit;
+
+    > span:first-child {
+      margin-right: 0.6em;
+    }
+  }
+
+  .closedTag {
+    display: inline-block;
+    margin-left: 0.8em;
+    vertical-align: middle;
+  }
+
+  p {
+    margin: 0;
+  }
+}
+
+.councilName {
+  color: $blue;
+}
+
+.councilClosed {
+  .councilName,
+  p {
+    color: rgba($ink, 0.62);
+  }
+}
+
+.closedTag {
+  flex-shrink: 0;
+  padding: 2px 8px;
+  border: 1.5px solid $red;
+  font-family: $mono;
+  font-size: 0.75rem;
+  font-style: normal;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  line-height: 1.4;
+  text-transform: uppercase;
+  color: $red;
 }
 
 // Phone-only shortcut past the long intro (shown in the 600px block below)
@@ -578,6 +642,28 @@ $mono: $font-secondary;
   }
 }
 
+.choiceClosed {
+  cursor: not-allowed;
+  border-color: rgba($ink, 0.35);
+
+  &:hover {
+    border-color: rgba($ink, 0.35);
+    background: $paper;
+  }
+
+  > span {
+    color: rgba($ink, 0.62);
+  }
+
+  input {
+    cursor: not-allowed;
+  }
+
+  .closedTag {
+    margin-left: auto;
+  }
+}
+
 .otherField {
   display: flex;
   flex-direction: column;
@@ -646,6 +732,39 @@ $mono: $font-secondary;
 
 .fileInput {
   display: none;
+}
+
+// Payment page: invisible but still reachable with the keyboard
+.hiddenFileInput {
+  position: absolute;
+  width: 1px !important;
+  height: 1px;
+  padding: 0 !important;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.fileUploadArea:has(.hiddenFileInput:focus-visible) {
+  outline: 3px solid $blue;
+  outline-offset: 2px;
+}
+
+// Keeps the sticky header from covering a section we scroll to
+.scrollTarget {
+  scroll-margin-top: 100px;
+
+  a {
+    color: inherit;
+    overflow-wrap: anywhere;
+  }
+
+  .errorSummary {
+    margin-bottom: 18px;
+  }
+
+  .waveSummary:last-child {
+    margin-bottom: 0;
+  }
 }
 
 .fileUploadArea {
@@ -984,6 +1103,124 @@ $mono: $font-secondary;
   }
 }
 
+.policyTableWrap {
+  margin-top: 12px;
+  overflow-x: auto;
+}
+
+.policyTable {
+  width: 100%;
+  min-width: 620px;
+  border-collapse: collapse;
+  font-size: 0.85rem;
+  line-height: 1.45;
+
+  th,
+  td {
+    padding: 8px 10px;
+    border-top: 1px solid rgba($ink, 0.2);
+    text-align: left;
+    vertical-align: top;
+  }
+
+  thead th {
+    border-top: 0;
+    font-size: 0.72rem;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    opacity: 0.7;
+  }
+
+  tbody th {
+    white-space: nowrap;
+    color: $blue;
+  }
+
+  small {
+    font-weight: 400;
+    color: $ink;
+  }
+}
+
+@media (max-width: 640px) {
+  .policyTableWrap {
+    overflow-x: visible;
+  }
+
+  .policyTable {
+    display: block;
+    min-width: 0;
+
+    thead {
+      display: none;
+    }
+
+    tr,
+    th,
+    td {
+      display: block;
+    }
+
+    tr {
+      padding: 6px 0;
+      border-top: 1px solid rgba($ink, 0.2);
+    }
+
+    tbody th,
+    td {
+      border-top: 0;
+      padding: 3px 10px;
+    }
+
+    tbody,
+    tr {
+      width: 100%;
+    }
+
+    td {
+      display: grid;
+      grid-template-columns: 88px minmax(0, 1fr);
+      gap: 8px;
+    }
+
+    .refundStep {
+      white-space: normal;
+    }
+
+    td::before {
+      content: attr(data-label);
+      font-size: 0.72rem;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      opacity: 0.7;
+    }
+  }
+}
+
+.currentWave {
+  background: rgba($blue, 0.08);
+  font-weight: 700;
+}
+
+.refundStep {
+  display: block;
+  white-space: nowrap;
+}
+
+.methodDetails {
+  margin-bottom: 0;
+}
+
+.instapayQr {
+  display: block;
+  width: 100%;
+  max-width: 220px;
+  height: auto;
+  margin: 14px auto 0;
+  border: 1.5px solid $ink;
+  background: #fff;
+}
+
 .waveName {
   margin: 0 !important;
   font-family: $display;
@@ -1207,4 +1444,9 @@ $mono: $font-secondary;
   width: 1px;
   height: 1px;
   overflow: hidden;
+}
+
+// "Pay now" button under the payment methods, down to the form
+.payNowBtn {
+  margin-top: 24px;
 }

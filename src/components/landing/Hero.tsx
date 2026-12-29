@@ -51,8 +51,8 @@ export default function Hero() {
             inspiring global awareness, diplomacy, and leadership.
           </p>
           <div className={styles.actions}>
-            <Link href="/apply" className={styles.primaryButton}>
-              <span>APPLY</span>
+            <Link href="/payment" className={styles.primaryButton}>
+              <span>PAYMENT</span>
               <Image
                 src="/image/png/IC'27/elements/star.png"
                 alt=""

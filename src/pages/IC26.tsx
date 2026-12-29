@@ -230,8 +230,8 @@ const IC26: NextPage = () => {
               </div>
             </div>
             <div className={styles.mobileApplyButton}>
-              <Link href="/apply" className={styles.heroApplyButton}>
-                Apply here
+              <Link href="/payment" className={styles.heroApplyButton}>
+                Payment
               </Link>
             </div>
           </div>
@@ -248,10 +248,10 @@ const IC26: NextPage = () => {
               </div>
               <div className={styles.gridCellRight}>
                 <Link
-                  href="/apply"
+                  href="/payment"
                   className={styles.heroApplyButton}
                 >
-                  Apply here
+                  Payment
                 </Link>
               </div>
             </div>
@@ -449,10 +449,10 @@ const IC26: NextPage = () => {
                   ))}
                 </div>
                 <Link
-                  href="/apply"
+                  href="/payment"
                   className={styles.packageButton}
                 >
-                  APPLY
+                  PAYMENT
                 </Link>
               </div>
             ))}

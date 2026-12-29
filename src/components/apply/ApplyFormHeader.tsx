@@ -49,8 +49,8 @@ export default function ApplyFormHeader() {
         )}
       </nav>
 
-      <Link href="/apply" className={styles.applyTop}>
-        APPLY NOW
+      <Link href="/payment" className={styles.applyTop}>
+        PAYMENT
       </Link>
 
       <button

@@ -101,7 +101,7 @@ export default function Merch() {
                             </p>
                             <div className={styles.closedActions}>
                                 <a href="/IC27" className={styles.closedPrimary}>EXPLORE IC&apos;27</a>
-                                <a href="/apply" className={styles.closedSecondary}>APPLY NOW</a>
+                                <a href="/payment" className={styles.closedSecondary}>PAYMENT</a>
                             </div>
                         </section>
                     </main>
