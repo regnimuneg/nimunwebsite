@@ -2,9 +2,11 @@
 
 The payment page (`/payment`) saves each confirmation to the responses sheet of the "NIMUN IC'27
 Payment Confirmation" Google Form, and the uploaded files (National ID and proof of payment) to a
-private Google Drive folder. The same spreadsheet holds
-each wave's prices, seats, deadline, refunds and policy images, and its script tells the website which
-wave is open.
+private Google Drive folder. The same spreadsheet holds each wave's prices, seats, deadline, refunds
+and policy images, and its script tells the website which wave is open.
+
+**Only want to change a price, date, seat count, image or wave?** Go to
+[section 4](#4-change-waves-prices-dates-and-policy-images). You don't need the script or a deploy.
 
 ## 1. Open the responses sheet
 
@@ -13,11 +15,12 @@ Use the account that owns the form. Open the form, go to **Responses** and choos
 
 ## 2. Add the script
 
-1. In the sheet, open **Extensions → Apps Script** and replace everything with the code below.
+1. In the sheet, open **Extensions → Apps Script** and replace everything in `Code.gs` with the code
+   below. Leave the project's other files (such as `NimunEmails.gs` and `AcceptanceEmails.gs`) alone.
+   Apps Script joins all files, so a function name may only be used once across them.
 2. Save, choose **setup** next to the Run button, click **Run** and approve the permissions. It adds
    the missing columns and the **Waves** and **Payment Settings** tabs, and creates the Drive folder
-   **IC'27 Payment Files**. The folder will hold
-   National IDs: share it only with the people who check payments, never "Anyone with the link".
+   **IC'27 Payment Files**. The folder will hold National IDs: share it only with the people who check payments, never "Anyone with the link".
 
 ```javascript
 // NIMUN IC'27 payments: one script for all waves.
@@ -435,23 +438,71 @@ function run(action) {
 3. In Vercel, add it as `PAYMENT_WEBHOOK_URL`, then redeploy. To use it locally, put it in
    `.env.local`.
 
-After changing the script, use **Deploy → Manage deployments → Edit → New version**.
+After changing the script, use **Deploy → Manage deployments → Edit → New version**. Saving isn't
+enough, and **New deployment** would create a different URL that the website doesn't know.
 
 ## 4. Change waves, prices, dates and policy images
 
-Edit the **Waves** and **Payment Settings** tabs. Changes count straight away, with no deploy, and
+Edit the **Waves** and **Payment Settings** tabs, not the script. The wave values at the top of the
+script are only what `setup` writes the first time. Changes count straight away, with no deploy, and
 open pages pick them up within about a minute.
 
+- **Moving to a wave by hand**: set **Active** to `No` for the waves before it.
 - **Active**: `No` skips a wave completely. Its old payments don't take seats, and those people can
   register again. Leave it on `Yes` for a wave that simply ended.
 - **Dates**: dd/mm/yyyy. A deadline day counts until 11:59 PM, Cairo time.
 - **Image links**: Drive links of images shared as "Anyone with the link: Viewer". A cell can hold
-  several, separated by new lines. Without a Terms & Conditions link the website shows its own copy.
+  several, separated by new lines. When a price or date changes, update the wave's image too. Without a Terms & Conditions link the website shows its own copy.
 - Don't rename a wave once people have paid for it: its payments are counted by name.
 - **Carry over unsold seats**: `Yes` gives a wave the seats earlier active waves didn't sell.
 
 Afterwards run **checkSettings** in Apps Script. It names any mistake, and the wave that is open. With
 a mistake in the tabs, the payment page shows "Please try again" instead of a wrong price.
+
+**resetWaves** puts both tabs back to the values at the top of the script and loses every change made in
+them. Payments are not touched. Normally you never need it.
+
+## 5. What happens when the wave changes
+
+A wave closes when its deadline passes or its seats are filled, and the next active one opens by itself.
+Someone who is filling in the form at that moment:
+
+- sees a popup with the new prices, and the difference to pay if they already paid the old price;
+- keeps their answers and receipts, but has to choose the payment option again;
+- can't send the old receipt alone if the price went up: they add the one for the difference too. The
+  form takes up to 5 receipts, and their links go in the same cell.
+
+**Amount (EGP)** is then the new wave's full amount, so check that the receipts add up to it.
+
+What counts is when the payment is **saved**, not when Submit is pressed. The script checks the wave and
+the price again at that moment, one submission at a time, so nothing is saved under a closed wave and two
+people can't take the same last seat. Someone who submits seconds before midnight can therefore end up in
+the next wave: their receipt shows when they paid.
+
+If all waves are closed, the page asks people who already paid to email their proof of payment.
+
+## 6. Where the code is
+
+| File | What it does |
+| --- | --- |
+| `src/pages/payment.tsx` | The page, the popup and the check for a new wave every minute |
+| `src/pages/api/payment-status.ts` | Current wave, for the page |
+| `src/pages/api/payment-upload.ts` | Saves one file to Drive |
+| `src/pages/api/submit-payment.ts` | Checks the answers and saves the payment |
+| `src/lib/server/payment.ts` | Talks to the script |
+| `src/lib/ic27Payment.ts` | Choices, limits and checks the page and API share |
+| `src/lib/ic27Waves.ts` | Telda and InstaPay details, and the preview's copy of the waves |
+
+## Something is wrong
+
+| What you see | What to check |
+| --- | --- |
+| "Please Try Again" on the page | Run **checkSettings**. If it's fine, check that the latest script is deployed and that `PAYMENT_WEBHOOK_URL` in Vercel is its URL. A single slow answer from Google fixes itself within a minute |
+| The page shows the wrong wave | The **Active**, **Deadline** and **Seats** columns of the **Waves** tab |
+| A policy image doesn't show | The image's sharing: "Anyone with the link: Viewer" |
+| "Already been sent" for a real person | Their email or phone is already in an active wave. Delete the old row if it was a mistake or a test |
+
+After testing on the live site, delete the test rows (each takes a seat) and the test files.
 
 ## Good to know
 
@@ -465,6 +516,6 @@ a mistake in the tabs, the payment page shows "Please try again" instead of a wr
 - The script finds the form's columns by their words ("proof", "national id", "phone" and so on), so
   small differences in a question's title are fine. Don't put those words in other questions. You can
   add your own columns to the right.
-- If the sheet can't be reached, the page shows "Please try again" instead of risking a wrong price.
 - Without `PAYMENT_WEBHOOK_URL`, `npm run dev` runs the page as a preview that saves nothing. Open
-  `/payment?date=2027-01-05` to see it on a given day.
+  `/payment?date=2027-01-05` to see it on a given day. The preview uses the waves in
+  `src/lib/ic27Waves.ts`, which can differ from the spreadsheet.

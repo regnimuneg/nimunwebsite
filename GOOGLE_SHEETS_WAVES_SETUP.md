@@ -1,5 +1,9 @@
 # Google Sheets Wave Setup Guide
 
+> This is the script of the **application form** (`/apply`), last set up for JNIMUN'26. The IC'27
+> payment page has its own script and waves: see
+> [GOOGLE_SHEETS_PAYMENTS_SETUP.md](GOOGLE_SHEETS_PAYMENTS_SETUP.md).
+
 To support automatic form closing and wave-specific pricing, you need to update the Google Apps Script running at your `APPLY_WEBHOOK_URL`.
 
 ---
