@@ -153,7 +153,7 @@ export default function Payment() {
   const [progress, setProgress] = useState('')
   const [submitted, setSubmitted] = useState(false)
   const [dragOver, setDragOver] = useState<PaymentFileKind | null>(null)
-  const [honeypot, setHoneypot] = useState('')
+  const [honeypot, setHoneypot] = useState(false)
   // Files already saved to Drive, so trying again doesn't upload them twice
   const savedFiles = useRef(new Map<File, string>())
 
@@ -610,14 +610,15 @@ The deadline to submit this form is ${deadline}. Late submissions may affect the
             }}
           >
             <div className={styles.hpField} aria-hidden="true">
-              <label htmlFor="company_website">Company website</label>
+              {/* A checkbox, because browsers autofill hidden text fields and that blocked real people */}
+              <label htmlFor="leave_unticked">Leave this box unticked</label>
               <input
-                id="company_website"
-                type="text"
+                id="leave_unticked"
+                type="checkbox"
                 tabIndex={-1}
                 autoComplete="off"
-                value={honeypot}
-                onChange={(event) => setHoneypot(event.target.value)}
+                checked={honeypot}
+                onChange={(event) => setHoneypot(event.target.checked)}
               />
             </div>
 

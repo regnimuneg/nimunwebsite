@@ -16,9 +16,9 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
 
   const { fields: rawFields, nationalIdFile, proofFiles, wave: shownWave, amount: shownAmount, hp, date } = req.body ?? {}
 
-  // Hidden field only bots fill in. Answer with an error, not a fake success: a real delegate
-  // whose browser autofilled it must not think the payment was recorded.
-  if (hp) return res.status(400).json({ ok: false, error: GENERIC_ERROR })
+  // Hidden checkbox only bots tick. Text is ignored: pages opened before it became a checkbox still
+  // send a text field, which browsers autofilled for real delegates.
+  if (hp === true) return res.status(400).json({ ok: false, error: GENERIC_ERROR })
   if (isRateLimited(req, 'submit', 20)) {
     return res.status(429).json({ ok: false, error: 'Too many attempts. Please wait a few minutes and try again.' })
   }
